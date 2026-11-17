@@ -1,0 +1,504 @@
+"""
+guardrail.py - Linguistic Pre-Processing Guardrail (Sprint 2: Core Guardrail Development)
+
+Pipeline
+  1. Entity linking   : find mentions of metadata values (customers, regions, severity,
+                        priority, status, environment, components) in the user prompt,
+                        using the controlled vocabulary produced by schema.py.
+  2. Negation scoping : decide which mentions sit inside the scope of a negative cue
+                        ("excluding", "other than", "not from", "... should be left out").
+                        Two interchangeable engines:
+                          - "spacy": dependency parse (en_core_web_sm) -> subtree of the cue
+                          - "rules": deterministic cue/connector scanner (no model needed;
+                                     also used as fallback when spaCy is unavailable)
+  3. Translation layer: excluded / included values -> ChromaDB `where` hard filter, plus a
+                        cleaned query string with the negated span removed so the excluded
+                        concept is not embedded into the query vector.
+
+Usage
+  g = Guardrail.from_vocab("vocab.json")
+  r = g.process("P0 incidents in us-east, excluding BrightCart and NimbleDocs")
+  collection.query(query_texts=[r.clean_query], where=r.where, n_results=10)
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+
+# ----------------------------------------------------------------------------
+# Lexicons
+# ----------------------------------------------------------------------------
+# Strong cues: unambiguous exclusion operators that scope FORWARD.
+STRONG_PRE_CUES = [
+    "not including", "not involving", "anything but", "none from", "outside of",
+    "except for", "other than", "aside from", "apart from", "rather than", "instead of",
+    "leave out", "leaving out", "filter out", "filtering out", "exclude", "excludes", "excluding",
+    "except", "without", "besides", "ignore", "ignoring", "skip", "skipping", "omit", "omitting",
+    "minus", "but not", "and not", "nor", "everything but", "all but",
+]
+# Weak cues: generic negators. They only scope over a mention when nothing but
+# connector words / inclusion verbs sit between the cue and the mention, so
+# "streaming is not working for Acme" does NOT exclude Acme.
+WEAK_PRE_CUES = ["not", "n't", "no", "never", "don't", "do not", "doesn't", "shouldn't"]
+# Auxiliary before a weak cue. "do" negates the verb that follows, so it only excludes
+# when an inclusion verb comes before the mention ("don't show X", not "why doesn't X work").
+# A copula after a wh-word is an inverted question ("why isn't X working"), not an exclusion.
+DO_AUX = {"do", "does", "did"}
+COPULA_AUX = {"is", "are", "was", "were"}
+WH_WORDS = {"why", "how", "when", "where"}
+SCOPE_PREPS = {"in", "from", "for", "on", "at"}
+# spaCy engine: the tokenizer splits "us-west" into three tokens, so regions are swapped for
+# plain place names before parsing. Masking customers or levels too scored worse
+# (verify-artifacts/2026-11-17-guardrail-check/spacy-placeholder-grid.txt).
+PARSE_PLACEHOLDER = {"region": ["Europe", "Asia", "Africa"]}
+# Post cues: scope BACKWARD over the mentions immediately before them.
+POST_CUES = ["should be excluded", "must be excluded", "are excluded", "is excluded", "excluded",
+             "should be ignored", "ignored", "left out", "omitted", "filtered out",
+             "not included", "not relevant", "out of scope"]
+INCLUSION_VERBS = {"include", "includes", "including", "show", "count", "consider", "want",
+                   "need", "list", "return", "involve", "mention", "use", "pull", "retrieve",
+                   "bring", "give", "care", "about", "look", "at", "touch"}
+CONNECTORS = {
+    ",", "and", "or", "/", "&", "the", "a", "an", "any", "anything", "all", "from", "in", "for",
+    "on", "of", "to", "at", "by", "with", "related", "involving", "about", "regarding", "that",
+    "ticket", "tickets", "issue", "issues", "incident", "incidents", "case", "cases", "request",
+    "requests", "customer", "customers", "account", "accounts", "tenant", "tenants", "region",
+    "regions", "component", "components", "environment", "env", "service", "services", "ones",
+    "those", "these", "data", "docs", "documents", "results", "reported", "raised", "filed",
+    "opened", "should", "must", "be", "are", "is", "were", "was", "also", "either", "level",
+    "severity", "priority", "status", "team", "s", "'s", "either", "both", "even", "please",
+}
+TERMINATORS = {"but", "only", "just", ".", ";", "?", "!", ":", "while", "whereas", "then", "instead"}
+
+LEVEL_PATTERNS = [
+    (r"\bsev(?:erity)?[\s\-]?([0-4])\b", "severity", "sev{}"),
+    (r"\bp([0-4])\b", "priority", "p{}"),
+    (r"\bpriority[\s\-]?([0-4])\b", "priority", "p{}"),
+]
+ENV_PATTERNS = [(r"\b(?:prod|production)\b", "prod"), (r"\b(?:staging|stage|pre-?prod)\b", "staging"),
+                (r"\b(?:dev|development|sandbox)\b", "dev")]
+STATUS_PATTERNS = [(r"\bresolved\b", "resolved"), (r"\bclosed\b", "closed"),
+                   (r"\bin[\s\-]progress\b", "in_progress"), (r"\btriage\b", "triage"),
+                   (r"\bwaiting on customer\b", "waiting_on_customer")]
+TIER_PATTERNS = [(r"\bdedicated[\s\-](?:tier|customers?|plan)\b", "dedicated"),
+                 (r"\benterprise[\s\-](?:tier|customers?|plan)\b", "enterprise"),
+                 (r"\bself[\s\-]?serve\b", "self_serve")]
+
+# Fields whose positive mention becomes a hard INCLUDE filter. Components are deliberately
+# left out: words like "streaming" or "billing" usually describe the topic, not a filter.
+INCLUDE_FIELDS = {"customer", "severity", "priority", "status", "region", "customer_tier"}
+FLAG_FIELDS = {"region": "region__", "component": "comp__"}
+
+
+@dataclass
+class Mention:
+    start: int
+    end: int
+    field: str
+    value: str
+    text: str
+
+
+@dataclass
+class GuardrailResult:
+    query: str
+    clean_query: str
+    exclude: dict = field(default_factory=dict)   # field -> sorted list of values
+    include: dict = field(default_factory=dict)
+    where: dict | None = None
+    engine: str = "rules"
+    trace: list = field(default_factory=list)
+
+
+# ----------------------------------------------------------------------------
+class Guardrail:
+    def __init__(self, vocab: dict, engine: str = "rules", apply_includes: bool = True):
+        self.vocab = vocab
+        self.apply_includes = apply_includes
+        self._patterns = self._compile(vocab)
+        self.nlp = None
+        if engine in ("auto", "spacy"):
+            try:
+                import spacy
+                self.nlp = spacy.load("en_core_web_sm")
+            except Exception:
+                if engine == "spacy":
+                    raise
+        self.engine = "spacy" if self.nlp is not None else "rules"
+
+    @classmethod
+    def from_vocab(cls, path: str, **kw):
+        with open(path, encoding="utf-8") as fh:
+            return cls(json.load(fh), **kw)
+
+    # ---------------- 1. entity linking ----------------
+    @staticmethod
+    def _compile(vocab):
+        pats = []
+        for key, forms in vocab["customers"].items():
+            for f in set(forms) | {key}:
+                core = re.sub(r"[\s,]*\b(inc|llc|ltd|corp|co)\b\.?|\(.*?\)", "", f, flags=re.I).strip()
+                if len(core) < 4:
+                    continue
+                # tolerate optional spaces inside camel-case names: "Bright Cart" ~ "BrightCart"
+                parts = re.findall(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])", core) or [core]
+                body = r"[\s.\-]?".join(re.escape(p) for p in parts)
+                pats.append((re.compile(rf"\b{body}(?:[\s,]+(?:inc|llc|ltd|corp)\.?)?(?:'s)?\b", re.I),
+                             "customer", key))
+        for r in vocab["regions"]:
+            a, b = r.split("-")
+            pats.append((re.compile(rf"\b{a}[\s\-]?{b}(?:[\s\-]?\d)?\b", re.I), "region", r))
+        for c in vocab["components"]:
+            body = r"[\s\-_]?".join(map(re.escape, c.split("_")))
+            pats.append((re.compile(rf"\b{body}\b", re.I), "component", c))
+        for p, fld, fmt in LEVEL_PATTERNS:
+            pats.append((re.compile(p, re.I), fld, fmt))
+        for p, v in ENV_PATTERNS:
+            pats.append((re.compile(p, re.I), "env_tier", v))
+        for p, v in STATUS_PATTERNS:
+            pats.append((re.compile(p, re.I), "status", v))
+        for p, v in TIER_PATTERNS:
+            pats.append((re.compile(p, re.I), "customer_tier", v))
+        return pats
+
+    def link_entities(self, text: str) -> list[Mention]:
+        found = []
+        for rx, fld, val in self._patterns:
+            for m in rx.finditer(text):
+                v = val.format(m.group(1)) if "{}" in val else val
+                found.append(Mention(m.start(), m.end(), fld, v, m.group(0)))
+        # keep longest non-overlapping mentions
+        found.sort(key=lambda m: (-(m.end - m.start), m.start))
+        kept = []
+        for m in found:
+            if all(m.end <= k.start or m.start >= k.end for k in kept):
+                kept.append(m)
+        return sorted(kept, key=lambda m: m.start)
+
+    # ---------------- 2a. negation scope: rule engine ----------------
+    @staticmethod
+    def _tokens(text):
+        return [(m.group(0).lower(), m.start(), m.end())
+                for m in re.finditer(r"n't|'s|[A-Za-z0-9][A-Za-z0-9\-_.]*[A-Za-z0-9]|[A-Za-z0-9]|[^\sA-Za-z0-9]", text)]
+
+    @staticmethod
+    def _find_cues(text, cues):
+        hits, low = [], text.lower()
+        for c in sorted(cues, key=len, reverse=True):
+            # "n't" is glued to its auxiliary ("aren't"), so it takes no left word boundary
+            pre = "" if c == "n't" else r"(?<![a-z])"
+            for m in re.finditer(rf"{pre}{re.escape(c)}(?![a-z])", low):
+                if not any(m.start() < e and m.end() > s for s, e, _ in hits):
+                    hits.append((m.start(), m.end(), c))
+        return sorted(hits)
+
+    def _scope_rules(self, text, mentions):
+        toks = self._tokens(text)
+        neg_idx, spans, trace = set(), [], []
+
+        def mention_at(pos):
+            for i, m in enumerate(mentions):
+                if m.start <= pos < m.end:
+                    return i
+            return None
+
+        def scan_forward(cue_end, strong, need_verb=False):
+            i = next((k for k, t in enumerate(toks) if t[1] >= cue_end), len(toks))
+            got, slack, last_end, after_prep = [], (4 if strong else 0), cue_end, False
+            while i < len(toks):
+                w, s, e = toks[i]
+                mi = mention_at(s)
+                if mi is not None:
+                    if need_verb and not got:
+                        break
+                    # "P3 tickets in us-east": a preposition into a new field qualifies, not extends
+                    if got and after_prep and mentions[mi].field != mentions[got[-1]].field:
+                        break
+                    after_prep = False
+                    if mi not in got:
+                        got.append(mi)
+                    last_end = max(last_end, mentions[mi].end)
+                    while i < len(toks) and toks[i][1] < mentions[mi].end:
+                        i += 1
+                    slack = 0
+                    continue
+                if w == "," and not got:
+                    break
+                if w in TERMINATORS:
+                    break
+                if not got and w in INCLUSION_VERBS:
+                    need_verb = False
+                    i += 1
+                    continue
+                if w in CONNECTORS:
+                    after_prep = after_prep or w in SCOPE_PREPS
+                    i += 1
+                    continue
+                if not got and slack > 0:
+                    slack -= 1
+                    i += 1
+                    continue
+                break
+            return got, last_end
+
+        def scan_backward(cue_start):
+            i = max((k for k, t in enumerate(toks) if t[2] <= cue_start), default=-1)
+            got, first_start = [], cue_start
+            while i >= 0:
+                w, s, e = toks[i]
+                mi = mention_at(s)
+                if mi is not None:
+                    if mi not in got:
+                        got.append(mi)
+                    first_start = min(first_start, mentions[mi].start)
+                    while i >= 0 and toks[i][1] >= mentions[mi].start:
+                        i -= 1
+                    continue
+                if w in TERMINATORS or w in INCLUSION_VERBS:
+                    break
+                if w in CONNECTORS:
+                    i -= 1
+                    continue
+                break
+            return got, first_start
+
+        for s, e, c in self._find_cues(text, POST_CUES):
+            got, start = scan_backward(s)
+            if got:
+                neg_idx.update(got); spans.append((start, e)); trace.append(f"post-cue '{c}'")
+        for s, e, c in self._find_cues(text, STRONG_PRE_CUES + WEAK_PRE_CUES):
+            if any(a <= s < b for a, b in spans):
+                continue
+            strong, need_verb = c in STRONG_PRE_CUES, False
+            if not strong:
+                words = re.findall(r"[a-z]+", text[:e].lower())
+                aux = words[-2] if c.endswith("not") and len(words) >= 2 else (
+                    re.sub(r"n$", "", words[-2]) if c.endswith("n't") and len(words) >= 2 else "")
+                before = words[-3] if len(words) >= 3 else ""
+                if aux in COPULA_AUX and before in WH_WORDS:
+                    continue
+                need_verb = aux in DO_AUX
+            got, end = scan_forward(e, strong=strong, need_verb=need_verb)
+            if got:
+                neg_idx.update(got); spans.append((s, end)); trace.append(f"cue '{c}'")
+        return neg_idx, spans, trace
+
+    # ---------------- 2b. negation scope: spaCy dependency engine ----------------
+    def _scope_spacy(self, text, mentions):
+        # Parse a copy of the prompt with each linked mention swapped for a plain placeholder
+        # word: the small model mis-tags names like "NorthBridge Bank PLC" or "us-west".
+        masked, pos, mspan, shifts, used = "", 0, [], [], {}
+        for m in mentions:
+            masked += text[pos:m.start]
+            pool = PARSE_PLACEHOLDER.get(m.field, [m.text])
+            rep = pool[used.get(m.field, 0) % len(pool)]
+            used[m.field] = used.get(m.field, 0) + 1
+            mspan.append((len(masked), len(masked) + len(rep)))
+            shifts.append((m.end, len(rep) - (m.end - m.start)))
+            masked += rep
+            pos = m.end
+        masked += text[pos:]
+        doc = self.nlp(masked)
+
+        def to_masked(x):
+            return x + sum(d for end, d in shifts if end <= x)
+
+        tok_of = {i: {t.i for t in doc if t.idx < b and t.idx + len(t) > a} for i, (a, b) in enumerate(mspan)}
+        nominal = {"NOUN", "PROPN", "PRON", "NUM"}
+
+        def phrase(tok, appos=False):
+            """tok's subtree, pruning clauses, verb or 'but' conjuncts, and 'just X' contrasts.
+            An appositive is a new item ("show X, list Y") unless it is the negated one ("X, not Y")."""
+            out, stack = set(), [tok]
+            while stack:
+                t = stack.pop()
+                out.add(t.i)
+                stack.extend(c for c in t.children if keep(c) and (appos or c.dep_ != "appos"))
+            return out
+
+        def keep(c):
+            if c.dep_ in ("relcl", "advcl", "parataxis") or (c.dep_ == "conj" and c.pos_ in ("VERB", "AUX")):
+                return False
+            if c.dep_ == "conj" and any(x.lower_ == "but" for x in c.head.children):
+                return False
+            return not any(x.lower_ in ("just", "only") for x in c.children)
+
+        def union(toks):
+            return set().union(*map(phrase, toks)) if toks else set()
+
+        def pre_scope(span, strong):
+            cue = set(range(span.start, span.end))
+            kids = [c for t in span for c in t.children if c.i not in cue and c.i >= span.end and keep(c)
+                    and c.dep_ not in ("nsubj", "nsubjpass", "aux", "auxpass", "neg", "punct", "cc", "mark")]
+            if kids:
+                return union(kids)
+            heads = [t.head for t in span if t.head.i not in cue]
+            # "didn't the scheduler recover": do-support marks the head as a verb even when mis-tagged
+            verbal = any(c.lemma_.lower() == "do" and c.dep_ == "aux" for h in heads for c in h.children)
+            for head in sorted(heads, key=lambda h: h.i < span.start):   # prefer heads after the cue
+                if head.pos_ in nominal and not verbal:   # "Skip billing tickets", "but not BrightCart"
+                    return {i for i in phrase(head, appos=head.i < span.start) if i >= span.end}
+            if strong or not heads:
+                return set()
+            head = heads[0]
+            if head.pos_ == "AUX" or head.lemma_ == "be":   # "customers who aren't BrightCart"
+                return union([c for c in head.children if c.i >= span.end
+                              and c.dep_ in ("attr", "prep", "acomp", "oprd")])
+            if head.lemma_.lower() in INCLUSION_VERBS or (head.pos_ == "ADP" and not verbal):  # "don't include X"
+                return union([c for c in head.children if c.i >= span.end
+                              and c.dep_ in ("dobj", "obj", "prep", "pobj", "attr", "npadvmod", "dative")])
+            return set()                                    # "why doesn't X get alerts": negates the verb
+
+        def post_scope(span):
+            root = span.root
+            for pred in (root, root.head):
+                subj = [c for c in pred.children if c.dep_ in ("nsubj", "nsubjpass") and c.i < span.start]
+                if subj:
+                    return union(subj)
+            if root.dep_ in ("acl", "amod") and root.head.i < span.start:   # "BrightCart excluded"
+                return phrase(root.head)
+            return set()
+
+        neg_idx, spans, trace = set(), [], []
+
+        def apply(scope, s, e, label):
+            got = {i for i, toks in tok_of.items() if toks & scope}
+            if got:
+                neg_idx.update(got)
+                spans.append((min([s] + [mentions[i].start for i in got]),
+                              max([e] + [mentions[i].end for i in got])))
+                trace.append(label)
+
+        def cue_span(s, e):
+            if any(m.start < e and m.end > s for m in mentions):
+                return None
+            return doc.char_span(to_masked(s), to_masked(e), alignment_mode="expand")
+
+        post = self._find_cues(text, POST_CUES)
+        for s, e, c in post:
+            span = cue_span(s, e)
+            if span is not None:
+                apply(post_scope(span), s, e, f"dep: post cue '{c}'")
+        for s, e, c in self._find_cues(text, STRONG_PRE_CUES + WEAK_PRE_CUES):
+            if c in WEAK_PRE_CUES and re.match(r"\s+(?:just|only)\b", text[e:], re.I):
+                continue                                    # "not just X, also Y" adds, it doesn't exclude
+            span = None if any(a <= s < b for a, b, _ in post) else cue_span(s, e)
+            if span is not None:
+                apply(pre_scope(span, c in STRONG_PRE_CUES), s, e, f"dep: cue '{c}'")
+
+        merged = []
+        for start, end in sorted(spans):
+            if merged and start <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+            else:
+                merged.append((start, end))
+        return neg_idx, merged, trace
+
+    # ---------------- 3. translation layer ----------------
+    @staticmethod
+    def to_where(exclude: dict, include: dict) -> dict | None:
+        clauses = []
+        for fld, vals in sorted(exclude.items()):
+            if fld not in FLAG_FIELDS and include.get(fld):
+                continue  # an $eq/$in on the same field already rules these values out
+            if fld in FLAG_FIELDS:
+                for v in vals:
+                    clauses.append({f"{FLAG_FIELDS[fld]}{v.replace('-', '_')}": {"$eq": False}})
+            else:
+                clauses.append({fld: {"$ne": vals[0]}} if len(vals) == 1 else {fld: {"$nin": vals}})
+        for fld, vals in sorted(include.items()):
+            if fld in FLAG_FIELDS:
+                ors = [{f"{FLAG_FIELDS[fld]}{v.replace('-', '_')}": {"$eq": True}} for v in vals]
+                clauses.append(ors[0] if len(ors) == 1 else {"$or": ors})
+            else:
+                clauses.append({fld: {"$eq": vals[0]}} if len(vals) == 1 else {fld: {"$in": vals}})
+        if not clauses:
+            return None
+        return clauses[0] if len(clauses) == 1 else {"$and": clauses}
+
+    @staticmethod
+    def _tidy(s):
+        s = re.sub(r"\s{2,}", " ", s)
+        s = re.sub(r"\s+([,.?;])", r"\1", s)
+        s = re.sub(r"\b(or|and|but)\s*([,.?;]|$)", r"\2", s)
+        return s.strip(" ,;")
+
+    def process(self, query: str, engine: str | None = None) -> GuardrailResult:
+        engine = engine or self.engine
+        mentions = self.link_entities(query)
+        if engine == "spacy":
+            neg_idx, spans, trace = self._scope_spacy(query, mentions)
+        else:
+            neg_idx, spans, trace = self._scope_rules(query, mentions)
+
+        exception_phrase = re.search(
+            r"\b(?:ignore|omit|skip|exclude)\s+everything\s+(?:except|but)\s+",
+            query,
+            re.I,
+        )
+        if exception_phrase:
+            exception_mentions = {
+                i for i, mention in enumerate(mentions)
+                if mention.start >= exception_phrase.end()
+            }
+            if exception_mentions:
+                neg_idx.difference_update(exception_mentions)
+                spans = [
+                    (start, end) for start, end in spans
+                    if not any(
+                        mentions[i].start < end and mentions[i].end > start
+                        for i in exception_mentions
+                    )
+                ]
+                first_mention = min(mentions[i].start for i in exception_mentions)
+                spans.append((exception_phrase.start(), first_mention))
+                trace.append("inclusive 'everything except' construction")
+
+        exclude, include = {}, {}
+        for i, m in enumerate(mentions):
+            (exclude if i in neg_idx else include).setdefault(m.field, set()).add(m.value)
+        if re.search(r"\bnothing\s+lower\b", query, re.I):
+            explicit_severity = [
+                int(m.value[3:])
+                for m in mentions
+                if m.field == "severity"
+            ]
+            if explicit_severity:
+                highest_explicit = max(explicit_severity)
+                known_levels = self.vocab.get(
+                    "severity_levels", [f"sev{i}" for i in range(5)]
+                )
+                lower_levels = [
+                    value for value in known_levels
+                    if re.fullmatch(r"sev\d+", value)
+                    and int(value[3:]) > highest_explicit
+                ]
+                if lower_levels:
+                    exclude.setdefault("severity", set()).update(lower_levels)
+        for fld in list(include):              # exclusion always wins over inclusion
+            include[fld] -= exclude.get(fld, set())
+            if fld not in INCLUDE_FIELDS or not include[fld] or not self.apply_includes:
+                del include[fld]
+        exclude = {k: sorted(v) for k, v in exclude.items()}
+        include = {k: sorted(v) for k, v in include.items()}
+
+        clean = query
+        for s, e in sorted(spans, reverse=True):   # drop negated span before embedding
+            clean = clean[:s] + clean[e:]
+        clean = self._tidy(clean)
+        if not clean:  # whole prompt was the negated span: drop only the excluded mentions
+            clean = query
+            for i in sorted(neg_idx, key=lambda i: -mentions[i].start):
+                clean = clean[:mentions[i].start] + clean[mentions[i].end:]
+            clean = self._tidy(clean)
+        return GuardrailResult(query, clean or query, exclude, include,
+                               self.to_where(exclude, include), engine, trace)
+
+
+if __name__ == "__main__":
+    import sys
+    g = Guardrail.from_vocab("vocab.json")
+    q = " ".join(sys.argv[1:]) or "Show P0 incidents in us-east, excluding BrightCart and NimbleDocs"
+    r = g.process(q)
+    print(json.dumps(r.__dict__, indent=2))

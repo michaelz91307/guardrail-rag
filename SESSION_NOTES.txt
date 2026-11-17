@@ -1,0 +1,131 @@
+GUARDRAIL SESSION NOTES
+Date: 2026-11-17
+Evidence folder: verify-artifacts/2026-11-17-guardrail-check/
+
+GOAL
+Check that guardrail.py works, then fix the mistakes found.
+
+1. CHECK (no code changed)
+- doctor.py: all PASS (venv, imports, vocab.json, 6,119 tickets in jira_tickets_v2, API key).
+- runeval.py, rules engine: 60/60 gold queries correct, 0 filter leaks.
+- runeval.py, spaCy engine: 41/60 correct.
+- Live agent run, "Show P0 incidents in us-east, excluding BrightCart and NimbleDocs":
+  9 guarded retrievals, 0 leaks (agent-d01/).
+- Unit tests (test_agent, test_chromadb): 11 run, all pass, 1 skipped.
+- 20 new prompts not in the gold set (probe-rules.jsonl) showed bugs the gold set missed.
+
+2. BUGS FOUND
+a. "Why doesn't BrightCart get alerts?" excluded BrightCart. "doesn't" was read as
+   excluding the next name, but it negates the verb. Retrieval removed the exact tickets asked about.
+b. Contractions ("aren't", "isn't", "weren't") never counted as negation. The n't cue
+   required a word boundary before it, which never happens. "customers who aren't
+   BrightCart" became an INCLUDE filter and returned only BrightCart.
+c. "everything but X" / "all but X" included X instead of excluding it.
+d. "all but P3 tickets in us-east" also excluded us-east (the excluded list kept going through "in").
+e. The guardrail.py CLI defaulted to engine "auto", which picks the weaker spaCy engine.
+
+3. FIXES (all in guardrail.py)
+- Added "everything but", "all but" to STRONG_PRE_CUES.
+- _find_cues: the "n't" cue no longer needs a left word boundary.
+- New sets DO_AUX, COPULA_AUX, WH_WORDS, SCOPE_PREPS.
+  - do/does/did + not: excludes only if an inclusion verb (show, include, want...) comes
+    before the name. "Don't show X" excludes; "Why doesn't X work" does not.
+  - is/are/was/were + not after why/how/when/where: an inverted question, not an exclusion.
+  - An excluded list stops at a preposition (in/from/for/on/at) leading to a different field.
+- Constructor default engine changed from "auto" to "rules". All other callers already pass engine=.
+- _tidy also trims a trailing "but" from the cleaned query.
+
+4. TESTS ADDED
+- 11 cases in test_queries.jsonl, split "probe", ids p01-p11.
+- Before the fix: 6 of 11 failed (runeval-rules-probe-before.txt).
+
+5. RESULTS AFTER FIX
+- runeval.py rules: 71/71 correct, 0 normalized-schema leaks, 0/550 wrong docs in TF-IDF top-10.
+- runeval.py spaCy: 48/71 (not touched).
+- Unit tests: pass. doctor.py: pass.
+- Probe prompts: only the targeted outputs changed (probe-rules-after.jsonl).
+- Live agent run, "Show sev0 tickets from customers who aren't BrightCart":
+  excludes brightcart, includes sev0, 4 guarded retrievals, 0 leaks, no BrightCart tickets (agent-p01/).
+
+6. SPACY ENGINE REWRITE (_scope_spacy in guardrail.py)
+Starting point: 48/71 exact match.
+Root causes found by dumping parses of the misses:
+- It had its own short cue list (no post-cues like "left out", no "No X", no "but not").
+- en_core_web_sm misreads short imperative queries: "Skip" tagged ADJ, "Exclude" PROPN, "Show" NOUN.
+- The tokenizer splits regions: "us-west" -> us / - / west, which breaks the parse.
+Changes:
+- Uses the same cue lexicons as the rules engine (STRONG_PRE_CUES, WEAK_PRE_CUES, POST_CUES),
+  so cue words are defined in one place.
+- Regions are swapped for plain place names (Europe/Asia/Africa) before parsing (PARSE_PLACEHOLDER).
+  A grid of 18 placeholder sets scored 61-68/71. Masking customers or Sev/P levels scored worse.
+  Results: verify-artifacts/2026-11-17-guardrail-check/spacy-placeholder-grid.txt.
+- Scope comes from the dependency tree:
+  - cue children after the cue, else the nominal head ("Skip billing tickets", "but not X",
+    "incidents, not X");
+  - copula: attr/prep after the cue ("customers who aren't X", "not on the enterprise tier");
+  - inclusion verb: its object ("don't include X");
+  - any other verb: no exclusion ("Why doesn't X get alerts"). "do" as an auxiliary marks a
+    verb even when the tagger calls it a noun ("didn't the scheduler recover").
+  - post-cues take the subject ("BrightCart should be left out").
+  - Pruned from scope: relative/adverbial clauses, verb conjuncts, "but" conjuncts, "just/only X",
+    and appositives unless the appositive is the negated item.
+  - A weak cue followed by "just/only" ("not just X, also Y") is skipped.
+Result: 68/71 exact match, exclusion precision 1.00 (no false exclusions on the test set).
+  Remaining misses: h14 "minus anything tagged Sev0", h15 "Exclude resolved..." (parser tags
+  Exclude as a noun), p04 "List all but P3...". The rules engine gets all three.
+  TF-IDF smoke test: 30/550 wrong docs in top-10 with spaCy (was 167/550), 0/550 with rules.
+- Probe prompts (probe-spacy-final.jsonl): same answers as the rules engine on all 20.
+- Live agent run with --engine spacy, "Show sev0 tickets from customers who aren't BrightCart":
+  excludes brightcart, includes sev0, 2 guarded retrievals, 0 leaks (agent-spacy-p01/).
+- Rules engine re-checked after the rewrite: still 71/71, 0 leaks. Unit tests pass.
+Caveat: placeholders were picked on the same 71 queries they're scored on, so 68/71 may be
+optimistic. The top two sets differ by one query.
+
+6b. IS THE "ISN'T" BUG IN schema.py OR vocab.json? NO, IT IS guardrail.py.
+- guardrail.py imports only json, re, dataclasses. It never imports schema.py. schema.py only
+  builds vocab.json and ticket metadata, so it can't affect how a prompt's negation is read.
+- vocab.json and schema.py were last changed 2026-10-28. Not touched this session.
+- vocab.json: 4,983 strings, none with an apostrophe or a word like isn/aren/don/not/no
+  (vocab-scan.txt). Nothing can collide with a contraction.
+- A/B test, same vocab.json, only guardrail.py swapped (isnt-ab-old.jsonl, isnt-ab-new.jsonl):
+  - Both versions link "BrightCart" to customer=brightcart. Entity linking (the vocab side) is fine.
+  - Old guardrail.py finds no negation cue in "isn't"/"aren't" -> BrightCart becomes an INCLUDE.
+    "are not" (spelled out) works in the old version, so only the contraction path was broken.
+  - New guardrail.py finds the "n't" cue -> BrightCart excluded in all three phrasings.
+- Regex alone, no vocab: (?<![a-z])n't(?![a-z]) finds nothing in "isn't"; n't(?![a-z]) finds it.
+  The left word-boundary lookbehind in _find_cues was the whole bug.
+
+6c. DATA FORMAT CHECK: does what the guardrail emits match what schema.py stored?
+Script output: format-check.txt, format-variant-leak.txt. Checked against the live
+jira_tickets_v2 collection (6,119 records).
+OK:
+- All 114 metadata keys exist on every record (no missing keys under $ne/$nin).
+- Field names and value formats match: severity "sev0".."sev3", priority "p0".."p4",
+  env_tier prod/staging/dev, status resolved/closed/in_progress/triage/waiting_on_customer,
+  customer_tier dedicated/enterprise/self_serve, region__<a_b> and comp__<name> flags (all present).
+- Every vocab customer key equals schema.canon_customer(its surface forms).
+- "sev4" can be emitted but no ticket has it. Harmless: $ne is a no-op, $eq returns nothing.
+PROBLEM (schema.py format, real leak):
+- canon_customer keeps parenthetical notes in the key: "BrightLedger (enterprise)" is stored as
+  customer="brightledgerenterprise", a different key from "brightledger".
+- The guardrail links "BrightLedger" to "brightledger" and emits customer != "brightledger", so
+  the variant tickets pass the filter.
+- Measured with real where filters on the real collection: 13 tickets leak across 10 customers
+  (BrightLedger 3, Ledgerly 2, AcmePayments, AtlasData, AtlasHealth, AtlasSearch, BrightBank,
+  NexaHealth, Parcelly, Redwood Inference 1 each).
+- runeval.py's "0 leaks" can't see this: its gold labels use the same canonical keys.
+Minor (guardrail side): "Ink & Byte Studios" can never be linked (the name regex doesn't allow "&").
+"Polylingo Inc. (sampled) and other self-serve tenants" is a junk customer value in the source data.
+Fix needs: strip "(...)" in schema.canon_customer, then rebuild vocab.json and re-ingest chroma_db.
+NOT DONE YET: re-ingesting replaces ./chroma_db, so it needs the user's go-ahead.
+
+7. STILL OPEN
+- "No customers other than BrightCart" means "only BrightCart" but parses as exclude BrightCart.
+- The cleaned query for "customers who aren't BrightCart" keeps a stray "who are" (cosmetic).
+- spaCy: 3 misses above. Larger model (en_core_web_md/lg) not tried.
+- The gold set may be tuned to the rules engine. Keep adding unseen prompts to the "probe" split.
+
+8. ROLLBACK
+- No git repo. Pre-change copies in verify-artifacts/2026-11-17-guardrail-check/:
+  guardrail.before.py (before all fixes), guardrail.before-spacy.py (after rules fixes,
+  before spaCy rewrite), test_queries.before.jsonl.

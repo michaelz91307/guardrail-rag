@@ -1,0 +1,197 @@
+"""Guardrail-to-ChromaDB integration and persistent-data tests.
+
+Run synthetic filter tests:
+    .\\ai-guardrail\\Scripts\\python.exe -m unittest -v test_chromadb
+
+Run all labeled prompts against the persistent Jira collection in CMD:
+    set "RUN_CHROMADB_REAL_DATA=1" && .\\ai-guardrail\\Scripts\\python.exe -u -m unittest -v test_chromadb.PersistentChromaDBQueryTest
+"""
+import json
+import os
+import unittest
+import uuid
+from pathlib import Path
+
+import chromadb
+
+from guardrail import Guardrail
+from schema import build_vocab, to_record
+from test_support import ticket
+
+
+def run_filtered_query(tickets, query):
+    vocab = build_vocab(tickets, min_count=1)
+    guardrail = Guardrail(vocab, engine="rules")
+    result = guardrail.process(query)
+    records = [to_record(item, vocab) for item in tickets]
+
+    client = chromadb.EphemeralClient()
+    collection = client.create_collection(f"guardrail_filter_{uuid.uuid4().hex}")
+    collection.add(
+        ids=[record[0] for record in records],
+        documents=[record[1] for record in records],
+        metadatas=[record[2] for record in records],
+        embeddings=[[1.0, 0.0] for _ in records],
+    )
+    response = collection.query(
+        query_embeddings=[[1.0, 0.0]],
+        where=result.where,
+        n_results=len(records),
+    )
+    return result, response["ids"][0]
+
+
+class ChromaDBGuardrailTest(unittest.TestCase):
+    def test_guardrail_filter_is_applied_by_chromadb(self):
+        tickets = [
+            ticket("brightcart-us-east", "BrightCart Inc.", "us-east", "Sev1", "api_gateway"),
+            ticket("acme-us-east", "Acme Analytics", "us-east", "Sev1", "api_gateway"),
+            ticket("acme-eu-west", "Acme Analytics", "eu-west", "Sev1", "api_gateway"),
+            ticket("acme-us-east-sev2", "Acme Analytics", "us-east", "Sev2", "api_gateway"),
+        ]
+        result, ids = run_filtered_query(
+            tickets, "Show Sev1 incidents in us-east, excluding BrightCart"
+        )
+
+        self.assertEqual(result.exclude, {"customer": ["brightcart"]})
+        self.assertEqual(
+            result.include,
+            {"region": ["us-east"], "severity": ["sev1"]},
+        )
+        self.assertEqual(ids, ["acme-us-east"])
+
+    def test_multiple_region_include_matches_any_selected_region(self):
+        tickets = [
+            ticket("us-east", "Acme Analytics", "us-east", "Sev1", "api_gateway"),
+            ticket("eu-west", "Acme Analytics", "eu-west", "Sev1", "api_gateway"),
+            ticket(
+                "multi-region",
+                "Acme Analytics",
+                ["us-east", "eu-west"],
+                "Sev1",
+                "api_gateway",
+            ),
+            ticket("ap-south", "Acme Analytics", "ap-south", "Sev1", "api_gateway"),
+        ]
+        result, ids = run_filtered_query(
+            tickets, "Show tickets in us-east or eu-west"
+        )
+
+        self.assertEqual(result.include, {"region": ["eu-west", "us-east"]})
+        self.assertCountEqual(ids, ["us-east", "eu-west", "multi-region"])
+
+    def test_component_exclusion_filters_component_flags(self):
+        tickets = [
+            ticket("api-ticket", "Acme Analytics", "us-east", "Sev1", "api_gateway"),
+            ticket("billing-ticket", "Acme Analytics", "us-east", "Sev1", "billing"),
+        ]
+        result, ids = run_filtered_query(
+            tickets, "Show incidents excluding api-gateway"
+        )
+
+        self.assertEqual(result.exclude, {"component": ["api_gateway"]})
+        self.assertEqual(ids, ["billing-ticket"])
+
+
+@unittest.skipUnless(
+    os.environ.get("RUN_CHROMADB_REAL_DATA") == "1",
+    "Set RUN_CHROMADB_REAL_DATA=1 to query the persistent Jira collection.",
+)
+class PersistentChromaDBQueryTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        root = Path(__file__).resolve().parent
+        cls.guardrail = Guardrail.from_vocab(root / "vocab.json", engine="rules")
+        with (root / "test_queries.jsonl").open(encoding="utf-8") as test_file:
+            cls.tests = [json.loads(line) for line in test_file if line.strip()]
+
+        client = chromadb.PersistentClient(path=str(root / "chroma_db"))
+        cls.collection = client.get_collection("jira_tickets_v2")
+        cls.result_count = cls.collection.count()
+        if not cls.result_count:
+            raise RuntimeError("The jira_tickets_v2 ChromaDB collection is empty.")
+
+    def test_all_labeled_queries_against_persistent_collection(self):
+        zero_result_ids = []
+        returned_count = 0
+
+        for case in self.tests:
+            with self.subTest(query_id=case["id"]):
+                result = self.guardrail.process(case["q"])
+                expected_exclude = {
+                    field: sorted(values)
+                    for field, values in case["exclude"].items()
+                }
+                expected_include = {
+                    field: sorted(values)
+                    for field, values in case["include"].items()
+                }
+                self.assertEqual(result.exclude, expected_exclude)
+                self.assertEqual(result.include, expected_include)
+
+                response = self.collection.query(
+                    query_texts=[result.clean_query],
+                    where=result.where,
+                    n_results=min(10, self.result_count),
+                    include=["metadatas"],
+                )
+                ids = response["ids"][0]
+                metadatas = response["metadatas"][0]
+                if not ids:
+                    eligible = self.collection.get(
+                        where=result.where,
+                        limit=1,
+                        include=[],
+                    )
+                    self.assertFalse(
+                        eligible["ids"],
+                        "The metadata filter matched records, but the query returned none.",
+                    )
+                    zero_result_ids.append(case["id"])
+                    continue
+
+                returned_count += len(ids)
+                self.assertEqual(len(ids), len(metadatas))
+                for metadata in metadatas:
+                    self._assert_matches_constraints(
+                        metadata, expected_exclude, expected_include
+                    )
+
+        print(
+            f"\nPersistent ChromaDB: {len(self.tests)} prompts; "
+            f"{returned_count} total results; "
+            f"{len(zero_result_ids)} zero-result prompts: "
+            f"{', '.join(zero_result_ids) if zero_result_ids else 'none'}"
+        )
+        self.assertGreater(returned_count, 0, "No prompt returned any Jira records.")
+
+    def _assert_matches_constraints(self, metadata, excludes, includes):
+        for field, values in excludes.items():
+            if field == "region":
+                for value in values:
+                    self.assertIsNot(
+                        metadata.get(f"region__{value.replace('-', '_')}"),
+                        True,
+                    )
+            elif field == "component":
+                for value in values:
+                    self.assertIsNot(metadata.get(f"comp__{value}"), True)
+            else:
+                self.assertNotIn(metadata.get(field), values)
+
+        for field, values in includes.items():
+            if field == "region":
+                flags = [
+                    metadata.get(f"region__{value.replace('-', '_')}")
+                    for value in values
+                ]
+                self.assertIn(True, flags)
+            elif field == "component":
+                flags = [metadata.get(f"comp__{value}") for value in values]
+                self.assertIn(True, flags)
+            else:
+                self.assertIn(metadata.get(field), values)
+
+
+if __name__ == "__main__":
+    unittest.main()

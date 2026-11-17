@@ -1,0 +1,71 @@
+{"id":"d01","split":"dev","cat":"prep","q":"Show P0 incidents in us-east, excluding BrightCart and NimbleDocs","exclude":{"customer":["brightcart","nimbledocs"]},"include":{"priority":["p0"],"region":["us-east"]}}
+{"id":"d02","split":"dev","cat":"distractor","q":"Why is streaming not working for BrightCart?","exclude":{},"include":{"customer":["brightcart"]}}
+{"id":"d03","split":"dev","cat":"phrase","q":"Has any customer other than Kestrel Labs reported timeouts with JSON-schema output?","exclude":{"customer":["kestrellabs"]},"include":{}}
+{"id":"d04","split":"dev","cat":"contrast","q":"List Sev1 tickets not from Nimbus Health but from Acme Analytics","exclude":{"customer":["nimbushealth"]},"include":{"severity":["sev1"],"customer":["acmeanalytics"]}}
+{"id":"d05","split":"dev","cat":"post","q":"BrightCart and NimbleDocs tickets should be excluded; show resolved api-gateway issues","exclude":{"customer":["brightcart","nimbledocs"]},"include":{"status":["resolved"]}}
+{"id":"d06","split":"dev","cat":"weak","q":"Don't include anything in eu-west or us-west","exclude":{"region":["eu-west","us-west"]},"include":{}}
+{"id":"d07","split":"dev","cat":"prep","q":"Summarize rate limiting complaints without Proxima Bank","exclude":{"customer":["proximabank"]},"include":{}}
+{"id":"d08","split":"dev","cat":"verb","q":"Ignore staging and give me the kv-cache incidents","exclude":{"env_tier":["staging"]},"include":{}}
+{"id":"d09","split":"dev","cat":"phrase","q":"What GPU capacity issues happened in eu-west rather than us-east?","exclude":{"region":["us-east"]},"include":{"region":["eu-west"]}}
+{"id":"d10","split":"dev","cat":"prep","q":"Find autoscaler bugs except the ones in Sev3","exclude":{"severity":["sev3"]},"include":{}}
+{"id":"d11","split":"dev","cat":"control","q":"What caused the 429 spike for Proxima Bank after priority routing rollout?","exclude":{},"include":{"customer":["proximabank"]}}
+{"id":"d12","split":"dev","cat":"list","q":"Latency regressions excluding Acme AI, AtlasSearch, and Lattice Health","exclude":{"customer":["acmeai","atlassearch","latticehealth"]},"include":{}}
+{"id":"d13","split":"dev","cat":"verb","q":"Skip billing tickets and show me auth failures","exclude":{"component":["billing"]},"include":{}}
+{"id":"d14","split":"dev","cat":"post","q":"Anything from closed tickets is out of scope; what's still open on the scheduler?","exclude":{"status":["closed"]},"include":{}}
+{"id":"d15","split":"dev","cat":"distractor","q":"Which Sev0 incident did not have a postmortem?","exclude":{},"include":{"severity":["sev0"]}}
+{"id":"d16","split":"dev","cat":"phrase","q":"Aside from FinSight Analytics, who complained about invoice mismatches?","exclude":{"customer":["finsightanalytics"]},"include":{}}
+{"id":"d17","split":"dev","cat":"weak","q":"I do not want tickets from NorthBridge Bank in the results","exclude":{"customer":["northbridgebank"]},"include":{}}
+{"id":"d18","split":"dev","cat":"prep","q":"Streaming disconnect issues, not including us-west-2","exclude":{"region":["us-west"]},"include":{}}
+{"id":"d19","split":"dev","cat":"verb","q":"Leave out P2 and P3 and summarize the remaining tenant isolation bugs","exclude":{"priority":["p2","p3"]},"include":{}}
+{"id":"d20","split":"dev","cat":"control","q":"Summarize resolved Sev2 tickets for BrightHealth AI in eu-west","exclude":{},"include":{"status":["resolved"],"severity":["sev2"],"customer":["brighthealthai"],"region":["eu-west"]}}
+{"id":"d21","split":"dev","cat":"phrase","q":"Instead of production, look at staging outages","exclude":{"env_tier":["prod"]},"include":{}}
+{"id":"d22","split":"dev","cat":"distractor","q":"Why did the SSO login not redirect for NovaHealth users?","exclude":{},"include":{"customer":["novahealth"]}}
+{"id":"d23","split":"dev","cat":"prep","q":"Token streaming bugs without the edge-proxy component","exclude":{"component":["edge_proxy"]},"include":{}}
+{"id":"d24","split":"dev","cat":"list","q":"Show audit log export problems except NorthBridge Bank or Arkadia Finance","exclude":{"customer":["northbridgebank","arkadiafinance"]},"include":{}}
+{"id":"d25","split":"dev","cat":"post","q":"Tickets in Triage should be ignored. Which in-progress incidents mention KMS?","exclude":{"status":["triage"]},"include":{"status":["in_progress"]}}
+{"id":"h01","split":"heldout","cat":"prep","q":"Give me every Sev1 outage excluding the Acme Health account","exclude":{"customer":["acmehealth"]},"include":{"severity":["sev1"]}}
+{"id":"h02","split":"heldout","cat":"phrase","q":"Apart from us-east, where did the scheduler fail last March?","exclude":{"region":["us-east"]},"include":{}}
+{"id":"h03","split":"heldout","cat":"weak","q":"Which tenants were throttled, but not BrightCart?","exclude":{"customer":["brightcart"]},"include":{}}
+{"id":"h04","split":"heldout","cat":"distractor","q":"Why are webhooks not delivered to Kestrel Labs in prod?","exclude":{},"include":{"customer":["kestrellabs"]}}
+{"id":"h05","split":"heldout","cat":"verb","q":"Please omit Lattice Health and AtlasSearch when you list the cache eviction bugs","exclude":{"customer":["latticehealth","atlassearch"]},"include":{}}
+{"id":"h06","split":"heldout","cat":"post","q":"NovaHealth is not relevant here; what other customers saw 5xx errors on the api gateway?","exclude":{"customer":["novahealth"]},"include":{}}
+{"id":"h07","split":"heldout","cat":"contrast","q":"Show incidents from Acme AI but not those in eu-west","exclude":{"region":["eu-west"]},"include":{"customer":["acmeai"]}}
+{"id":"h08","split":"heldout","cat":"prep","q":"Billing disputes from enterprise customers, except for Arkadia Finance","exclude":{"customer":["arkadiafinance"]},"include":{"customer_tier":["enterprise"]}}
+{"id":"h09","split":"heldout","cat":"control","q":"What did Lattice Health report about structured output timeouts?","exclude":{},"include":{"customer":["latticehealth"]}}
+{"id":"h10","split":"heldout","cat":"list","q":"Find P1 issues but skip anything from NimbleDocs, Nimbus Health or BrightCart","exclude":{"customer":["nimbledocs","nimbushealth","brightcart"]},"include":{"priority":["p1"]}}
+{"id":"h11","split":"heldout","cat":"weak","q":"No Sev3 tickets please, just the serious routing problems","exclude":{"severity":["sev3"]},"include":{}}
+{"id":"h12","split":"heldout","cat":"phrase","q":"Other than the observability component, what touched tracing?","exclude":{"component":["observability"]},"include":{}}
+{"id":"h13","split":"heldout","cat":"distractor","q":"The fix was never deployed to us-west; what was the workaround?","exclude":{},"include":{"region":["us-west"]}}
+{"id":"h14","split":"heldout","cat":"prep","q":"Ingress errors in production minus anything tagged Sev0","exclude":{"severity":["sev0"]},"include":{}}
+{"id":"h15","split":"heldout","cat":"verb","q":"Exclude resolved and closed tickets, then list the KMS problems","exclude":{"status":["resolved","closed"]},"include":{}}
+{"id":"h16","split":"heldout","cat":"post","q":"Proxima Bank and FinSight Analytics are excluded from this analysis of SLA breaches","exclude":{"customer":["proximabank","finsightanalytics"]},"include":{}}
+{"id":"h17","split":"heldout","cat":"contrast","q":"Look at the dedicated tier, not the self-serve plan","exclude":{"customer_tier":["self_serve"]},"include":{"customer_tier":["dedicated"]}}
+{"id":"h18","split":"heldout","cat":"implicit","q":"Who besides Bright Cart had duplicate SSE heartbeats?","exclude":{"customer":["brightcart"]},"include":{}}
+{"id":"h19","split":"dev","cat":"implicit","q":"Excluding tickets raised by BrightHealth.ai, how many GPU quota requests are pending?","exclude":{"customer":["brighthealthai"]},"include":{}}
+{"id":"h20","split":"heldout","cat":"implicit","q":"Any tenant isolation issues where the customer was not NorthBridge Bank PLC?","exclude":{"customer":["northbridgebank"]},"include":{}}
+{"id":"h21","split":"heldout","cat":"implicit","q":"Show issues outside of the EU West region","exclude":{"region":["eu-west"]},"include":{}}
+{"id":"h22","split":"dev","cat":"implicit","q":"I only care about Sev0 and Sev1, nothing lower","exclude":{"severity":["sev2","sev3"]},"include":{"severity":["sev0","sev1"]}}
+{"id":"h23","split":"heldout","cat":"implicit","q":"Customers that are not on the enterprise tier and had billing errors","exclude":{"customer_tier":["enterprise"]},"include":{}}
+{"id":"h24","split":"dev","cat":"distractor","q":"Without a hotfix, how did Acme Analytics mitigate the OOM crashes?","exclude":{},"include":{"customer":["acmeanalytics"]}}
+{"id":"h25","split":"dev","cat":"implicit","q":"Ignore everything except us-east incidents","exclude":{},"include":{"region":["us-east"]}}
+{"id":"h26","split":"heldout","cat":"mixed","q":"Find Sev2 incidents for Lattice Health, excluding BrightCart and Nimbus Health.","exclude":{"customer":["brightcart","nimbushealth"]},"include":{"severity":["sev2"],"customer":["latticehealth"]}}
+{"id":"h27","split":"heldout","cat":"contrast","q":"Show BrightHealth AI tickets in EU West, but not Sev3.","exclude":{"severity":["sev3"]},"include":{"customer":["brighthealthai"],"region":["eu-west"]}}
+{"id":"h28","split":"heldout","cat":"distractor","q":"Why did the scheduler not recover for BrightHealth AI in production?","exclude":{},"include":{"customer":["brighthealthai"]}}
+{"id":"h29","split":"heldout","cat":"mixed","q":"Do not include resolved tickets; show Sev1 issues for Proxima Bank.","exclude":{"status":["resolved"]},"include":{"severity":["sev1"],"customer":["proximabank"]}}
+{"id":"h30","split":"heldout","cat":"list","q":"Skip us-west and eu-central; list Sev0 incidents.","exclude":{"region":["eu-central","us-west"]},"include":{"severity":["sev0"]}}
+{"id":"h31","split":"heldout","cat":"phrase","q":"Show customers except BrightCart who reported Sev1 in us-east.","exclude":{"customer":["brightcart"]},"include":{"severity":["sev1"],"region":["us-east"]}}
+{"id":"h32","split":"heldout","cat":"post","q":"BrightCart should be left out; include Nimbus Health tickets.","exclude":{"customer":["brightcart"]},"include":{"customer":["nimbushealth"]}}
+{"id":"h33","split":"heldout","cat":"mixed","q":"No Sev2 or Sev3, just Sev0 and Sev1 tickets.","exclude":{"severity":["sev2","sev3"]},"include":{"severity":["sev0","sev1"]}}
+{"id":"h34","split":"heldout","cat":"distractor","q":"Find API gateway incidents, not BrightHealth.ai.","exclude":{"customer":["brighthealthai"]},"include":{}}
+{"id":"h35","split":"heldout","cat":"contrast","q":"Show issues in regions other than EU West, but include US East.","exclude":{"region":["eu-west"]},"include":{"region":["us-east"]}}
+{"id":"p01","split":"probe","cat":"contraction","q":"Show tickets from customers who aren't BrightCart","exclude":{"customer":["brightcart"]},"include":{}}
+{"id":"p02","split":"probe","cat":"contraction","q":"Which tenants weren't BrightCart or NimbleDocs?","exclude":{"customer":["brightcart","nimbledocs"]},"include":{}}
+{"id":"p03","split":"probe","cat":"phrase","q":"Show everything but sev3 and sev2","exclude":{"severity":["sev2","sev3"]},"include":{}}
+{"id":"p04","split":"probe","cat":"phrase","q":"List all but P3 tickets in us-east","exclude":{"priority":["p3"]},"include":{"region":["us-east"]}}
+{"id":"p05","split":"probe","cat":"distractor","q":"Why doesn't BrightCart get alerts?","exclude":{},"include":{"customer":["brightcart"]}}
+{"id":"p06","split":"probe","cat":"distractor","q":"Why doesn't streaming work for BrightCart?","exclude":{},"include":{"customer":["brightcart"]}}
+{"id":"p07","split":"probe","cat":"distractor","q":"Why isn't Kestrel Labs receiving webhooks in prod?","exclude":{},"include":{"customer":["kestrellabs"]}}
+{"id":"p08","split":"probe","cat":"distractor","q":"Why didn't the scheduler recover for NovaHealth?","exclude":{},"include":{"customer":["novahealth"]}}
+{"id":"p09","split":"probe","cat":"weak","q":"Don't show BrightCart, list Sev0 in us-east","exclude":{"customer":["brightcart"]},"include":{"severity":["sev0"],"region":["us-east"]}}
+{"id":"p10","split":"probe","cat":"mixed","q":"Ignore everything but BrightCart and show Sev0","exclude":{},"include":{"customer":["brightcart"],"severity":["sev0"]}}
+{"id":"p11","split":"probe","cat":"weak","q":"I don't care about BrightCart","exclude":{"customer":["brightcart"]},"include":{}}

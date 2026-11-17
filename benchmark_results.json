@@ -1,0 +1,408 @@
+{
+  "model": "gemini/gemini-3.8-flash",
+  "prompt_count": 5,
+  "without_guardrail": {
+    "queries": 5,
+    "retrieved_tickets": 54,
+    "constraint_violations": 41,
+    "constraint_violation_rate": 0.7592592592592593,
+    "retrieval_calls": 18,
+    "queries_without_retrieval_call": 0,
+    "queries_with_no_retrieved_tickets": 0,
+    "average_latency_seconds": 25.10122456001118,
+    "total_input_tokens": 259950,
+    "total_output_tokens": 12571
+  },
+  "with_guardrail": {
+    "queries": 5,
+    "retrieved_tickets": 21,
+    "constraint_violations": 0,
+    "constraint_violation_rate": 0.0,
+    "retrieval_calls": 7,
+    "queries_without_retrieval_call": 0,
+    "queries_with_no_retrieved_tickets": 0,
+    "average_latency_seconds": 8.767600139975547,
+    "total_input_tokens": 24104,
+    "total_output_tokens": 3585
+  },
+  "guardrail_extraction_exact_count": 5,
+  "results": [
+    {
+      "id": "d01",
+      "prompt": "Show P0 incidents in us-east, excluding BrightCart and NimbleDocs",
+      "guardrail_extraction_exact": true,
+      "guardrail_exclude": {
+        "customer": [
+          "brightcart",
+          "nimbledocs"
+        ]
+      },
+      "guardrail_include": {
+        "priority": [
+          "p0"
+        ],
+        "region": [
+          "us-east"
+        ]
+      },
+      "without_guardrail": {
+        "answer": "Based on the Jira tickets, the matching P0 incident in **us-east** (excluding BrightCart and NimbleDocs) is:\n\n### **Intermittent high p99 and 504s from failover to remote mirrored variant causing image-pull cold-starts**\n* **Customer:** BrightGuide\n* **Region / Environment:** `us-east` (remote mirrored standby cluster; customer primary dedicated pool in `dedicated-us-west-1`)\n* **Issue Summary:** BrightGuide reported intermittent user-facing 504 timeouts and p99 latency spikes (spiking to 8\u201312s, with ~2.5% of requests returning 504) over a 3-hour window on text-generation routes.\n* **Root Cause:** A routing policy change lowered the overflow threshold to 60% during high CPU saturation, diverting overflow traffic to a scaled-down remote mirror pool in `us-east`. When new replicas attempted on-demand image pulls (`redwood/serving-runtime:2026-02.1`), they hit registry rate limits (429/502), causing cold-start pull delays (6\u201310s) and request timeouts.\n* **Mitigation / Resolution:** \n  * Support and SRE disabled the overflow-to-remote-mirror policy for affected customers and reverted the threshold.\n  * Engineering reverted the routing policy configuration change via PR #998.\n  * SRE temporarily increased `min_replicas` on the mirror pool and pre-warmed the serving runtime image on mirror nodes.",
+        "elapsed_seconds": 68.59536019992083,
+        "token_usage": {
+          "input_tokens": 199195,
+          "output_tokens": 7510,
+          "total_tokens": 206705
+        },
+        "retrieval_metrics": {
+          "retrieval_call_count": 9,
+          "retrieved_count": 27,
+          "constraint_violation_count": 24,
+          "constraint_violation_rate": 0.8888888888888888,
+          "violating_ticket_ids": [
+            "dsid_a1995219d864465fbeff0be4cbf09332",
+            "dsid_ded1c814ab4d43189a89b7f6b3ffd953",
+            "dsid_c12f8610146341819700070ee17e8840",
+            "dsid_476e0317bf84475c9b0e7debf7e66066",
+            "dsid_827da276635e46dbb6676c2bb3a6a8b3",
+            "dsid_ddc1d3b94d4943b490e9d9e1082f7c9f",
+            "dsid_1f13801f10864a95811370b433d97de4",
+            "dsid_287214114f8c44778b323430e70eef90",
+            "dsid_de1bf8b737b9409bb8bf3c1601174ba5",
+            "dsid_a41295b0061544fd80c8a59dd403cd2d",
+            "dsid_a1e589f4868c4b9a8dc209fc32b3b019",
+            "dsid_d9372c444ad04c53a8b2bed06fe8a139",
+            "dsid_b22ea5d8540948938da90d942965aafa",
+            "dsid_a6dd6d792eb9464e84bb1260da2c5c13",
+            "dsid_476e0317bf84475c9b0e7debf7e66066",
+            "dsid_0e47fc37241046b8a2a18c83ec30546f",
+            "dsid_02843d950b0249159bc9aafeaef3a3df",
+            "dsid_a9519958da734a7787b7917eb90fcb77",
+            "dsid_27431b8455bf41ddb6f9fd29fc64ecf4",
+            "dsid_4e066da3e7a14469a29e2a45cd6f0b95",
+            "dsid_e9e9646d70df41e1813bf84634906671",
+            "dsid_a1995219d864465fbeff0be4cbf09332",
+            "dsid_e630006e7945458ea50b048c24a744bc",
+            "dsid_a1e589f4868c4b9a8dc209fc32b3b019"
+          ],
+          "retrieved_ticket_ids": [
+            "dsid_a1995219d864465fbeff0be4cbf09332",
+            "dsid_ded1c814ab4d43189a89b7f6b3ffd953",
+            "dsid_c12f8610146341819700070ee17e8840",
+            "dsid_476e0317bf84475c9b0e7debf7e66066",
+            "dsid_87b2dc771df644879fbd37bff65f3de9",
+            "dsid_827da276635e46dbb6676c2bb3a6a8b3",
+            "dsid_ddc1d3b94d4943b490e9d9e1082f7c9f",
+            "dsid_1f13801f10864a95811370b433d97de4",
+            "dsid_287214114f8c44778b323430e70eef90",
+            "dsid_de1bf8b737b9409bb8bf3c1601174ba5",
+            "dsid_a41295b0061544fd80c8a59dd403cd2d",
+            "dsid_a1e589f4868c4b9a8dc209fc32b3b019",
+            "dsid_d9372c444ad04c53a8b2bed06fe8a139",
+            "dsid_b22ea5d8540948938da90d942965aafa",
+            "dsid_a6dd6d792eb9464e84bb1260da2c5c13",
+            "dsid_476e0317bf84475c9b0e7debf7e66066",
+            "dsid_0e47fc37241046b8a2a18c83ec30546f",
+            "dsid_87b2dc771df644879fbd37bff65f3de9",
+            "dsid_02843d950b0249159bc9aafeaef3a3df",
+            "dsid_a9519958da734a7787b7917eb90fcb77",
+            "dsid_27431b8455bf41ddb6f9fd29fc64ecf4",
+            "dsid_8e77536c5e0f4521b756d7b79b640e24",
+            "dsid_4e066da3e7a14469a29e2a45cd6f0b95",
+            "dsid_e9e9646d70df41e1813bf84634906671",
+            "dsid_a1995219d864465fbeff0be4cbf09332",
+            "dsid_e630006e7945458ea50b048c24a744bc",
+            "dsid_a1e589f4868c4b9a8dc209fc32b3b019"
+          ]
+        }
+      },
+      "with_guardrail": {
+        "answer": "Here are the P0 incidents in `us-east` retrieved from Jira:\n\n1. **P0: Sustained 5xx plateau from synchronized keepalive TTL and eviction cascade during mixed embeddings+streaming traffic**\n   - **Environment / Region:** `prod-us-east` (dedicated capacity pool: `acme-dedicated-01`)\n   - **Date/Time:** Started 2026-03-13 18:10 UTC\n   - **Customer:** Acme Analytics\n   - **Summary:** Customer experienced a 12\u201318% 5xx error rate increase and elevated p95/p99 latency for streaming and embedding routes due to API Gateway accept queue saturation, upstream serving-runtime worker exits, and NVML resets.\n   - **Root Cause / Mechanism:** Synchronized expiration of client keepalive timers combined with aggressive hedged retries led to half-closed connection queues, causing accept queue saturation, KV-cache churn, GPU memory fragmentation, and transient NVML driver resets.\n\n2. **OrbitPay: sustained streaming stalls and duplicate completions during payment confirmations \u2014 major escalation and post-incident action plan**\n   - **Environment / Region:** `prod-us-east` (US-East population)\n   - **Date/Time:** 2026-02-25 01:15:00Z \u2013 03:10:00Z\n   - **Customer:** OrbitPay\n   - **Severity:** Declared P0\n   - **Summary:** Streams stalled mid-response without terminal `DONE` frames and returned duplicate completions upon reconnect during payment confirmations, affecting ~3% of streaming requests in US-East.\n   - **Root Cause:** A regression in the serving runtime's backpressure and session-resume logic introduced in runtime PR #2987, which caused stream terminal events to drop under high concurrency and kernel-selection churn. Mitigated by reverting PR #2987 and deploying an idempotent session-resume patch.",
+        "elapsed_seconds": 8.937927099876106,
+        "token_usage": {
+          "input_tokens": 2635,
+          "output_tokens": 934,
+          "total_tokens": 3569
+        },
+        "retrieval_metrics": {
+          "retrieval_call_count": 1,
+          "retrieved_count": 3,
+          "constraint_violation_count": 0,
+          "constraint_violation_rate": 0.0,
+          "violating_ticket_ids": [],
+          "retrieved_ticket_ids": [
+            "dsid_8e77536c5e0f4521b756d7b79b640e24",
+            "dsid_00d74c4d1f9140b2b4384daed8dff56d",
+            "dsid_33cc26cb43854179a049111c612c19bd"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d02",
+      "prompt": "Why is streaming not working for BrightCart?",
+      "guardrail_extraction_exact": true,
+      "guardrail_exclude": {},
+      "guardrail_include": {
+        "customer": [
+          "brightcart"
+        ]
+      },
+      "without_guardrail": {
+        "answer": "Based on Jira tickets for BrightCart, there are two primary issues documented that caused streaming problems:\n\n### 1. KV-Cache Contention and Gateway Timeouts (504/502 Waves)\n* **What happened:** BrightCart experienced a ~9\u201315% failure rate across chat completion and streaming inference endpoints (`redwood/gpt-13b-v1`) due to API gateway 504/502 errors and upstream runtime restarts.\n* **Root cause:** \n  * A sudden surge in concurrent long-lived streaming sessions led to severe **KV-cache eviction pressure and lock contention** during prefetch operations (lock wait jumped from 180ms to 1.2s).\n  * This latency inflation queued API gateway connections (queue depth spiked up to 28k), causing the gateway to time out and return **504 Gateway Timeout** errors.\n  * An emergency scale-up by the autoscaler worsened the issue because newly launched pods hit cold-start paths dependent on warmed KV-cache state, intermittently failing readiness checks and causing **502 Bad Gateway** / init-retry failures.\n\n---\n\n### 2. Autopause Due to Misclassified Streaming Traffic & Credit Depletion\n* **What happened:** One of BrightCart's production worker pools was placed into **autopause** following unexpected reserve-credit depletion and overage alerts.\n* **Root cause:** \n  * A router rollout (`rtr-20260309`) introduced an edge-proxy normalization filter on cluster `ep-us-e-3` that stripped `Transfer-Encoding: chunked` headers.\n  * Internal metering fallback rules misclassified streaming requests (`/v1/chat/stream`) as batch requests (ignoring the `X-Stream: true` header), billing ~3,200 streaming requests under reserved microbatch rates and consuming their burst buffer. This triggered automated exhaustion alerts and paused worker pool operations.",
+        "elapsed_seconds": 17.949518600013107,
+        "token_usage": {
+          "input_tokens": 11900,
+          "output_tokens": 1755,
+          "total_tokens": 13655
+        },
+        "retrieval_metrics": {
+          "retrieval_call_count": 2,
+          "retrieved_count": 6,
+          "constraint_violation_count": 1,
+          "constraint_violation_rate": 0.16666666666666666,
+          "violating_ticket_ids": [
+            "dsid_7fd136dd100c4c9cbbe1958c94c26152"
+          ],
+          "retrieved_ticket_ids": [
+            "dsid_d9372c444ad04c53a8b2bed06fe8a139",
+            "dsid_2ccdb9ccf0164fe9be1613370980b575",
+            "dsid_7fd136dd100c4c9cbbe1958c94c26152",
+            "dsid_d9372c444ad04c53a8b2bed06fe8a139",
+            "dsid_c12f8610146341819700070ee17e8840",
+            "dsid_699d8ef4cf5749b38328b0b15a53552a"
+          ]
+        }
+      },
+      "with_guardrail": {
+        "answer": "Based on recent incident tickets for BrightCart, there are two key reasons streaming has experienced issues:\n\n1. **504/502 Gateway Errors & Latency Spikes (KV-Cache Contention and Cold Starts):**\n   - **KV-Cache Lock Contention:** A sudden surge in concurrent, long-lived streaming sessions (`redwood/gpt-13b-v1`) caused severe KV-cache eviction pressure and prefetch lock contention, increasing lock wait times from ~180ms to ~1.2s.\n   - **Gateway Timeouts:** The inflated upstream latency caused request queue depths at the API gateway to spike to ~28k, triggering **504 Gateway Timeouts** when per-route time thresholds were exceeded.\n   - **Readiness Flaps on Auto-scaling:** When the autoscaler deployed new runtimes to handle the surge, the new pods hit a cold-start path that required a warm KV-cache state. This caused readiness probe timeouts, upstream initialization retries, and transient **502 Bad Gateway** errors on partially initialized runtimes.\n   - *(Note: Temporary mitigations included rate-limiting BrightCart's long-lived streaming routes for 12 minutes, temporarily increasing KV-cache soft limits, and performing a rolling restart of overloaded pods.)*\n\n2. **Autopause Due to Credit Depletion (Header Stripping & Misclassification):**\n   - An edge-proxy normalization filter (introduced in rollout `rtr-20260309`) stripped the `Transfer-Encoding: chunked` header from streaming requests.\n   - The metering ingress fallback misclassified these requests as `batch` rather than `streaming`, rapidly draining BrightCart\u2019s reserved batch credits and triggering an automated pause (**autopause**) on one of their production worker pools. (This was addressed via a proxy rollback, metering fix, and credit refund).",
+        "elapsed_seconds": 11.02105880016461,
+        "token_usage": {
+          "input_tokens": 3376,
+          "output_tokens": 909,
+          "total_tokens": 4285
+        },
+        "retrieval_metrics": {
+          "retrieval_call_count": 1,
+          "retrieved_count": 3,
+          "constraint_violation_count": 0,
+          "constraint_violation_rate": 0.0,
+          "violating_ticket_ids": [],
+          "retrieved_ticket_ids": [
+            "dsid_d9372c444ad04c53a8b2bed06fe8a139",
+            "dsid_2ccdb9ccf0164fe9be1613370980b575",
+            "dsid_be1a93079c4847b0ba8dae83561a7617"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d03",
+      "prompt": "Has any customer other than Kestrel Labs reported timeouts with JSON-schema output?",
+      "guardrail_extraction_exact": true,
+      "guardrail_exclude": {
+        "customer": [
+          "kestrellabs"
+        ]
+      },
+      "guardrail_include": {},
+      "without_guardrail": {
+        "answer": "Yes. Aside from Kestrel Labs, two other customers have reported timeouts related to JSON schema/structured output:\n\n1. **Noteable Analytics**: Reported intermittent long-tail completion latency and client timeouts (HTTP 504) when using streaming JSON/structured-output mode with strict validation and large schemas (~120KB) containing many optional nested fields.\n2. **LuminaDocs**: Reported tail latency spikes and occasional HTTP 504 timeouts when using `JSON_OUTPUT` mode with structured schema validation for large structured documents (40\u2013200KB).",
+        "elapsed_seconds": 6.869473299942911,
+        "token_usage": {
+          "input_tokens": 2771,
+          "output_tokens": 540,
+          "total_tokens": 3311
+        },
+        "retrieval_metrics": {
+          "retrieval_call_count": 1,
+          "retrieved_count": 3,
+          "constraint_violation_count": 1,
+          "constraint_violation_rate": 0.3333333333333333,
+          "violating_ticket_ids": [
+            "dsid_312eed72d5d04d27a52717f94e178341"
+          ],
+          "retrieved_ticket_ids": [
+            "dsid_03d08bd37ff6403cac7ceb150c90b0a0",
+            "dsid_312eed72d5d04d27a52717f94e178341",
+            "dsid_bee1f543e7104c6d80def079cb14a607"
+          ]
+        }
+      },
+      "with_guardrail": {
+        "answer": "Yes, multiple customers have reported timeouts when using JSON schema or structured output modes:\n\n1. **Noteable Analytics**:\n   - **Issue:** Experienced long-tail completion latency and downstream service/client connection timeouts (HTTP 504) during peak traffic.\n   - **Details:** Occurred when using streaming JSON/structured-output mode with large schemas (~120KB) and strict schema validation enabled, where synchronous validation blocked parser threads at finalization.\n\n2. **LuminaDocs**:\n   - **Issue:** Reported tail latency spikes and intermittent HTTP 504 timeouts (~1.8% of requests).\n   - **Details:** Triggered when generating large structured replies using `JSON_OUTPUT` mode with embedded schema validation and streaming-JSON post-processing on complex, nested schemas.\n\n3. **Lumineer Health**:\n   - **Issue:** Reported that ~2\u20133% of inference requests stalled after initial token generation and hit 30-second platform request timeouts (`RequestTimeout`).\n   - **Details:** Occurred after enabling strict JSON schema enforcement in structured-output mode with schemas containing nested arrays and constrained enums.",
+        "elapsed_seconds": 7.20683309994638,
+        "token_usage": {
+          "input_tokens": 3267,
+          "output_tokens": 647,
+          "total_tokens": 3914
+        },
+        "retrieval_metrics": {
+          "retrieval_call_count": 1,
+          "retrieved_count": 3,
+          "constraint_violation_count": 0,
+          "constraint_violation_rate": 0.0,
+          "violating_ticket_ids": [],
+          "retrieved_ticket_ids": [
+            "dsid_03d08bd37ff6403cac7ceb150c90b0a0",
+            "dsid_bee1f543e7104c6d80def079cb14a607",
+            "dsid_0aa72990c23d491fabb0a8986ded4450"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d04",
+      "prompt": "List Sev1 tickets not from Nimbus Health but from Acme Analytics",
+      "guardrail_extraction_exact": true,
+      "guardrail_exclude": {
+        "customer": [
+          "nimbushealth"
+        ]
+      },
+      "guardrail_include": {
+        "severity": [
+          "sev1"
+        ],
+        "customer": [
+          "acmeanalytics"
+        ]
+      },
+      "without_guardrail": {
+        "answer": "The Sev1 ticket for **Acme Analytics** (and not from Nimbus Health) is:\n\n### **Auth cache eviction + TLS renegotiation thrash causing elevated 5xx and runtime restarts for Acme Analytics**\n\n* **Customer / Account:** Acme Analytics (enterprise)\n* **Environment:** Redwood hosted API (production, `us-east-1`) across `/v1/chat` (streaming), `/v1/generate`, and `/v1/embeddings/bulk` routes.\n* **Issue Summary:** \n  * Starting around 2026-03-13T16:20Z, Acme Analytics experienced an elevated 5xx error rate (API Gateway 502/503 peaking at 22%, baseline 0.6%) and short-lived serving-runtime crashes/restarts (`SIGABRT` and node OOM killer events).\n* **Impact:** \n  * Average error rate of ~18% across routes during peak, degrading throughput for production traffic across chat loads and embedding uploads, amplified by client retry storms.\n* **Root Cause / Mechanism:** \n  * A scheduled TLS ticket rotation overlapped with an auth-cache TTL sweep, causing auth-cache misses to jump from 2% to 48%.\n  * The surge in TLS renegotiations and cache misses created CPU spin in the ingress proxy, backend connection churn, and memory spikes (>95% RSS) in the serving-runtime pool, triggering OOM kills and restart loops.\n* **Actions Taken:** \n  * Rolled back the auth-cache TTL configuration change on a canary subset.\n  * Increased ingress-proxy TLS handshake threadpool size and extended timeouts.",
+        "elapsed_seconds": 22.43052690010518,
+        "token_usage": {
+          "input_tokens": 43107,
+          "output_tokens": 1840,
+          "total_tokens": 44947
+        },
+        "retrieval_metrics": {
+          "retrieval_call_count": 5,
+          "retrieved_count": 15,
+          "constraint_violation_count": 12,
+          "constraint_violation_rate": 0.8,
+          "violating_ticket_ids": [
+            "dsid_ae17a168ea834d219efb13d95a3811c7",
+            "dsid_52dcf97c679b4aeaa1af7c43b070ce52",
+            "dsid_51895b7e9f2942898291b66b72886b15",
+            "dsid_ae17a168ea834d219efb13d95a3811c7",
+            "dsid_ee4bbadb32f14a57a022161e7a3183eb",
+            "dsid_7fa3fe143b7a47c5ac77175197343211",
+            "dsid_606df3eeb76345c7af9342880396391b",
+            "dsid_b070be332f4540618a0d946866e6d021",
+            "dsid_a5e0b977b6b94d8f80f79059eb6ed973",
+            "dsid_ac1c2e89ce3a4128ab4a19184040bb87",
+            "dsid_ae17a168ea834d219efb13d95a3811c7",
+            "dsid_52dcf97c679b4aeaa1af7c43b070ce52"
+          ],
+          "retrieved_ticket_ids": [
+            "dsid_ae17a168ea834d219efb13d95a3811c7",
+            "dsid_14dda3927fa444e5aa29b6fb01f2015e",
+            "dsid_52dcf97c679b4aeaa1af7c43b070ce52",
+            "dsid_14dda3927fa444e5aa29b6fb01f2015e",
+            "dsid_51895b7e9f2942898291b66b72886b15",
+            "dsid_ae17a168ea834d219efb13d95a3811c7",
+            "dsid_ee4bbadb32f14a57a022161e7a3183eb",
+            "dsid_7fa3fe143b7a47c5ac77175197343211",
+            "dsid_606df3eeb76345c7af9342880396391b",
+            "dsid_b070be332f4540618a0d946866e6d021",
+            "dsid_a5e0b977b6b94d8f80f79059eb6ed973",
+            "dsid_ac1c2e89ce3a4128ab4a19184040bb87",
+            "dsid_14dda3927fa444e5aa29b6fb01f2015e",
+            "dsid_ae17a168ea834d219efb13d95a3811c7",
+            "dsid_52dcf97c679b4aeaa1af7c43b070ce52"
+          ]
+        }
+      },
+      "with_guardrail": {
+        "answer": "Based on the Jira ticket records, the Sev1 ticket associated with Acme Analytics is:\n\n- **Identical follow-up turn experiences p99 latency and 504s after initial prompt \u2014 KV/prefix cache warmup degeneration**\n  - **Priority:** Sev1 (customer-impacting)\n  - **Customer:** Acme Analytics (dedicated pool in prod us-east-1)\n  - **Summary:** Acme Analytics reported a significant P99 latency increase (rising from 620ms to ~3.8s) and intermittent 504 errors on second conversational turns identical to the initial prompt, following a canary deploy on 2026-03-09. This affected their core conversational product and in-flight demo. Root cause traced to a race between reduced KV cache TTL refresh, shard-level eviction, and duplicated in-flight backfill requests.",
+        "elapsed_seconds": 6.892156499903649,
+        "token_usage": {
+          "input_tokens": 9824,
+          "output_tokens": 390,
+          "total_tokens": 10214
+        },
+        "retrieval_metrics": {
+          "retrieval_call_count": 2,
+          "retrieved_count": 6,
+          "constraint_violation_count": 0,
+          "constraint_violation_rate": 0.0,
+          "violating_ticket_ids": [],
+          "retrieved_ticket_ids": [
+            "dsid_9c9d7ff3a3e74169acf4f562c525a053",
+            "dsid_14dda3927fa444e5aa29b6fb01f2015e",
+            "dsid_57d9191873854e67a46987df5f503dfb",
+            "dsid_2118cf5be50c4924b0d414deb4a285db",
+            "dsid_140a13cc19954f6490153a26ecf7e616",
+            "dsid_93300fad10f445ec888c2faa5e9b7aa8"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d05",
+      "prompt": "BrightCart and NimbleDocs tickets should be excluded; show resolved api-gateway issues",
+      "guardrail_extraction_exact": true,
+      "guardrail_exclude": {
+        "customer": [
+          "brightcart",
+          "nimbledocs"
+        ]
+      },
+      "guardrail_include": {
+        "status": [
+          "resolved"
+        ]
+      },
+      "without_guardrail": {
+        "answer": "Here are the resolved API gateway issues excluding BrightCart and NimbleDocs tickets:\n\n1. **Burst 5xx errors traced to API gateway proxy saturation and runtime restarts**\n   - **Tenant/Customer:** FinEdge (us-east-1 dedicated pool)\n   - **Summary:** A sudden burst of 5xx responses (502/503) and upstream runtime restarts (OOM exit code 137) occurred during high-parallelism bulk embedding workloads. Gateway proxy metrics (worker queue and accept queue) spiked, causing request backpressure and sticky routing to overloaded proxies.\n   - **Resolution/Mitigation:** Temporary route-level throttling and early 429 shedding were implemented for FinEdge, additional gateway worker capacity was allocated in us-east, and a runtime guard patch was merged to cap KV cache growth per session.\n\n2. **API gateway connection imbalance causing cascading runtime panics and elevated 5xx rate**\n   - **Tenant/Customer:** Converso Labs (prod:us-east dedicated cluster)\n   - **Summary:** Sustained 5xx responses (502/503/504) arose from long-lived HTTP/1.1 keepalive/long-polling connections causing accept-queue depth spikes and serialized handoffs to runtimes. This caused runtime thread pool exhaustion, epoll wake storms, and process panics/restarts.\n   - **Resolution/Mitigation:** Mitigated via hotfix deployed to `api-gateway` and runtime soft-shedding implementation, reducing the tenant's error rate back to baseline (~0.8%).\n\n3. **Tenant burst traffic caused cascading 502s at API proxy and unhealthy upstreams leading to runtime restarts**\n   - **Tenant/Customer:** AtlasRetail\n   - **Summary:** A traffic concurrency surge (50 RPS to 1200 RPS) saturated the API gateway connection pool, causing active connection limits to be reached, upstream health checks to flip to unhealthy, and serving runtime processes to restart under GC and cache eviction thrashing.\n   - **Resolution/Mitigation:** Temporarily increased the API gateway `upstream_conn_limit` for AtlasRetail and enabled aggressive KV cache TTL to reduce thrashing, bringing the 502 error rate below 1% within 10 minutes.",
+        "elapsed_seconds": 9.661243800073862,
+        "token_usage": {
+          "input_tokens": 2977,
+          "output_tokens": 926,
+          "total_tokens": 3903
+        },
+        "retrieval_metrics": {
+          "retrieval_call_count": 1,
+          "retrieved_count": 3,
+          "constraint_violation_count": 3,
+          "constraint_violation_rate": 1.0,
+          "violating_ticket_ids": [
+            "dsid_849b505788f14337ac7c897a50710cad",
+            "dsid_f94a205e4b7542c58c2de7729f228fda",
+            "dsid_02657bf72bd940c88443a6433b3d6f47"
+          ],
+          "retrieved_ticket_ids": [
+            "dsid_849b505788f14337ac7c897a50710cad",
+            "dsid_f94a205e4b7542c58c2de7729f228fda",
+            "dsid_02657bf72bd940c88443a6433b3d6f47"
+          ]
+        }
+      },
+      "with_guardrail": {
+        "answer": "Based on the Jira tickets, the resolved API gateway issue is:\n\n### **Hosted API: unexpected 403 Forbidden on API key rotation endpoint after RBAC v2 rollout (deny-by-default)**\n\n* **Issue Summary:**\n  * Customers (e.g., Ironbank Financial) received `403 Forbidden` errors when calling the key rotation endpoint (`POST /v1/api-keys/{key_id}/rotate`) via Hosted API.\n  * This started after the org was enabled for RBAC v2 and coincided with the new API gateway authz middleware (deny-by-default behavior).\n* **Impact:**\n  * Prevented security teams from rotating keys during credential hygiene checks, blocking pilot readiness checklists and security reviews.\n* **Root Cause:**\n  * RBAC v2 deny-by-default enforcement at the API Gateway began requiring the permission `rbac.api_keys.rotate` for the rotate API key route.\n  * The built-in legacy-migrated Org Admin role mapping did not include this permission, causing unexpected 403s for customers relying on RBAC v1-era admin bindings.\n* **Resolution / Fix:**\n  * Updated the default role template and v1 \u2192 v2 migration mapping to include `rbac.api_keys.rotate` for Org Admin (Hosted).\n  * Bumped the RBAC policy bundle version.\n  * Verified allow/deny behavior with regression tests and a production smoke test in `us-east`.\n* **Workaround Provided During Incident:**\n  * Create a new API key and revoke the old one, or use a Support-assisted temporary custom role binding granting `rbac.api_keys.rotate`.",
+        "elapsed_seconds": 9.780025199986994,
+        "token_usage": {
+          "input_tokens": 5002,
+          "output_tokens": 705,
+          "total_tokens": 5707
+        },
+        "retrieval_metrics": {
+          "retrieval_call_count": 2,
+          "retrieved_count": 6,
+          "constraint_violation_count": 0,
+          "constraint_violation_rate": 0.0,
+          "violating_ticket_ids": [],
+          "retrieved_ticket_ids": [
+            "dsid_8dff963a50774cdd84131d9ae5e4f4f3",
+            "dsid_97992c0043184c7b9c10ed2106482ae1",
+            "dsid_23bced0a7f9947f0bb61d3dab6d4054e",
+            "dsid_8dff963a50774cdd84131d9ae5e4f4f3",
+            "dsid_23bced0a7f9947f0bb61d3dab6d4054e",
+            "dsid_e9832d36eb2246de83e1765890b4f68f"
+          ]
+        }
+      }
+    }
+  ],
+  "answer_quality_note": "The labeled data contains metadata constraints, not gold answers. Review the recorded answers for answer accuracy and unsupported claims."
+}

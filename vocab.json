@@ -1,0 +1,7259 @@
+{
+ "components": [
+  "accounts_payable",
+  "alerting",
+  "allocator",
+  "api_gateway",
+  "asset_management",
+  "audit_export",
+  "audit_logs",
+  "audit_service",
+  "auth",
+  "auth_proxy",
+  "automation",
+  "autoscaler",
+  "billing",
+  "cache",
+  "ci_runner",
+  "client_sdk",
+  "compliance",
+  "confluence",
+  "console",
+  "continuous_batcher",
+  "control_plane",
+  "dedicated",
+  "dedicated_autoscaler",
+  "dedicated_capacity",
+  "dedicated_pool",
+  "dns",
+  "docs",
+  "edge_proxy",
+  "egress_proxy",
+  "embeddings_service",
+  "ephemeral_proxy",
+  "facilities",
+  "finance",
+  "hr_onboarding",
+  "iam",
+  "identity",
+  "identity_proxy",
+  "imaging",
+  "ingest_orchestrator",
+  "ingress",
+  "ingress_proxy",
+  "intune",
+  "invoicing",
+  "kms",
+  "kv_cache",
+  "legal",
+  "load_balancer",
+  "metering",
+  "monitoring",
+  "networking",
+  "observability",
+  "okta",
+  "optimizer",
+  "orchestrator",
+  "payments",
+  "postback_reconciler",
+  "privacy",
+  "private_deploy",
+  "private_vpc",
+  "procurement",
+  "provisioning",
+  "proxy",
+  "rate_limiter",
+  "rbac",
+  "reranker",
+  "retention",
+  "routing",
+  "s3_archive",
+  "scheduler",
+  "scim",
+  "sdk",
+  "sdk_go",
+  "sdk_js",
+  "sdk_python",
+  "sdk_typescript",
+  "security",
+  "serving_runtime",
+  "shipping",
+  "sidecar",
+  "siem_connector",
+  "slack",
+  "sre",
+  "sso",
+  "storage",
+  "streaming",
+  "telemetry",
+  "tls",
+  "tracehook",
+  "tracing",
+  "vpce",
+  "vpn",
+  "webhook_proxy",
+  "wifi"
+ ],
+ "customers": {
+  "redwoodinference": [
+   "Redwood Inference"
+  ],
+  "latticehealth": [
+   "Lattice Health",
+   "LatticeHealth"
+  ],
+  "brightlearn": [
+   "BrightLearn",
+   "BrightLearn Inc."
+  ],
+  "acmeai": [
+   "Acme AI",
+   "Acme AI (Corp)",
+   "AcmeAI",
+   "AcmeAI Inc."
+  ],
+  "nimbuslabs": [
+   "Nimbus Labs",
+   "NimbusLabs"
+  ],
+  "fastqueryai": [
+   "FastQuery AI"
+  ],
+  "nimbushealth": [
+   "Nimbus Health",
+   "NimbusHealth",
+   "NimbusHealth Inc"
+  ],
+  "finedgeanalytics": [
+   "FinEdge Analytics"
+  ],
+  "edgefinanalytics": [
+   "EdgeFin Analytics"
+  ],
+  "nimbledocs": [
+   "NimbleDocs",
+   "NimbleDocs Inc",
+   "NimbleDocs Inc.",
+   "NimbleDocs Ltd",
+   "NimbleDocs, Inc."
+  ],
+  "nimbusdocs": [
+   "NimbusDocs",
+   "NimbusDocs Inc",
+   "NimbusDocs Inc."
+  ],
+  "bytewavestudios": [
+   "Bytewave Studios"
+  ],
+  "arcadiapayments": [
+   "Arcadia Payments Inc."
+  ],
+  "brightpathanalytics": [
+   "BrightPath Analytics"
+  ],
+  "nexahealth": [
+   "NexaHealth"
+  ],
+  "atlassearch": [
+   "AtlasSearch",
+   "AtlasSearch Inc",
+   "AtlasSearch Inc.",
+   "AtlasSearch Ltd"
+  ],
+  "bluenovalabs": [
+   "BlueNova Labs"
+  ],
+  "papertrailanalytics": [
+   "PaperTrail Analytics",
+   "Papertrail Analytics"
+  ],
+  "orbitchat": [
+   "OrbitChat"
+  ],
+  "cartatech": [
+   "CartaTech"
+  ],
+  "atlashealthtech": [
+   "Atlas HealthTech"
+  ],
+  "scribeai": [
+   "ScribeAI"
+  ],
+  "brightloop": [
+   "BrightLoop"
+  ],
+  "brightframeanalytics": [
+   "BrightFrame Analytics"
+  ],
+  "quilldocs": [
+   "QuillDocs",
+   "QuillDocs Inc"
+  ],
+  "brightdocs": [
+   "BrightDocs",
+   "BrightDocs Inc",
+   "BrightDocs Inc.",
+   "BrightDocs, Inc."
+  ],
+  "notewave": [
+   "NoteWave",
+   "NoteWave Inc."
+  ],
+  "neuroedgelabs": [
+   "NeuroEdge Labs"
+  ],
+  "lexahealth": [
+   "Lexa Health",
+   "LexaHealth",
+   "LexaHealth Inc",
+   "LexaHealth Inc."
+  ],
+  "vistadocs": [
+   "VistaDocs Inc."
+  ],
+  "brighthealthai": [
+   "BrightHealth AI",
+   "BrightHealth.ai",
+   "BrightHealthAI"
+  ],
+  "nimbusops": [
+   "NimbusOps"
+  ],
+  "texticaai": [
+   "Textica.ai"
+  ],
+  "hyperwriter": [
+   "HyperWriter Inc."
+  ],
+  "brightretail": [
+   "BrightRetail",
+   "BrightRetail Inc",
+   "BrightRetail Inc.",
+   "BrightRetail, Inc."
+  ],
+  "novachat": [
+   "NovaChat",
+   "NovaChat Inc."
+  ],
+  "acmehealth": [
+   "Acme Health",
+   "Acme Health Inc.",
+   "AcmeHealth"
+  ],
+  "byteatlas": [
+   "ByteAtlas"
+  ],
+  "beaconai": [
+   "BeaconAI"
+  ],
+  "streamly": [
+   "Streamly Inc."
+  ],
+  "quantileinsights": [
+   "Quantile Insights"
+  ],
+  "currentextanalytics": [
+   "Currentext Analytics"
+  ],
+  "docuvision": [
+   "DocuVision"
+  ],
+  "noteserve": [
+   "NoteServe Inc."
+  ],
+  "notehub": [
+   "NoteHub Inc",
+   "NoteHub Inc."
+  ],
+  "packetwave": [
+   "PacketWave Inc."
+  ],
+  "finnova": [
+   "FinNova",
+   "FinNova Ltd"
+  ],
+  "datawaveanalytics": [
+   "DataWave Analytics",
+   "Datawave Analytics"
+  ],
+  "acmefinancialservices": [
+   "Acme Financial Services"
+  ],
+  "lyradocs": [
+   "LyraDocs"
+  ],
+  "veridiananalytics": [
+   "Veridian Analytics"
+  ],
+  "acmeretail": [
+   "Acme Retail",
+   "Acme Retail Inc.",
+   "Acme Retail Ltd.",
+   "AcmeRetail",
+   "AcmeRetail Inc."
+  ],
+  "brightcart": [
+   "BrightCart",
+   "BrightCart Inc",
+   "BrightCart Inc.",
+   "BrightCart LLC",
+   "BrightCart Ltd.",
+   "BrightCart, Inc."
+  ],
+  "novasearchlabs": [
+   "NovaSearch Labs"
+  ],
+  "atlaschat": [
+   "AtlasChat Inc."
+  ],
+  "dataweavelabs": [
+   "DataWeave Labs"
+  ],
+  "nimbusb2b": [
+   "NimbusB2B"
+  ],
+  "falkonsystems": [
+   "Falkon Systems"
+  ],
+  "skylarkai": [
+   "Skylark AI"
+  ],
+  "nimbusanalytics": [
+   "Nimbus Analytics",
+   "NimbusAnalytics"
+  ],
+  "acmeanalytics": [
+   "Acme Analytics",
+   "Acme Analytics LLC",
+   "AcmeAnalytics",
+   "acme-analytics"
+  ],
+  "lexidocs": [
+   "LexiDocs",
+   "LexiDocs Inc",
+   "LexiDocs Inc.",
+   "LexiDocs, Inc."
+  ],
+  "polarislogistics": [
+   "Polaris Logistics"
+  ],
+  "nexushealth": [
+   "NexusHealth"
+  ],
+  "narrativeai": [
+   "NarrativeAI"
+  ],
+  "matterwaveanalytics": [
+   "MatterWave Analytics"
+  ],
+  "acmepayments": [
+   "Acme Payments",
+   "Acme Payments Inc.",
+   "Acme Payments Ltd",
+   "AcmePayments"
+  ],
+  "datumstreamcustomerreported": [
+   "DatumStream (customer-reported)"
+  ],
+  "searchly": [
+   "Searchly Inc",
+   "Searchly Inc."
+  ],
+  "brightmedanalytics": [
+   "BrightMed Analytics"
+  ],
+  "finnimbus": [
+   "FinNimbus"
+  ],
+  "bytefarms": [
+   "ByteFarms Inc."
+  ],
+  "brighthealthanalytics": [
+   "BrightHealth Analytics"
+  ],
+  "brightcartlabs": [
+   "BrightCart Labs"
+  ],
+  "pendulumhealth": [
+   "PendulumHealth"
+  ],
+  "brightwriter": [
+   "BrightWriter Inc."
+  ],
+  "finsightanalytics": [
+   "FinSight Analytics"
+  ],
+  "nimbusretail": [
+   "Nimbus Retail",
+   "Nimbus Retail Inc.",
+   "Nimbus Retail Ltd."
+  ],
+  "lumendocs": [
+   "LumenDocs",
+   "LumenDocs Inc"
+  ],
+  "sentinelmaps": [
+   "Sentinel Maps"
+  ],
+  "luminaai": [
+   "LuminaAI"
+  ],
+  "quantadocs": [
+   "QuantaDocs",
+   "QuantaDocs Inc."
+  ],
+  "brightledger": [
+   "BrightLedger",
+   "BrightLedger Inc",
+   "BrightLedger Inc."
+  ],
+  "notecraft": [
+   "NoteCraft Inc."
+  ],
+  "novahealth": [
+   "NOVA Health",
+   "NovaHealth",
+   "NovaHealth Inc."
+  ],
+  "kestrelhealth": [
+   "Kestrel Health",
+   "Kestrel Health Inc."
+  ],
+  "notewavelabs": [
+   "NoteWave Labs"
+  ],
+  "neodocanalytics": [
+   "NeoDoc Analytics"
+  ],
+  "velorumlabs": [
+   "Velorum Labs"
+  ],
+  "clipstreammedia": [
+   "ClipStream Media",
+   "Clipstream Media"
+  ],
+  "scalepilot": [
+   "ScalePilot Inc."
+  ],
+  "atlasfin": [
+   "AtlasFin"
+  ],
+  "tangentlogistics": [
+   "TangentLogistics"
+  ],
+  "novaassist": [
+   "NovaAssist"
+  ],
+  "langdocai": [
+   "LangDoc AI"
+  ],
+  "greencartai": [
+   "GreenCart AI"
+  ],
+  "lexihealth": [
+   "LexiHealth",
+   "LexiHealth Inc."
+  ],
+  "parcelflowlabs": [
+   "ParcelFlow Labs"
+  ],
+  "silverlineai": [
+   "Silverline AI"
+  ],
+  "lexasearch": [
+   "LexaSearch",
+   "LexaSearch Inc",
+   "LexaSearch Inc.",
+   "LexaSearch, Inc."
+  ],
+  "mapline": [
+   "Mapline"
+  ],
+  "helixfin": [
+   "HelixFin"
+  ],
+  "brightlooplabs": [
+   "BrightLoop Labs",
+   "Brightloop Labs"
+  ],
+  "novadocs": [
+   "NovaDocs",
+   "NovaDocs Inc",
+   "NovaDocs Inc."
+  ],
+  "maplehealthtech": [
+   "Maple Health Tech"
+  ],
+  "horizonhealth": [
+   "Horizon Health",
+   "HorizonHealth"
+  ],
+  "bytehealth": [
+   "ByteHealth"
+  ],
+  "streamlineai": [
+   "Streamline AI",
+   "Streamline AI Inc.",
+   "StreamlineAI",
+   "StreamlineAI Inc."
+  ],
+  "fluxmetrics": [
+   "FluxMetrics Inc."
+  ],
+  "brightbridgeai": [
+   "BrightBridge AI"
+  ],
+  "clearsightanalytics": [
+   "ClearSight Analytics"
+  ],
+  "lexisearch": [
+   "LexiSearch",
+   "LexiSearch Inc",
+   "LexiSearch Inc."
+  ],
+  "blueharborlogistics": [
+   "BlueHarbor Logistics"
+  ],
+  "healthmetricseu": [
+   "HealthMetrics EU"
+  ],
+  "heliopay": [
+   "HelioPay"
+  ],
+  "lumenhealth": [
+   "LumenHealth"
+  ],
+  "novacommerce": [
+   "NovaCommerce",
+   "NovaCommerce Inc."
+  ],
+  "novacare": [
+   "NovaCare"
+  ],
+  "acmebank": [
+   "ACME Bank",
+   "Acme Bank",
+   "AcmeBank"
+  ],
+  "streamlinesearch": [
+   "StreamlineSearch",
+   "StreamlineSearch Inc."
+  ],
+  "novumhealth": [
+   "Novum Health",
+   "NovumHealth"
+  ],
+  "nordicmaps": [
+   "NordicMaps Inc."
+  ],
+  "scalewave": [
+   "ScaleWave Inc."
+  ],
+  "macrohealth": [
+   "MacroHealth"
+  ],
+  "finovabank": [
+   "Finova Bank",
+   "FinovaBank"
+  ],
+  "voltlinehealth": [
+   "Voltline Health"
+  ],
+  "nimbusapps": [
+   "Nimbus Apps",
+   "NimbusApps"
+  ],
+  "nimblehealth": [
+   "NimbleHealth",
+   "NimbleHealth Inc."
+  ],
+  "novalawai": [
+   "NovaLaw AI"
+  ],
+  "cobaltcare": [
+   "CobaltCare"
+  ],
+  "datathreadanalytics": [
+   "DataThread Analytics"
+  ],
+  "finoptimalabs": [
+   "FinOptima Labs"
+  ],
+  "clarahealth": [
+   "ClaraHealth"
+  ],
+  "kitebank": [
+   "KiteBank"
+  ],
+  "kiteai": [
+   "KiteAI",
+   "KiteAI Inc."
+  ],
+  "cormorantlabs": [
+   "Cormorant Labs"
+  ],
+  "brightai": [
+   "BrightAI Inc."
+  ],
+  "cartoscale": [
+   "CartoScale Inc."
+  ],
+  "auroramed": [
+   "AuroraMed"
+  ],
+  "brightserveai": [
+   "BrightServe AI"
+  ],
+  "veridianhealth": [
+   "Veridian Health"
+  ],
+  "brightedgesystems": [
+   "BrightEdge Systems"
+  ],
+  "synthretail": [
+   "SynthRetail Inc."
+  ],
+  "fastlogixplatformtier": [
+   "FastLogix (platform tier)"
+  ],
+  "brightwrite": [
+   "BrightWrite",
+   "BrightWrite Inc",
+   "BrightWrite Inc.",
+   "BrightWrite, Inc."
+  ],
+  "nexussearch": [
+   "NexusSearch"
+  ],
+  "datasiloanalytics": [
+   "DataSilo Analytics"
+  ],
+  "acmefinance": [
+   "Acme Finance",
+   "Acme Finance Inc."
+  ],
+  "tilewavelabs": [
+   "TileWave Labs"
+  ],
+  "parcelflow": [
+   "ParcelFlow",
+   "ParcelFlow Inc."
+  ],
+  "flowdocs": [
+   "FlowDocs"
+  ],
+  "flashwrite": [
+   "FlashWrite Inc."
+  ],
+  "fluxhealth": [
+   "FluxHealth",
+   "FluxHealth Inc."
+  ],
+  "brightlayeranalytics": [
+   "BrightLayer Analytics"
+  ],
+  "auroramaps": [
+   "Aurora Maps",
+   "AuroraMaps",
+   "AuroraMaps Inc."
+  ],
+  "atlaswrite": [
+   "AtlasWrite"
+  ],
+  "brightpost": [
+   "BrightPost",
+   "BrightPost Inc."
+  ],
+  "queryflow": [
+   "QueryFlow",
+   "QueryFlow Inc."
+  ],
+  "nexlinetelecom": [
+   "Nexline Telecom"
+  ],
+  "acerahealth": [
+   "Acera Health"
+  ],
+  "acuityhealth": [
+   "Acuity Health"
+  ],
+  "acmemusic": [
+   "AcmeMusic"
+  ],
+  "streamboard": [
+   "StreamBoard Inc."
+  ],
+  "brightscaleai": [
+   "BrightScale AI",
+   "BrightScale.ai"
+  ],
+  "datanimbus": [
+   "DataNimbus Inc."
+  ],
+  "acmehrplatforms": [
+   "Acme HR Platforms"
+  ],
+  "slatecrm": [
+   "SlateCRM Inc."
+  ],
+  "finovatebank": [
+   "Finovate Bank Ltd.",
+   "FinovateBank"
+  ],
+  "textflowlabs": [
+   "TextFlow Labs"
+  ],
+  "blackfjordcapital": [
+   "BlackFjord Capital"
+  ],
+  "lexaforms": [
+   "LexaForms Inc."
+  ],
+  "noteableanalytics": [
+   "NoteAble Analytics",
+   "Noteable Analytics"
+  ],
+  "finovapayments": [
+   "Finova Payments",
+   "Finova Payments Inc."
+  ],
+  "luminahealth": [
+   "Lumina Health",
+   "LuminaHealth"
+  ],
+  "datascalelabs": [
+   "DataScale Labs"
+  ],
+  "luminasearch": [
+   "Lumina Search",
+   "LuminaSearch",
+   "LuminaSearch Inc",
+   "LuminaSearch Inc."
+  ],
+  "kiteanalytics": [
+   "KiteAnalytics"
+  ],
+  "cleardocs": [
+   "ClearDocs Inc."
+  ],
+  "fintrustbank": [
+   "FinTrust Bank"
+  ],
+  "nebulaai": [
+   "NebulaAI"
+  ],
+  "finanalyze": [
+   "FinAnalyze Inc."
+  ],
+  "notesnow": [
+   "NotesNow Inc."
+  ],
+  "kitescaleanalytics": [
+   "KiteScale Analytics"
+  ],
+  "hightowerlabs": [
+   "Hightower Labs"
+  ],
+  "lexiconhealth": [
+   "Lexicon Health",
+   "LexiconHealth"
+  ],
+  "marinercommerce": [
+   "MarinerCommerce"
+  ],
+  "heliohealth": [
+   "Helio Health",
+   "HelioHealth"
+  ],
+  "novusdocs": [
+   "NovusDocs",
+   "NovusDocs Inc",
+   "NovusDocs Inc."
+  ],
+  "crestviewfinance": [
+   "Crestview Finance"
+  ],
+  "scribelabs": [
+   "ScribeLabs"
+  ],
+  "auroraforms": [
+   "AuroraForms Inc."
+  ],
+  "cognidocs": [
+   "CogniDocs, Inc."
+  ],
+  "brightchat": [
+   "BrightChat",
+   "BrightChat Inc",
+   "BrightChat Inc."
+  ],
+  "acmeslides": [
+   "AcmeSlides Inc.",
+   "AcmeSlides, Inc."
+  ],
+  "novaliahealth": [
+   "Novalia Health"
+  ],
+  "casklyhealth": [
+   "Caskly Health"
+  ],
+  "ionhealth": [
+   "IonHealth"
+  ],
+  "voxelhealth": [
+   "VoxelHealth"
+  ],
+  "harmoniahealth": [
+   "Harmonia Health"
+  ],
+  "luminadocs": [
+   "LuminaDocs",
+   "LuminaDocs, Inc."
+  ],
+  "aureliapayments": [
+   "Aurelia Payments"
+  ],
+  "neurodocs": [
+   "NeuroDocs",
+   "NeuroDocs Inc",
+   "NeuroDocs Inc."
+  ],
+  "lyrasearch": [
+   "LyraSearch Inc",
+   "LyraSearch Inc."
+  ],
+  "hyperretail": [
+   "HyperRetail"
+  ],
+  "acmecommerce": [
+   "Acme Commerce",
+   "AcmeCommerce"
+  ],
+  "stellarhealth": [
+   "StellarHealth"
+  ],
+  "cloudledger": [
+   "CloudLedger Inc."
+  ],
+  "atlashealth": [
+   "Atlas Health",
+   "AtlasHealth"
+  ],
+  "nebularetail": [
+   "NebulaRetail"
+  ],
+  "acadiahealth": [
+   "Acadia Health"
+  ],
+  "faradaytelecom": [
+   "Faraday Telecom"
+  ],
+  "finwaveanalytics": [
+   "FinWave Analytics"
+  ],
+  "brightforms": [
+   "BrightForms",
+   "BrightForms Inc",
+   "BrightForms Inc.",
+   "BrightForms LLC"
+  ],
+  "docsearch": [
+   "DocSearch Inc."
+  ],
+  "helixai": [
+   "HelixAI"
+  ],
+  "brightlensanalytics": [
+   "BrightLens Analytics"
+  ],
+  "brightchatai": [
+   "BrightChat AI",
+   "BrightChat.ai"
+  ],
+  "clearstreamanalytics": [
+   "ClearStream Analytics"
+  ],
+  "narrativehealth": [
+   "NarrativeHealth"
+  ],
+  "narrativelabs": [
+   "Narrative Labs",
+   "NarrativeLabs"
+  ],
+  "nimblesearch": [
+   "NimbleSearch",
+   "NimbleSearch Inc."
+  ],
+  "linguaflow": [
+   "LinguaFlow"
+  ],
+  "nimbusai": [
+   "Nimbus AI",
+   "Nimbus.ai",
+   "NimbusAI",
+   "NimbusAI Inc.",
+   "NimbusAI Ltd"
+  ],
+  "nimblecart": [
+   "NimbleCart Inc."
+  ],
+  "stellarhealthai": [
+   "Stellar Health AI"
+  ],
+  "slidestreammedia": [
+   "SlideStream Media"
+  ],
+  "mapleai": [
+   "MapleAI"
+  ],
+  "datahealthsolutions": [
+   "DataHealth Solutions"
+  ],
+  "pilotdocs": [
+   "PilotDocs Inc."
+  ],
+  "clipperanalytics": [
+   "Clipper Analytics"
+  ],
+  "brightledgeranalytics": [
+   "BrightLedger Analytics"
+  ],
+  "veloxhealth": [
+   "Velox Health",
+   "VeloxHealth"
+  ],
+  "synthserve": [
+   "SynthServe Inc."
+  ],
+  "chatterly": [
+   "Chatterly Inc."
+  ],
+  "sentinelcoretechnologies": [
+   "SentinelCore Technologies"
+  ],
+  "latticefinancial": [
+   "Lattice Financial"
+  ],
+  "nimbleai": [
+   "NimbleAI",
+   "NimbleAI Inc."
+  ],
+  "fathomanalytics": [
+   "Fathom Analytics"
+  ],
+  "brightwriteai": [
+   "BrightWrite AI"
+  ],
+  "lighthousehealth": [
+   "LighthouseHealth"
+  ],
+  "bluewaveanalytics": [
+   "BlueWave Analytics",
+   "Bluewave Analytics"
+  ],
+  "monetabank": [
+   "MonetaBank"
+  ],
+  "citrinepayments": [
+   "Citrine Payments"
+  ],
+  "greenhouselabs": [
+   "Greenhouse Labs"
+  ],
+  "brightnotelabs": [
+   "BrightNote Labs"
+  ],
+  "travelly": [
+   "Travelly Inc."
+  ],
+  "datasiloai": [
+   "DataSilo AI"
+  ],
+  "greenleafai": [
+   "GreenLeaf AI"
+  ],
+  "globedocs": [
+   "GlobeDocs Inc."
+  ],
+  "cartahealth": [
+   "CartaHealth"
+  ],
+  "monarchai": [
+   "MonarchAI"
+  ],
+  "novaretail": [
+   "NovaRetail",
+   "NovaRetail Inc."
+  ],
+  "novusretail": [
+   "Novus Retail",
+   "NovusRetail"
+  ],
+  "hivebank": [
+   "HiveBank"
+  ],
+  "nimbleretail": [
+   "NimbleRetail",
+   "NimbleRetail Inc.",
+   "NimbleRetail, Inc."
+  ],
+  "kestrelanalytics": [
+   "Kestrel Analytics"
+  ],
+  "clarionhealth": [
+   "Clarion Health"
+  ],
+  "brighttranslate": [
+   "BrightTranslate Inc."
+  ],
+  "bluebridgehealth": [
+   "BlueBridge Health"
+  ],
+  "waveforms": [
+   "WaveForms Inc."
+  ],
+  "brightanswers": [
+   "BrightAnswers Inc."
+  ],
+  "inkwellmedia": [
+   "Inkwell Media"
+  ],
+  "datasageanalytics": [
+   "DataSage Analytics"
+  ],
+  "habitatai": [
+   "HabitatAI"
+  ],
+  "lexichat": [
+   "LexiChat",
+   "LexiChat Inc."
+  ],
+  "brightpathhealth": [
+   "BrightPath Health",
+   "BrightPathHealth"
+  ],
+  "acmechat": [
+   "Acme Chat",
+   "AcmeChat",
+   "AcmeChat Inc."
+  ],
+  "databeamanalytics": [
+   "DataBeam Analytics"
+  ],
+  "acmefintech": [
+   "Acme Fintech"
+  ],
+  "clipboardai": [
+   "ClipboardAI"
+  ],
+  "signalwaveanalytics": [
+   "SignalWave Analytics"
+  ],
+  "parcelly": [
+   "Parcelly",
+   "Parcelly Inc."
+  ],
+  "lexicorp": [
+   "LexiCorp"
+  ],
+  "nordbankasa": [
+   "NordBank ASA",
+   "Nordbank ASA"
+  ],
+  "brightlensai": [
+   "BrightLens AI"
+  ],
+  "docustream": [
+   "DocuStream Inc."
+  ],
+  "lexaai": [
+   "LexaAI"
+  ],
+  "clipperai": [
+   "Clipper AI",
+   "Clipper.ai",
+   "ClipperAI"
+  ],
+  "atlasfinance": [
+   "Atlas Finance",
+   "Atlas Finance Inc."
+  ],
+  "zephyranalytics": [
+   "Zephyr Analytics"
+  ],
+  "cerebellumhealth": [
+   "Cerebellum Health"
+  ],
+  "finnovaanalytics": [
+   "FinNova Analytics"
+  ],
+  "blueharboranalytics": [
+   "BlueHarbor Analytics"
+  ],
+  "argonautx": [
+   "ArgonautX"
+  ],
+  "bridgelaneai": [
+   "BridgeLane AI"
+  ],
+  "acrosearch": [
+   "AcroSearch Inc."
+  ],
+  "finflow": [
+   "FinFlow"
+  ],
+  "sparrowhealth": [
+   "SparrowHealth"
+  ],
+  "neobankone": [
+   "Neobank One"
+  ],
+  "neurahealth": [
+   "NeuraHealth"
+  ],
+  "lexicosearch": [
+   "LexicoSearch"
+  ],
+  "novapayment": [
+   "NovaPayment Inc."
+  ],
+  "docuscale": [
+   "DocuScale",
+   "DocuScale Inc"
+  ],
+  "lexadocs": [
+   "LexaDocs",
+   "LexaDocs Inc."
+  ],
+  "acmedocs": [
+   "AcmeDocs",
+   "AcmeDocs Inc"
+  ],
+  "novusanalytics": [
+   "NovusAnalytics"
+  ],
+  "scanlylabs": [
+   "Scanly Labs"
+  ],
+  "codamaps": [
+   "CodaMaps"
+  ],
+  "atlasdocs": [
+   "AtlasDocs",
+   "AtlasDocs Inc",
+   "AtlasDocs Inc."
+  ],
+  "northfoldfinancial": [
+   "Northfold Financial"
+  ],
+  "aureliafinancial": [
+   "Aurelia Financial"
+  ],
+  "brightdataanalytics": [
+   "BrightData Analytics"
+  ],
+  "neurodeck": [
+   "NeuroDeck"
+  ],
+  "pineapps": [
+   "PineApps Inc."
+  ],
+  "curasense": [
+   "CuraSense"
+  ],
+  "peregrinehealth": [
+   "Peregrine Health"
+  ],
+  "nucleusai": [
+   "NucleusAI"
+  ],
+  "clarisearchlabs": [
+   "ClariSearch Labs"
+  ],
+  "notestream": [
+   "NoteStream",
+   "NoteStream Inc",
+   "NoteStream Inc."
+  ],
+  "novahealthanalytics": [
+   "NovaHealth Analytics"
+  ],
+  "finleafbanking": [
+   "FinLeaf Banking"
+  ],
+  "finterraanalytics": [
+   "Finterra Analytics"
+  ],
+  "atlashealthai": [
+   "AtlasHealth AI",
+   "AtlasHealthAI"
+  ],
+  "echofuselogistics": [
+   "Echofuse Logistics"
+  ],
+  "mirahealth": [
+   "MiraHealth"
+  ],
+  "finlytics": [
+   "Finlytics",
+   "Finlytics Corp",
+   "Finlytics Inc",
+   "Finlytics Inc.",
+   "Finlytics, Inc."
+  ],
+  "datastreamanalytics": [
+   "DataStream Analytics Inc."
+  ],
+  "logisearch": [
+   "LogiSearch Inc."
+  ],
+  "notewellai": [
+   "NoteWell AI"
+  ],
+  "notedai": [
+   "NotedAI"
+  ],
+  "papertrailai": [
+   "PaperTrail AI",
+   "PaperTrail.ai",
+   "Papertrail AI",
+   "PapertrailAI"
+  ],
+  "cloudscribe": [
+   "CloudScribe",
+   "Cloudscribe"
+  ],
+  "fincloudanalytics": [
+   "FinCloud Analytics"
+  ],
+  "findeltafinancetier": [
+   "FinDelta (finance-tier)"
+  ],
+  "novascribe": [
+   "NovaScribe",
+   "NovaScribe Inc."
+  ],
+  "fintechco": [
+   "FinTechCo",
+   "FintechCo",
+   "FintechCo Ltd"
+  ],
+  "greenpathai": [
+   "GreenPath AI"
+  ],
+  "beacondocs": [
+   "BeaconDocs"
+  ],
+  "keplerhealthtechnologies": [
+   "Kepler Health Technologies"
+  ],
+  "cloudatlas": [
+   "CloudAtlas Inc"
+  ],
+  "auroraanalytics": [
+   "Aurora Analytics",
+   "AuroraAnalytics"
+  ],
+  "novapay": [
+   "NovaPay"
+  ],
+  "cogniware": [
+   "CogniWare Inc"
+  ],
+  "peregrinelabs": [
+   "Peregrine Labs"
+  ],
+  "brightbankfinancialservices": [
+   "BrightBank Financial Services"
+  ],
+  "soraanalytics": [
+   "SoraAnalytics"
+  ],
+  "streamsightanalytics": [
+   "StreamSight Analytics"
+  ],
+  "cobaltgrocer": [
+   "CobaltGrocer"
+  ],
+  "datasenselabs": [
+   "DataSense Labs"
+  ],
+  "convohealth": [
+   "ConvoHealth"
+  ],
+  "musehealth": [
+   "MuseHealth"
+  ],
+  "parcelai": [
+   "ParcelAI"
+  ],
+  "finedge": [
+   "FinEdge"
+  ],
+  "streamlinelabs": [
+   "Streamline Labs",
+   "StreamlineLabs"
+  ],
+  "fableai": [
+   "FableAI"
+  ],
+  "astrapay": [
+   "AstraPay"
+  ],
+  "docuflow": [
+   "DocuFlow",
+   "DocuFlow Inc."
+  ],
+  "aurorapay": [
+   "AuroraPay"
+  ],
+  "finlyxpayments": [
+   "Finlyx Payments",
+   "Finlyx Payments Ltd"
+  ],
+  "halcyonhealth": [
+   "Halcyon Health"
+  ],
+  "glyphanalytics": [
+   "Glyph Analytics",
+   "GlyphAnalytics"
+  ],
+  "finservco": [
+   "FinServCo"
+  ],
+  "arcanahealth": [
+   "Arcana Health"
+  ],
+  "healthscale": [
+   "HealthScale Inc."
+  ],
+  "parcelflowai": [
+   "ParcelFlow AI",
+   "ParcelFlow.ai"
+  ],
+  "acmefin": [
+   "AcmeFin"
+  ],
+  "chronohealth": [
+   "ChronoHealth"
+  ],
+  "voxmetrics": [
+   "VoxMetrics"
+  ],
+  "brightqube": [
+   "BrightQube"
+  ],
+  "storapp": [
+   "StorApp Inc."
+  ],
+  "clarimetrics": [
+   "ClariMetrics"
+  ],
+  "pulserx": [
+   "PulseRx"
+  ],
+  "vantahealth": [
+   "VantaHealth"
+  ],
+  "northwindanalytics": [
+   "Northwind Analytics"
+  ],
+  "northwindai": [
+   "Northwind AI"
+  ],
+  "northpeakbank": [
+   "NorthPeak Bank",
+   "Northpeak Bank"
+  ],
+  "acmeco": [
+   "AcmeCo"
+  ],
+  "latticeflow": [
+   "LatticeFlow"
+  ],
+  "arcadiahealth": [
+   "Arcadia Health",
+   "ArcadiaHealth"
+  ],
+  "northstaranalytics": [
+   "NorthStar Analytics",
+   "Northstar Analytics"
+  ],
+  "northstarbank": [
+   "NorthStar Bank",
+   "Northstar Bank"
+  ],
+  "northbridgeanalytics": [
+   "NorthBridge Analytics",
+   "Northbridge Analytics"
+  ],
+  "bluepeakai": [
+   "BluePeak AI",
+   "Bluepeak AI"
+  ],
+  "northstarcustomersupport": [
+   "Northstar Customer Support"
+  ],
+  "heliobank": [
+   "Helio Bank",
+   "HelioBank"
+  ],
+  "cascadefinancialgroup": [
+   "Cascade Financial Group"
+  ],
+  "finbank": [
+   "FinBank",
+   "FinBank, Inc."
+  ],
+  "vidorama": [
+   "Vidorama"
+  ],
+  "acmebanking": [
+   "Acme Banking"
+  ],
+  "aurorasearch": [
+   "Aurora Search",
+   "AuroraSearch"
+  ],
+  "proximabank": [
+   "Proxima Bank"
+  ],
+  "northstarpayments": [
+   "NorthStar Payments",
+   "Northstar Payments",
+   "Northstar Payments Co."
+  ],
+  "helixhealth": [
+   "Helix Health",
+   "HelixHealth",
+   "HelixHealth Inc."
+  ],
+  "northstarapps": [
+   "NorthStarApps"
+  ],
+  "vertexlegaltech": [
+   "Vertex Legaltech"
+  ],
+  "nimbuscrm": [
+   "NimbusCRM"
+  ],
+  "quantgrid": [
+   "Quantgrid"
+  ],
+  "vectorgrid": [
+   "VectorGrid",
+   "Vectorgrid"
+  ],
+  "northstarhealthsystems": [
+   "Northstar Health Systems"
+  ],
+  "quantiva": [
+   "Quantiva"
+  ],
+  "alphabank": [
+   "AlphaBank"
+  ],
+  "narrativalabs": [
+   "Narrativa Labs"
+  ],
+  "finvault": [
+   "FinVault",
+   "FinVault Inc",
+   "FinVault Inc."
+  ],
+  "northwindhealth": [
+   "Northwind Health"
+  ],
+  "zenlytics": [
+   "Zenlytics"
+  ],
+  "auroradocs": [
+   "AuroraDocs",
+   "AuroraDocs Inc."
+  ],
+  "novamaps": [
+   "NovaMaps",
+   "NovaMaps Inc."
+  ],
+  "rivermark": [
+   "Rivermark"
+  ],
+  "globex": [
+   "Globex"
+  ],
+  "pineconelabs": [
+   "Pinecone Labs"
+  ],
+  "lexalytics": [
+   "Lexalytics Corp"
+  ],
+  "northwindrobotics": [
+   "Northwind Robotics"
+  ],
+  "northwindcx": [
+   "Northwind CX"
+  ],
+  "initech": [
+   "Initech"
+  ],
+  "kiteworks": [
+   "Kiteworks"
+  ],
+  "scribehq": [
+   "ScribeHQ"
+  ],
+  "greenfieldai": [
+   "Greenfield AI"
+  ],
+  "umbrella": [
+   "Umbrella"
+  ],
+  "nexlayer": [
+   "NexLayer"
+  ],
+  "northpeakhealth": [
+   "Northpeak Health"
+  ],
+  "northpeakai": [
+   "Northpeak AI"
+  ],
+  "asteriasearch": [
+   "Asteria Search"
+  ],
+  "northstarhr": [
+   "Northstar HR"
+  ],
+  "finquick": [
+   "FinQuick"
+  ],
+  "stellarforms": [
+   "StellarForms Inc",
+   "StellarForms Ltd"
+  ],
+  "acmepay": [
+   "AcmePay"
+  ],
+  "heliosbank": [
+   "Helios Bank"
+  ],
+  "inklinghealth": [
+   "Inkling Health"
+  ],
+  "dialogueai": [
+   "DialogueAI"
+  ],
+  "saturnpayments": [
+   "Saturn Payments Inc."
+  ],
+  "nimblyhealth": [
+   "Nimbly Health",
+   "NimblyHealth"
+  ],
+  "stellarapps": [
+   "StellarApps Inc."
+  ],
+  "venturisfinancial": [
+   "Venturis Financial"
+  ],
+  "cartaanalytics": [
+   "Carta Analytics"
+  ],
+  "argusanalytics": [
+   "Argus Analytics"
+  ],
+  "finsolutions": [
+   "FinSolutions Inc"
+  ],
+  "dataflowai": [
+   "DataFlowAI"
+  ],
+  "datascribe": [
+   "DataScribe",
+   "DataScribe Inc."
+  ],
+  "cobaltanalytics": [
+   "Cobalt Analytics"
+  ],
+  "streamflareanalytics": [
+   "StreamFlare Analytics"
+  ],
+  "docusenselabs": [
+   "DocuSense Labs"
+  ],
+  "solacethera": [
+   "SolaceThera"
+  ],
+  "fingridanalytics": [
+   "FinGrid Analytics"
+  ],
+  "mediledgerlabs": [
+   "MediLedger Labs"
+  ],
+  "textforgelabs": [
+   "TextForge Labs"
+  ],
+  "vectorhealthanalytics": [
+   "VectorHealth Analytics"
+  ],
+  "clearbank": [
+   "ClearBank"
+  ],
+  "orionhealth": [
+   "OrionHealth"
+  ],
+  "datanestanalytics": [
+   "DataNest Analytics"
+  ],
+  "capellalabs": [
+   "Capella Labs"
+  ],
+  "saasify": [
+   "SaaSify Inc."
+  ],
+  "novafinance": [
+   "Nova Finance"
+  ],
+  "bytescale": [
+   "ByteScale"
+  ],
+  "brightnoteanalytics": [
+   "BrightNote Analytics"
+  ],
+  "orbisanalytics": [
+   "Orbis Analytics"
+  ],
+  "echodrive": [
+   "EchoDrive Inc."
+  ],
+  "kestrellabs": [
+   "Kestrel Labs"
+  ],
+  "brightmapanalytics": [
+   "BrightMap Analytics"
+  ],
+  "acmepersonalization": [
+   "Acme Personalization"
+  ],
+  "atlasretail": [
+   "Atlas Retail",
+   "AtlasRetail",
+   "AtlasRetail Inc."
+  ],
+  "qleversearch": [
+   "QleverSearch Inc."
+  ],
+  "linguatech": [
+   "LinguaTech",
+   "LinguaTech Inc"
+  ],
+  "marketflowanalytics": [
+   "MarketFlow Analytics"
+  ],
+  "mapledocs": [
+   "MapleDocs Inc."
+  ],
+  "lyrahealth": [
+   "Lyra Health",
+   "LyraHealth"
+  ],
+  "brightguide": [
+   "BrightGuide",
+   "BrightGuide Inc."
+  ],
+  "tundrahealth": [
+   "TundraHealth"
+  ],
+  "nimbleanalytics": [
+   "NimbleAnalytics"
+  ],
+  "findly": [
+   "Findly"
+  ],
+  "vendrai": [
+   "VendrAI"
+  ],
+  "boxstreammedia": [
+   "BoxStream Media"
+  ],
+  "astrawave": [
+   "AstraWave Inc."
+  ],
+  "statelyanalytics": [
+   "Stately Analytics"
+  ],
+  "fintrakbank": [
+   "FinTrak Bank"
+  ],
+  "brightshelf": [
+   "BrightShelf Inc."
+  ],
+  "finstrataanalytics": [
+   "FinStrata Analytics"
+  ],
+  "notepadai": [
+   "NotePad AI"
+  ],
+  "therasense": [
+   "TheraSense"
+  ],
+  "finovatelabs": [
+   "Finovate Labs"
+  ],
+  "boxwellanalytics": [
+   "Boxwell Analytics"
+  ],
+  "tellcoanalytics": [
+   "TellCo Analytics"
+  ],
+  "finnovapayments": [
+   "FinNova Payments",
+   "Finnova Payments Ltd"
+  ],
+  "siftmail": [
+   "SiftMail Inc."
+  ],
+  "novushealth": [
+   "Novus Health",
+   "NovusHealth"
+  ],
+  "streamlinemaps": [
+   "StreamlineMaps"
+  ],
+  "cyclonehealth": [
+   "Cyclone Health"
+  ],
+  "brightlayer": [
+   "BrightLayer Inc."
+  ],
+  "cloudnotelabs": [
+   "CloudNote Labs"
+  ],
+  "nexaanalytics": [
+   "NexaAnalytics"
+  ],
+  "nextwavehealth": [
+   "NextWave Health"
+  ],
+  "brightposthealth": [
+   "BrightPost Health",
+   "Brightpost Health"
+  ],
+  "brightassist": [
+   "BrightAssist",
+   "BrightAssist Inc.",
+   "BrightAssist, Inc."
+  ],
+  "neonretail": [
+   "NeonRetail Inc."
+  ],
+  "vertexhealth": [
+   "Vertex Health",
+   "VertexHealth"
+  ],
+  "bluefinpayments": [
+   "Bluefin Payments"
+  ],
+  "notechat": [
+   "NoteChat Inc."
+  ],
+  "fjordanalytics": [
+   "Fjord Analytics",
+   "Fjord Analytics, Inc."
+  ],
+  "cumulusmart": [
+   "CumulusMart"
+  ],
+  "driftscaleanalytics": [
+   "DriftScale Analytics"
+  ],
+  "koihealth": [
+   "KoiHealth"
+  ],
+  "vectordash": [
+   "VectorDash Inc"
+  ],
+  "nimbleapps": [
+   "NimbleApps Inc."
+  ],
+  "tunelabs": [
+   "TuneLabs"
+  ],
+  "vectorcart": [
+   "VectorCart"
+  ],
+  "finlyhealth": [
+   "Finly Health"
+  ],
+  "voxlyanalytics": [
+   "Voxly Analytics"
+  ],
+  "dataridgeanalytics": [
+   "DataRidge Analytics"
+  ],
+  "atlasforge": [
+   "AtlasForge"
+  ],
+  "echocart": [
+   "EchoCart"
+  ],
+  "nimbusmaps": [
+   "NimbusMaps Inc."
+  ],
+  "textflowai": [
+   "TextFlow AI",
+   "TextFlow.ai"
+  ],
+  "helixcaremedical": [
+   "HelixCare Medical"
+  ],
+  "paystream": [
+   "PayStream Inc."
+  ],
+  "clearframemedia": [
+   "ClearFrame Media"
+  ],
+  "atlasai": [
+   "Atlas AI",
+   "AtlasAI"
+  ],
+  "lumenai": [
+   "LumenAI",
+   "LumenAI Inc."
+  ],
+  "vectorscaleanalytics": [
+   "VectorScale Analytics"
+  ],
+  "brightpages": [
+   "BrightPages Inc.",
+   "BrightPages, Inc."
+  ],
+  "glacieranalytics": [
+   "Glacier Analytics"
+  ],
+  "nimblechat": [
+   "NimbleChat",
+   "NimbleChat Inc",
+   "NimbleChat Inc."
+  ],
+  "promptlyai": [
+   "PromptlyAI"
+  ],
+  "fleetpush": [
+   "FleetPush Inc."
+  ],
+  "sapphirelinelogistics": [
+   "SapphireLine Logistics"
+  ],
+  "fintegrate": [
+   "Fintegrate Inc."
+  ],
+  "aurorabank": [
+   "Aurora Bank",
+   "AuroraBank"
+  ],
+  "brighthomeai": [
+   "BrightHome AI"
+  ],
+  "bankofnova": [
+   "Bank of Nova"
+  ],
+  "peregrineai": [
+   "Peregrine AI"
+  ],
+  "neptunelabs": [
+   "Neptune Labs"
+  ],
+  "ledgerly": [
+   "Ledgerly",
+   "Ledgerly Inc."
+  ],
+  "datavizlabs": [
+   "DataViz Labs"
+  ],
+  "stratuscommerce": [
+   "StratusCommerce"
+  ],
+  "nimblescribe": [
+   "NimbleScribe",
+   "NimbleScribe Inc."
+  ],
+  "typefab": [
+   "TypeFab Inc."
+  ],
+  "mapleanalytics": [
+   "Maple Analytics",
+   "MapleAnalytics"
+  ],
+  "novellohealth": [
+   "Novello Health"
+  ],
+  "halogenenergy": [
+   "Halogen Energy"
+  ],
+  "acertahealth": [
+   "Acerta Health"
+  ],
+  "datumworks": [
+   "DatumWorks Inc."
+  ],
+  "keplerhealth": [
+   "Kepler Health"
+  ],
+  "nimbusgames": [
+   "Nimbus Games"
+  ],
+  "acmetravel": [
+   "Acme Travel Co."
+  ],
+  "clearhealth": [
+   "ClearHealth"
+  ],
+  "heliosai": [
+   "Helios AI",
+   "HeliosAI"
+  ],
+  "finterabank": [
+   "Fintera Bank"
+  ],
+  "arcadiaai": [
+   "ArcadiaAI"
+  ],
+  "quillpulse": [
+   "QuillPulse"
+  ],
+  "fincloudbank": [
+   "FinCloud Bank"
+  ],
+  "brightrouteai": [
+   "BrightRoute AI",
+   "Brightroute AI"
+  ],
+  "omnidocs": [
+   "OmniDocs Inc."
+  ],
+  "novuschat": [
+   "NovusChat Inc."
+  ],
+  "clearsightlabs": [
+   "ClearSight Labs"
+  ],
+  "meddataanalytics": [
+   "MedData Analytics"
+  ],
+  "nimbushealthai": [
+   "Nimbus Health AI",
+   "NimbusHealth AI"
+  ],
+  "ledgerflow": [
+   "LedgerFlow"
+  ],
+  "greenlinefinancial": [
+   "Greenline Financial"
+  ],
+  "folioai": [
+   "FolioAI"
+  ],
+  "slatedocs": [
+   "SlateDocs Inc",
+   "SlateDocs Inc."
+  ],
+  "noteforge": [
+   "NoteForge Inc."
+  ],
+  "claritech": [
+   "ClariTech"
+  ],
+  "brightedgehealth": [
+   "BrightEdge Health"
+  ],
+  "ledgerlyai": [
+   "Ledgerly AI"
+  ],
+  "sylvanai": [
+   "SylvanAI"
+  ],
+  "nuancehealth": [
+   "NuanceHealth Inc."
+  ],
+  "mediscalehealth": [
+   "MediScale Health"
+  ],
+  "bluewavehealth": [
+   "BlueWave Health"
+  ],
+  "shelfai": [
+   "ShelfAI"
+  ],
+  "finsageanalytics": [
+   "FinSage Analytics"
+  ],
+  "brightcartai": [
+   "BrightCart AI"
+  ],
+  "finledger": [
+   "FinLedger",
+   "FinLedger Inc",
+   "FinLedger Inc."
+  ],
+  "tactfulai": [
+   "TactfulAI Inc."
+  ],
+  "brightledgerenterprise": [
+   "BrightLedger (enterprise)"
+  ],
+  "lexiconsoft": [
+   "LexiconSoft"
+  ],
+  "clarityai": [
+   "ClarityAI"
+  ],
+  "dataloom": [
+   "DataLoom"
+  ],
+  "veritassearch": [
+   "VeritasSearch Inc."
+  ],
+  "novaforms": [
+   "NovaForms Inc."
+  ],
+  "nexahealthenterprise": [
+   "NexaHealth (enterprise)"
+  ],
+  "synthicalabs": [
+   "Synthica Labs"
+  ],
+  "quartzanalytics": [
+   "Quartz Analytics"
+  ],
+  "glyphlabs": [
+   "Glyph Labs"
+  ],
+  "brightcarttechnologies": [
+   "BrightCart Technologies"
+  ],
+  "brightmaps": [
+   "BrightMaps Inc",
+   "BrightMaps Inc.",
+   "BrightMaps Ltd"
+  ],
+  "datascout": [
+   "DataScout Inc."
+  ],
+  "clouddocs": [
+   "CloudDocs Inc",
+   "CloudDocs Inc."
+  ],
+  "finsecureanalytics": [
+   "FinSecure Analytics"
+  ],
+  "brightledgerfinanceenterprise": [
+   "BrightLedger (finance, enterprise)"
+  ],
+  "hydranet": [
+   "HydraNet"
+  ],
+  "curioai": [
+   "CurioAI"
+  ],
+  "novachatanalytics": [
+   "NovaChat Analytics"
+  ],
+  "novaai": [
+   "NovaAI"
+  ],
+  "nimbusfin": [
+   "NimbusFin"
+  ],
+  "linguastream": [
+   "LinguaStream"
+  ],
+  "novalexaanalytics": [
+   "NovaLexa Analytics"
+  ],
+  "notepadlabs": [
+   "NotePad Labs"
+  ],
+  "syntaxflow": [
+   "SyntaxFlow"
+  ],
+  "fathomsearch": [
+   "FathomSearch Inc."
+  ],
+  "blueharborlabs": [
+   "BlueHarbor Labs"
+  ],
+  "atlasanalytics": [
+   "Atlas Analytics",
+   "AtlasAnalytics"
+  ],
+  "fintegritysolutions": [
+   "Fintegrity Solutions"
+  ],
+  "brightlegal": [
+   "BrightLegal Inc."
+  ],
+  "aurorapayments": [
+   "Aurora Payments",
+   "Aurora Payments Inc."
+  ],
+  "verdantispharmaceuticals": [
+   "Verdantis Pharmaceuticals"
+  ],
+  "lexiconai": [
+   "Lexicon AI",
+   "Lexicon.ai",
+   "LexiconAI"
+  ],
+  "verselabs": [
+   "Verse Labs"
+  ],
+  "verdehealth": [
+   "VerdeHealth"
+  ],
+  "cobalthealth": [
+   "Cobalt Health"
+  ],
+  "prospectahealth": [
+   "Prospecta Health"
+  ],
+  "brightmetrics": [
+   "BrightMetrics"
+  ],
+  "cordeliahealth": [
+   "Cordelia Health"
+  ],
+  "parkviewanalytics": [
+   "ParkView Analytics"
+  ],
+  "cedarcapitalpartners": [
+   "Cedar Capital Partners"
+  ],
+  "lexiconlabs": [
+   "Lexicon Labs"
+  ],
+  "museai": [
+   "MuseAI"
+  ],
+  "brightbytehealth": [
+   "BrightByte Health"
+  ],
+  "brightassistai": [
+   "BrightAssist AI",
+   "BrightAssist.ai"
+  ],
+  "virtudocs": [
+   "VirtuDocs"
+  ],
+  "finscale": [
+   "FinScale"
+  ],
+  "vetahealth": [
+   "VetaHealth"
+  ],
+  "cygnuslogistics": [
+   "Cygnus Logistics"
+  ],
+  "noteforms": [
+   "NoteForms Inc."
+  ],
+  "corehealthanalytics": [
+   "CoreHealth Analytics"
+  ],
+  "lumenahealth": [
+   "Lumena Health"
+  ],
+  "novatohealth": [
+   "NovatoHealth"
+  ],
+  "brightvoiceai": [
+   "BrightVoice AI",
+   "BrightVoice.ai"
+  ],
+  "streamlineanalytics": [
+   "Streamline Analytics"
+  ],
+  "cascadiahealth": [
+   "Cascadia Health"
+  ],
+  "quantorapayments": [
+   "Quantora Payments"
+  ],
+  "cortexanalytics": [
+   "CortexAnalytics"
+  ],
+  "finscalelabs": [
+   "FinScale Labs"
+  ],
+  "glideai": [
+   "GlideAI"
+  ],
+  "noteflowlabs": [
+   "NoteFlow Labs"
+  ],
+  "notestack": [
+   "NoteStack Inc."
+  ],
+  "veloshealth": [
+   "VelosHealth"
+  ],
+  "sustainai": [
+   "SustainAI"
+  ],
+  "lensai": [
+   "LensAI"
+  ],
+  "novaedutechnologies": [
+   "NovaEdu Technologies"
+  ],
+  "datastreamlabs": [
+   "DataStream Labs"
+  ],
+  "nexadocs": [
+   "NexaDocs"
+  ],
+  "novusbank": [
+   "Novus Bank",
+   "NovusBank"
+  ],
+  "sparklinehealth": [
+   "Sparkline Health"
+  ],
+  "scalechat": [
+   "ScaleChat Inc."
+  ],
+  "nimbusmedia": [
+   "Nimbus Media",
+   "Nimbus Media Inc."
+  ],
+  "datapulselabs": [
+   "DataPulse Labs"
+  ],
+  "aureliahealth": [
+   "Aurelia Health"
+  ],
+  "brightdesk": [
+   "BrightDesk",
+   "BrightDesk Inc."
+  ],
+  "cobaltfin": [
+   "CobaltFin"
+  ],
+  "brightfleetlogistics": [
+   "BrightFleet Logistics"
+  ],
+  "notosanalytics": [
+   "Notos Analytics"
+  ],
+  "tabulahealth": [
+   "Tabula Health"
+  ],
+  "brighttutor": [
+   "BrightTutor Inc."
+  ],
+  "acmecloud": [
+   "Acme Cloud",
+   "AcmeCloud"
+  ],
+  "mercuryanalytics": [
+   "Mercury Analytics"
+  ],
+  "streamlyr": [
+   "Streamlyr Inc."
+  ],
+  "datasiftanalytics": [
+   "DataSift Analytics"
+  ],
+  "codathera": [
+   "CodaThera"
+  ],
+  "oriondefense": [
+   "Orion Defense"
+  ],
+  "asterixpay": [
+   "AsterixPay"
+  ],
+  "heliochat": [
+   "HelioChat",
+   "Heliochat"
+  ],
+  "lumensupport": [
+   "Lumen Support"
+  ],
+  "cerebroanalytics": [
+   "Cerebro Analytics"
+  ],
+  "summitlegaltech": [
+   "Summit Legaltech"
+  ],
+  "ledgerlyfinanceplatform": [
+   "Ledgerly (finance platform)"
+  ],
+  "orchidcrm": [
+   "OrchidCRM"
+  ],
+  "devflowai": [
+   "DevFlow AI"
+  ],
+  "heliofinancial": [
+   "Helio Financial"
+  ],
+  "nimbleads": [
+   "NimbleAds Ltd."
+  ],
+  "aureliushealth": [
+   "Aurelius Health"
+  ],
+  "brightadlabs": [
+   "BrightAd Labs"
+  ],
+  "atlaspayments": [
+   "Atlas Payments"
+  ],
+  "codahealth": [
+   "CodaHealth"
+  ],
+  "candelahealth": [
+   "Candela Health"
+  ],
+  "opticart": [
+   "OptiCart Inc"
+  ],
+  "echohealth": [
+   "EchoHealth"
+  ],
+  "nimbuspay": [
+   "NimbusPay"
+  ],
+  "focustextai": [
+   "FocusText.ai"
+  ],
+  "calyxai": [
+   "Calyx AI"
+  ],
+  "asterionfinancialservices": [
+   "Asterion Financial Services"
+  ],
+  "bluearccommerce": [
+   "BlueArc Commerce"
+  ],
+  "frescoretail": [
+   "Fresco Retail"
+  ],
+  "finoraanalytics": [
+   "Finora Analytics"
+  ],
+  "fintrove": [
+   "FinTrove"
+  ],
+  "brightcallai": [
+   "BrightCall AI"
+  ],
+  "cartostream": [
+   "CartoStream Inc."
+  ],
+  "vennhealth": [
+   "VennHealth"
+  ],
+  "astraltech": [
+   "AstralTech"
+  ],
+  "novalenshealth": [
+   "Novalens Health"
+  ],
+  "novahealthsystems": [
+   "Nova Health Systems",
+   "NovaHealth Systems"
+  ],
+  "dataharbor": [
+   "DataHarbor Inc."
+  ],
+  "tempohealthanalytics": [
+   "Tempo Health Analytics"
+  ],
+  "sparkfit": [
+   "SparkFit Inc."
+  ],
+  "claradocs": [
+   "ClaraDocs"
+  ],
+  "northfieldbank": [
+   "Northfield Bank"
+  ],
+  "acmeailabs": [
+   "Acme AI Labs"
+  ],
+  "fablechat": [
+   "FableChat Inc."
+  ],
+  "nebulafin": [
+   "NebulaFin"
+  ],
+  "datascaleanalytics": [
+   "DataScale Analytics"
+  ],
+  "numiinsights": [
+   "Numi Insights"
+  ],
+  "bytecart": [
+   "ByteCart Inc."
+  ],
+  "helixcareanalytics": [
+   "HelixCare Analytics"
+  ],
+  "beaconmaps": [
+   "BeaconMaps Inc."
+  ],
+  "aegishealthsystems": [
+   "Aegis Health Systems"
+  ],
+  "nightingaleanalytics": [
+   "Nightingale Analytics"
+  ],
+  "novaflow": [
+   "NovaFlow"
+  ],
+  "zephyrai": [
+   "ZephyrAI"
+  ],
+  "brightfinance": [
+   "BrightFinance Inc."
+  ],
+  "chatmetrics": [
+   "ChatMetrics"
+  ],
+  "sliceapps": [
+   "SliceApps Inc."
+  ],
+  "bytescaleanalytics": [
+   "ByteScale Analytics"
+  ],
+  "nimbleforms": [
+   "NimbleForms",
+   "NimbleForms Inc."
+  ],
+  "thinkinklabs": [
+   "ThinkInk Labs"
+  ],
+  "inklingfinancial": [
+   "Inkling Financial"
+  ],
+  "atlasedgeanalytics": [
+   "AtlasEdge Analytics"
+  ],
+  "edgedocs": [
+   "EdgeDocs Inc."
+  ],
+  "cobaltbank": [
+   "Cobalt Bank"
+  ],
+  "finexabank": [
+   "Finexa Bank"
+  ],
+  "northstarsearch": [
+   "Northstar Search"
+  ],
+  "nordbankeu": [
+   "NordBank EU"
+  ],
+  "cobaltai": [
+   "CobaltAI"
+  ],
+  "cloudwareanalytics": [
+   "Cloudware Analytics"
+  ],
+  "verahealthanalytics": [
+   "VeraHealth Analytics"
+  ],
+  "lumenarydiagnostics": [
+   "Lumenary Diagnostics"
+  ],
+  "quantahealth": [
+   "QuantaHealth"
+  ],
+  "textlooplabs": [
+   "TextLoop Labs"
+  ],
+  "finedgecapital": [
+   "FinEdge Capital"
+  ],
+  "dataweaveai": [
+   "DataWeaveAI"
+  ],
+  "finsaas": [
+   "FinSaaS Corp",
+   "FinSaaS Inc."
+  ],
+  "inkletai": [
+   "InkletAI"
+  ],
+  "nexgenhealthtechnologies": [
+   "NexGen Health Technologies"
+  ],
+  "brightdatalabs": [
+   "BrightData Labs"
+  ],
+  "skywriteanalytics": [
+   "SkyWrite Analytics"
+  ],
+  "bluearcanalytics": [
+   "BlueArc Analytics"
+  ],
+  "textflow": [
+   "TextFlow Inc."
+  ],
+  "blueboxmedia": [
+   "BlueBox Media"
+  ],
+  "neurowritelabs": [
+   "NeuroWrite Labs"
+  ],
+  "searchlylabs": [
+   "Searchly Labs"
+  ],
+  "banyansearch": [
+   "Banyan Search"
+  ],
+  "lambdahealth": [
+   "LambdaHealth"
+  ],
+  "northstarfintech": [
+   "Northstar Fintech"
+  ],
+  "northpeaksearch": [
+   "Northpeak Search"
+  ],
+  "heliosearch": [
+   "HelioSearch",
+   "HelioSearch Inc."
+  ],
+  "latticehealthsystems": [
+   "Lattice Health Systems"
+  ],
+  "northbridgeaiplatform": [
+   "Northbridge AI Platform"
+  ],
+  "northstarfinancial": [
+   "Northstar Financial"
+  ],
+  "aurorafinancial": [
+   "Aurora Financial"
+  ],
+  "nordicbank": [
+   "Nordic Bank",
+   "NordicBank"
+  ],
+  "heliologic": [
+   "HelioLogic"
+  ],
+  "hexagonsupportsystems": [
+   "Hexagon Support Systems"
+  ],
+  "nordholmpayments": [
+   "Nordholm Payments"
+  ],
+  "northstarcustomersupportai": [
+   "Northstar Customer Support AI"
+  ],
+  "northbridgecapitalmarkets": [
+   "Northbridge Capital Markets"
+  ],
+  "acmeassist": [
+   "AcmeAssist"
+  ],
+  "northstarhealthcare": [
+   "Northstar Healthcare"
+  ],
+  "embersearch": [
+   "EmberSearch"
+  ],
+  "polarisanalytics": [
+   "Polaris Analytics"
+  ],
+  "promptforge": [
+   "PromptForge"
+  ],
+  "fabrikam": [
+   "Fabrikam"
+  ],
+  "auroradevtools": [
+   "Aurora Devtools"
+  ],
+  "gramlinemedia": [
+   "Gramline Media"
+  ],
+  "aurorahealthsystems": [
+   "Aurora Health Systems"
+  ],
+  "latticeai": [
+   "Lattice AI"
+  ],
+  "mercadodynamics": [
+   "MercadoDynamics"
+  ],
+  "sparkdocs": [
+   "SparkDocs Inc",
+   "SparkDocs Inc."
+  ],
+  "cobaltbankasa": [
+   "CobaltBank ASA"
+  ],
+  "beaconanalytics": [
+   "Beacon Analytics",
+   "BeaconAnalytics"
+  ],
+  "summitinsurance": [
+   "Summit Insurance"
+  ],
+  "dataforgeanalytics": [
+   "DataForge Analytics"
+  ],
+  "veloxai": [
+   "VeloxAI"
+  ],
+  "hearthsidesearch": [
+   "Hearthside Search"
+  ],
+  "kitehealth": [
+   "KiteHealth"
+  ],
+  "dataweaveanalytics": [
+   "DataWeave Analytics"
+  ],
+  "orbitanalytics": [
+   "Orbit Analytics",
+   "OrbitAnalytics Inc"
+  ],
+  "devfoundry": [
+   "DevFoundry"
+  ],
+  "northbridgefinancial": [
+   "NorthBridge Financial",
+   "Northbridge Financial"
+  ],
+  "narrateai": [
+   "NarrateAI"
+  ],
+  "acornfinancial": [
+   "Acorn Financial"
+  ],
+  "quillsearch": [
+   "QuillSearch Inc."
+  ],
+  "luminacommerce": [
+   "Lumina Commerce"
+  ],
+  "kitenote": [
+   "KiteNote Inc."
+  ],
+  "eduscale": [
+   "EduScale"
+  ],
+  "bytestreamanalytics": [
+   "ByteStream Analytics"
+  ],
+  "narraflow": [
+   "NarraFlow Inc."
+  ],
+  "novaml": [
+   "NovaML"
+  ],
+  "peregrineanalytics": [
+   "Peregrine Analytics"
+  ],
+  "novalearn": [
+   "Novalearn"
+  ],
+  "kindredhealthai": [
+   "KindredHealth AI"
+  ],
+  "asterhealth": [
+   "AsterHealth"
+  ],
+  "synthesishealth": [
+   "Synthesis Health"
+  ],
+  "hyperdocs": [
+   "HyperDocs Inc."
+  ],
+  "greenwaveanalytics": [
+   "GreenWave Analytics",
+   "Greenwave Analytics"
+  ],
+  "fintrustanalytics": [
+   "FinTrust Analytics"
+  ],
+  "zenithanalytics": [
+   "ZenithAnalytics"
+  ],
+  "stratuspay": [
+   "StratusPay"
+  ],
+  "docuwave": [
+   "DocuWave Inc."
+  ],
+  "orchidbank": [
+   "Orchid Bank"
+  ],
+  "novusai": [
+   "NovusAI"
+  ],
+  "sparkscribe": [
+   "SparkScribe Inc"
+  ],
+  "fluxdrive": [
+   "FluxDrive"
+  ],
+  "granaryfinance": [
+   "Granary Finance"
+  ],
+  "velobank": [
+   "VeloBank"
+  ],
+  "byteledger": [
+   "ByteLedger"
+  ],
+  "novacrm": [
+   "NovaCRM"
+  ],
+  "brightnoteai": [
+   "BrightNote AI",
+   "BrightNote.ai"
+  ],
+  "datastride": [
+   "DataStride"
+  ],
+  "quilledge": [
+   "QuillEdge Inc."
+  ],
+  "datasleuth": [
+   "DataSleuth Inc."
+  ],
+  "novametrics": [
+   "NovaMetrics",
+   "Novametrics"
+  ],
+  "saturnanalytics": [
+   "Saturn Analytics"
+  ],
+  "nordichealthanalytics": [
+   "NordicHealth Analytics"
+  ],
+  "bluesignalhealth": [
+   "BlueSignal Health"
+  ],
+  "alderbank": [
+   "AlderBank"
+  ],
+  "omniscribe": [
+   "OmniScribe"
+  ],
+  "nestlyai": [
+   "Nestly AI"
+  ],
+  "tellusfin": [
+   "TellusFin"
+  ],
+  "clearwaterfinance": [
+   "Clearwater Finance"
+  ],
+  "mapflowanalytics": [
+   "MapFlow Analytics",
+   "Mapflow Analytics"
+  ],
+  "acmedataworks": [
+   "Acme DataWorks",
+   "Acme Dataworks"
+  ],
+  "lexivoice": [
+   "LexiVoice Inc."
+  ],
+  "brightbankeurope": [
+   "BrightBank Europe"
+  ],
+  "cardiobridge": [
+   "CardioBridge"
+  ],
+  "streamdocs": [
+   "StreamDocs Inc."
+  ],
+  "pixelprobe": [
+   "PixelProbe"
+  ],
+  "scalebridgesystems": [
+   "ScaleBridge Systems"
+  ],
+  "datawavehealth": [
+   "DataWave Health",
+   "Datawave Health"
+  ],
+  "horizonanalytics": [
+   "Horizon Analytics"
+  ],
+  "beaconhealthai": [
+   "BeaconHealth AI"
+  ],
+  "clearvoiceanalytics": [
+   "ClearVoice Analytics"
+  ],
+  "nimbusfinancial": [
+   "Nimbus Financial"
+  ],
+  "nexacontent": [
+   "NexaContent"
+  ],
+  "brightfinanalytics": [
+   "BrightFin Analytics"
+  ],
+  "vectorlyanalytics": [
+   "Vectorly Analytics"
+  ],
+  "finsightlabs": [
+   "FinSight Labs"
+  ],
+  "qriousanalytics": [
+   "Qrious Analytics"
+  ],
+  "candelaanalytics": [
+   "Candela Analytics"
+  ],
+  "datavoyage": [
+   "DataVoyage Inc."
+  ],
+  "finedgepayments": [
+   "FinEdge Payments"
+  ],
+  "novastack": [
+   "Novastack Inc."
+  ],
+  "harboranalytics": [
+   "HarborAnalytics Inc."
+  ],
+  "helioshealth": [
+   "Helios Health"
+  ],
+  "novasearch": [
+   "NovaSearch",
+   "NovaSearch Inc."
+  ],
+  "arborbank": [
+   "ArborBank"
+  ],
+  "medicaonehealth": [
+   "MedicaOne Health"
+  ],
+  "heliosdefense": [
+   "Helios Defense"
+  ],
+  "northbridgesecuritylabs": [
+   "Northbridge Security Labs"
+  ],
+  "cloudwavemedia": [
+   "CloudWave Media"
+  ],
+  "fastretail": [
+   "FastRetail Inc."
+  ],
+  "dialogicsearch": [
+   "DialogicSearch Inc."
+  ],
+  "summitai": [
+   "Summit AI"
+  ],
+  "arcadialegaltech": [
+   "Arcadia LegalTech"
+  ],
+  "ionfabrication": [
+   "Ion Fabrication"
+  ],
+  "foresightanalytics": [
+   "Foresight Analytics"
+  ],
+  "govlabresearch": [
+   "GovLab Research"
+  ],
+  "luminaanalytics": [
+   "Lumina Analytics",
+   "LuminaAnalytics"
+  ],
+  "cypressledger": [
+   "CypressLedger"
+  ],
+  "finoakpayments": [
+   "FinOak Payments Inc."
+  ],
+  "inklingai": [
+   "InklingAI"
+  ],
+  "finovaanalytics": [
+   "Finova Analytics"
+  ],
+  "finlyticsanalytics": [
+   "Finlytics Analytics"
+  ],
+  "datasenseanalytics": [
+   "DataSense Analytics"
+  ],
+  "finbanksolutions": [
+   "FinBank Solutions"
+  ],
+  "beaconhealthtech": [
+   "Beacon Health Tech",
+   "Beacon HealthTech"
+  ],
+  "nimbussearch": [
+   "NimbusSearch Inc",
+   "NimbusSearch Inc."
+  ],
+  "clarifinanalytics": [
+   "ClariFin Analytics"
+  ],
+  "finsentry": [
+   "FinSentry Inc."
+  ],
+  "clipnote": [
+   "ClipNote Inc.",
+   "Clipnote Inc."
+  ],
+  "cortexalabs": [
+   "Cortexa Labs"
+  ],
+  "apexbanking": [
+   "ApexBanking"
+  ],
+  "arcadialabs": [
+   "Arcadia Labs"
+  ],
+  "cartaops": [
+   "CartaOps"
+  ],
+  "finreganalytics": [
+   "FinReg Analytics"
+  ],
+  "brightridehealth": [
+   "BrightRide Health"
+  ],
+  "starlanecommunications": [
+   "Starlane Communications"
+  ],
+  "acadiahealthtech": [
+   "Acadia HealthTech"
+  ],
+  "globocommerce": [
+   "GloboCommerce"
+  ],
+  "latticeworks": [
+   "LatticeWorks"
+  ],
+  "veritytelcommunications": [
+   "VerityTel Communications"
+  ],
+  "clipstermedia": [
+   "Clipster Media"
+  ],
+  "cerebrix": [
+   "CerebriX"
+  ],
+  "acmesolutions": [
+   "Acme Solutions"
+  ],
+  "brightsignalsanalytics": [
+   "BrightSignals Analytics"
+  ],
+  "dataweave": [
+   "DataWeave Inc."
+  ],
+  "maplemaps": [
+   "MapleMaps Inc."
+  ],
+  "brightgovanalytics": [
+   "BrightGov Analytics"
+  ],
+  "logiflow": [
+   "LogiFlow Inc."
+  ],
+  "chronoshealth": [
+   "Chronos Health"
+  ],
+  "kingfisherhealth": [
+   "Kingfisher Health"
+  ],
+  "marketlyio": [
+   "Marketly.io"
+  ],
+  "fluxbank": [
+   "FluxBank"
+  ],
+  "docuanswers": [
+   "DocuAnswers"
+  ],
+  "clearbridgehealth": [
+   "ClearBridge Health"
+  ],
+  "pathfinderanalytics": [
+   "PathFinder Analytics"
+  ],
+  "clearmindanalytics": [
+   "ClearMind Analytics"
+  ],
+  "quartzcommerce": [
+   "Quartz Commerce"
+  ],
+  "relaydocs": [
+   "RelayDocs Inc"
+  ],
+  "acmehealthsystems": [
+   "Acme Health Systems"
+  ],
+  "clearviewhealthtech": [
+   "ClearView HealthTech"
+  ],
+  "helixcare": [
+   "HelixCare",
+   "HelixCare Inc."
+  ],
+  "kelpguardinsurance": [
+   "KelpGuard Insurance"
+  ],
+  "novaqanalytics": [
+   "NovaQ Analytics"
+  ],
+  "hummingbirdanalytics": [
+   "Hummingbird Analytics"
+  ],
+  "scriptlyai": [
+   "Scriptly AI"
+  ],
+  "edgewavemedia": [
+   "Edgewave Media"
+  ],
+  "brightquery": [
+   "BrightQuery Inc"
+  ],
+  "docusearch": [
+   "DocuSearch Inc."
+  ],
+  "greenlinehealth": [
+   "Greenline Health"
+  ],
+  "crestlineanalytics": [
+   "Crestline Analytics"
+  ],
+  "novaretailai": [
+   "NovaRetail AI"
+  ],
+  "lodestaranalytics": [
+   "Lodestar Analytics"
+  ],
+  "parcelvision": [
+   "ParcelVision"
+  ],
+  "heliosassetmanagement": [
+   "Helios Asset Management"
+  ],
+  "skybankfinancialservices": [
+   "Skybank Financial Services"
+  ],
+  "brightlensmedia": [
+   "BrightLens Media"
+  ],
+  "brightbank": [
+   "BrightBank",
+   "BrightBank Inc."
+  ],
+  "medstreamhealth": [
+   "MedStream Health"
+  ],
+  "nimbussecurity": [
+   "Nimbus Security"
+  ],
+  "currentsai": [
+   "Currents AI",
+   "CurrentsAI"
+  ],
+  "streamscalelabs": [
+   "StreamScale Labs"
+  ],
+  "veloxsearch": [
+   "VeloxSearch Inc."
+  ],
+  "veritylabs": [
+   "Verity Labs"
+  ],
+  "glacierdocs": [
+   "GlacierDocs Inc."
+  ],
+  "narrahealth": [
+   "Narra Health"
+  ],
+  "verdecommerce": [
+   "VerdeCommerce"
+  ],
+  "citrinefinancial": [
+   "Citrine Financial"
+  ],
+  "fitassist": [
+   "FitAssist Inc."
+  ],
+  "nebulamaps": [
+   "NebulaMaps"
+  ],
+  "datasynthlabs": [
+   "DataSynth Labs"
+  ],
+  "brightwritelabs": [
+   "BrightWrite Labs"
+  ],
+  "skylinehealth": [
+   "Skyline Health"
+  ],
+  "pioneerretail": [
+   "PioneerRetail"
+  ],
+  "datastreamx": [
+   "DataStreamX Inc."
+  ],
+  "fleetware": [
+   "Fleetware Inc."
+  ],
+  "bluecrestanalytics": [
+   "BlueCrest Analytics",
+   "Bluecrest Analytics"
+  ],
+  "clauseiq": [
+   "ClauseIQ"
+  ],
+  "finedgebank": [
+   "FinEdge Bank"
+  ],
+  "quillhealth": [
+   "QuillHealth",
+   "QuillHealth, Inc."
+  ],
+  "cinderlabs": [
+   "Cinder Labs"
+  ],
+  "brightbenchanalytics": [
+   "BrightBench Analytics"
+  ],
+  "notewaveanalytics": [
+   "NoteWave Analytics"
+  ],
+  "scalevision": [
+   "ScaleVision"
+  ],
+  "northwindcommerce": [
+   "Northwind Commerce"
+  ],
+  "cleverdocs": [
+   "CleverDocs Inc."
+  ],
+  "novaapps": [
+   "NovaApps",
+   "NovaApps Inc."
+  ],
+  "promptcraft": [
+   "PromptCraft Ltd."
+  ],
+  "tensorlytics": [
+   "Tensorlytics"
+  ],
+  "northbridgebank": [
+   "NorthBridge Bank",
+   "NorthBridge Bank PLC",
+   "Northbridge Bank"
+  ],
+  "quantathera": [
+   "QuantaThera"
+  ],
+  "lumenbank": [
+   "LumenBank"
+  ],
+  "finoptima": [
+   "FinOptima"
+  ],
+  "finovatepay": [
+   "FinovatePay"
+  ],
+  "atlaslearn": [
+   "AtlasLearn Inc."
+  ],
+  "vectorlift": [
+   "VectorLift"
+  ],
+  "synthscale": [
+   "SynthScale Inc."
+  ],
+  "finarcbanking": [
+   "FinArc Banking"
+  ],
+  "aurorasupport": [
+   "Aurora Support"
+  ],
+  "brightlinehealth": [
+   "Brightline Health"
+  ],
+  "vectorsearch": [
+   "VectorSearch Inc."
+  ],
+  "cachecorp": [
+   "CacheCorp"
+  ],
+  "photonlabs": [
+   "Photon Labs"
+  ],
+  "mindfulai": [
+   "MindfulAI Inc."
+  ],
+  "greenharbormunicipalfinance": [
+   "GreenHarbor Municipal Finance"
+  ],
+  "cortexai": [
+   "CortexAI Inc",
+   "CortexAI Ltd"
+  ],
+  "clipforge": [
+   "ClipForge Inc."
+  ],
+  "brightlens": [
+   "BrightLens Inc."
+  ],
+  "lexidata": [
+   "LexiData"
+  ],
+  "speedwrite": [
+   "SpeedWrite Inc."
+  ],
+  "neptuneanalytics": [
+   "Neptune Analytics"
+  ],
+  "composifylabs": [
+   "Composify Labs"
+  ],
+  "vectorsync": [
+   "VectorSync Inc."
+  ],
+  "brightchatlabs": [
+   "BrightChat Labs"
+  ],
+  "notaboxai": [
+   "NotaBox AI"
+  ],
+  "finlitelabs": [
+   "FinLite Labs"
+  ],
+  "skylarkanalytics": [
+   "Skylark Analytics"
+  ],
+  "brightframehealth": [
+   "BrightFrame Health"
+  ],
+  "finexapayments": [
+   "Finexa Payments"
+  ],
+  "synthiumhealth": [
+   "Synthium Health"
+  ],
+  "maplehealth": [
+   "Maple Health",
+   "MapleHealth"
+  ],
+  "montclairhealth": [
+   "Montclair Health"
+  ],
+  "notecraftlabs": [
+   "NoteCraft Labs"
+  ],
+  "foodly": [
+   "Foodly"
+  ],
+  "lexicohealth": [
+   "Lexico Health",
+   "LexicoHealth"
+  ],
+  "sagelexanalytics": [
+   "SageLex Analytics"
+  ],
+  "notescaleanalytics": [
+   "NoteScale Analytics"
+  ],
+  "findlyai": [
+   "Findly.ai"
+  ],
+  "atlasfinancialservices": [
+   "Atlas Financial Services"
+  ],
+  "acutesearchlabs": [
+   "AcuteSearch Labs"
+  ],
+  "finovia": [
+   "Finovia Corp"
+  ],
+  "brightbotlabs": [
+   "BrightBot Labs"
+  ],
+  "lexalignai": [
+   "LexAlign AI"
+  ],
+  "textlyai": [
+   "Textly AI",
+   "Textly.ai"
+  ],
+  "kitedata": [
+   "KiteData"
+  ],
+  "nimblelegal": [
+   "NimbleLegal"
+  ],
+  "brightfolio": [
+   "BrightFolio Inc."
+  ],
+  "nexusai": [
+   "NexusAI",
+   "NexusAI Inc."
+  ],
+  "textloop": [
+   "TextLoop, Inc."
+  ],
+  "quartzcare": [
+   "QuartzCare"
+  ],
+  "hanamihealth": [
+   "Hanami Health"
+  ],
+  "orchidhealth": [
+   "Orchid Health",
+   "OrchidHealth"
+  ],
+  "vidriolabs": [
+   "Vidrio Labs"
+  ],
+  "brightroutelabs": [
+   "BrightRoute Labs"
+  ],
+  "plymhealth": [
+   "PlymHealth"
+  ],
+  "kilnanalytics": [
+   "Kiln Analytics"
+  ],
+  "carousellabs": [
+   "Carousel Labs"
+  ],
+  "northwindretail": [
+   "Northwind Retail"
+  ],
+  "parcelscale": [
+   "ParcelScale"
+  ],
+  "nordbankab": [
+   "NordBank AB"
+  ],
+  "redwoodinferencedemotenant": [
+   "Redwood Inference (Demo Tenant)"
+  ],
+  "finsecure": [
+   "FinSecure Inc."
+  ],
+  "nimbuschat": [
+   "NimbusChat",
+   "NimbusChat Inc."
+  ],
+  "flowbeamanalytics": [
+   "Flowbeam Analytics"
+  ],
+  "brightledgercustomermanagedprivatedeploy": [
+   "BrightLedger (customer-managed private deploy)"
+  ],
+  "scribesuite": [
+   "ScribeSuite"
+  ],
+  "arcadiaanalytics": [
+   "Arcadia Analytics"
+  ],
+  "deltabank": [
+   "Delta Bank"
+  ],
+  "prismhealth": [
+   "PrismHealth"
+  ],
+  "pulsewavehealth": [
+   "PulseWave Health"
+  ],
+  "docusynth": [
+   "DocuSynth"
+  ],
+  "neurocart": [
+   "NeuroCart Ltd."
+  ],
+  "notefriend": [
+   "NoteFriend Inc"
+  ],
+  "medassisthealth": [
+   "MedAssist Health"
+  ],
+  "nordicfin": [
+   "NordicFin"
+  ],
+  "bonsaihealth": [
+   "BonsaiHealth"
+  ],
+  "fjordmaps": [
+   "FjordMaps Inc."
+  ],
+  "frostlinepayments": [
+   "Frostline Payments"
+  ],
+  "fintegralbank": [
+   "Fintegral Bank"
+  ],
+  "nebulasearch": [
+   "NebulaSearch Inc."
+  ],
+  "clipscribe": [
+   "Clipscribe"
+  ],
+  "nimbuslytics": [
+   "Nimbuslytics"
+  ],
+  "clipperlabs": [
+   "Clipper Labs"
+  ],
+  "cognishop": [
+   "CogniShop"
+  ],
+  "nimbusfinance": [
+   "Nimbus Finance",
+   "Nimbus Finance Ltd",
+   "NimbusFinance"
+  ],
+  "nimbuspayments": [
+   "Nimbus Payments",
+   "NimbusPayments",
+   "NimbusPayments Inc."
+  ],
+  "brightvoicemedia": [
+   "BrightVoice Media"
+  ],
+  "skylarkmedia": [
+   "Skylark Media"
+  ],
+  "nimbushealthanalytics": [
+   "Nimbus Health Analytics"
+  ],
+  "acmechatops": [
+   "Acme ChatOps"
+  ],
+  "brightlanehealth": [
+   "BrightLane Health"
+  ],
+  "finatobank": [
+   "Finato Bank"
+  ],
+  "notestreamlabs": [
+   "NoteStream Labs"
+  ],
+  "atlassearchcustomerfacingaccount": [
+   "AtlasSearch (customer-facing account)"
+  ],
+  "querystream": [
+   "QueryStream Inc."
+  ],
+  "sentineldocs": [
+   "SentinelDocs"
+  ],
+  "bytedocs": [
+   "ByteDocs Inc."
+  ],
+  "vaultxfinancial": [
+   "VaultX Financial"
+  ],
+  "greendraftai": [
+   "GreenDraft AI"
+  ],
+  "umbrellafinance": [
+   "Umbrella Finance"
+  ],
+  "aquilabank": [
+   "Aquila Bank"
+  ],
+  "vidraanalytics": [
+   "Vidra Analytics"
+  ],
+  "mailfold": [
+   "MailFold Inc."
+  ],
+  "glyphhealth": [
+   "Glyph Health",
+   "GlyphHealth"
+  ],
+  "pacificmeridianbank": [
+   "Pacific Meridian Bank"
+  ],
+  "clariondocs": [
+   "ClarionDocs",
+   "ClarionDocs Inc."
+  ],
+  "vectormedanalytics": [
+   "VectorMed Analytics"
+  ],
+  "summittelecom": [
+   "Summit Telecom"
+  ],
+  "atlassecurity": [
+   "Atlas Security"
+  ],
+  "finsignapayments": [
+   "FinSigna Payments"
+  ],
+  "firststatebank": [
+   "FirstState Bank"
+  ],
+  "saffroncircuitsolutions": [
+   "Saffron Circuit Solutions"
+  ],
+  "nimbletranslate": [
+   "NimbleTranslate Inc."
+  ],
+  "scalegenanalytics": [
+   "ScaleGen Analytics"
+  ],
+  "fjordapps": [
+   "FjordApps"
+  ],
+  "atlasdata": [
+   "AtlasData",
+   "AtlasData Inc."
+  ],
+  "cloudsync": [
+   "CloudSync Inc."
+  ],
+  "somahealth": [
+   "SomaHealth"
+  ],
+  "lyceumedu": [
+   "LyceumEDU"
+  ],
+  "nimblefin": [
+   "NimbleFin"
+  ],
+  "brighthelpanalytics": [
+   "BrightHelp Analytics"
+  ],
+  "greenboxanalytics": [
+   "GreenBox Analytics"
+  ],
+  "aureliasystems": [
+   "Aurelia Systems"
+  ],
+  "marigoldpay": [
+   "Marigold Pay"
+  ],
+  "clipstream": [
+   "ClipStream Inc",
+   "ClipStream Inc."
+  ],
+  "lexiqhealth": [
+   "LexiQ Health"
+  ],
+  "acuitydocs": [
+   "AcuityDocs"
+  ],
+  "novahealthlabs": [
+   "NovaHealth Labs"
+  ],
+  "tellarafinancial": [
+   "Tellara Financial"
+  ],
+  "fluxlyanalytics": [
+   "Fluxly Analytics"
+  ],
+  "dataqubeanalytics": [
+   "DataQube Analytics"
+  ],
+  "novacart": [
+   "NovaCart"
+  ],
+  "skylinedocs": [
+   "SkylineDocs"
+  ],
+  "quantaledger": [
+   "QuantaLedger"
+  ],
+  "streamlytic": [
+   "Streamlytic"
+  ],
+  "velacommerce": [
+   "VelaCommerce"
+  ],
+  "papertraillabs": [
+   "PaperTrail Labs",
+   "Papertrail Labs"
+  ],
+  "clarionai": [
+   "ClarionAI"
+  ],
+  "kestrelbank": [
+   "Kestrel Bank"
+  ],
+  "clipboardanalytics": [
+   "ClipBoard Analytics"
+  ],
+  "fjordhealth": [
+   "Fjord Health"
+  ],
+  "brightmap": [
+   "BrightMap Inc."
+  ],
+  "horizoncraft": [
+   "HorizonCraft"
+  ],
+  "nimblebank": [
+   "NimbleBank",
+   "NimbleBank Inc."
+  ],
+  "inkwellai": [
+   "InkWell.ai"
+  ],
+  "brightcall": [
+   "BrightCall",
+   "BrightCall Inc."
+  ],
+  "streamflux": [
+   "StreamFlux Inc."
+  ],
+  "hydrocarehealth": [
+   "HydroCare Health"
+  ],
+  "brightedgeai": [
+   "BrightEdge AI"
+  ],
+  "greenspringhealth": [
+   "GreenSpring Health"
+  ],
+  "brightguideanalytics": [
+   "BrightGuide Analytics"
+  ],
+  "cardinalpay": [
+   "CardinalPay"
+  ],
+  "novarahealth": [
+   "Novara Health",
+   "NovaraHealth"
+  ],
+  "brightpayfintech": [
+   "BrightPay FinTech",
+   "BrightPay Fintech"
+  ],
+  "cartomaps": [
+   "CartoMaps Inc."
+  ],
+  "magnafinance": [
+   "MagnaFinance"
+  ],
+  "velafinancial": [
+   "Vela Financial"
+  ],
+  "noteflow": [
+   "NoteFlow",
+   "NoteFlow Inc.",
+   "Noteflow Inc."
+  ],
+  "edgescaleiot": [
+   "EdgeScale IoT"
+  ],
+  "aureliahealthtech": [
+   "Aurelia Healthtech"
+  ],
+  "conversolabs": [
+   "Converso Labs"
+  ],
+  "lightbeamanalytics": [
+   "Lightbeam Analytics"
+  ],
+  "pixelflow": [
+   "PixelFlow Inc."
+  ],
+  "satorihealth": [
+   "Satori Health",
+   "SatoriHealth"
+  ],
+  "atlaspay": [
+   "AtlasPay"
+  ],
+  "vertohealth": [
+   "VertoHealth"
+  ],
+  "tradeflowai": [
+   "TradeFlow.ai"
+  ],
+  "acerohealth": [
+   "Acero Health",
+   "AceroHealth"
+  ],
+  "wavedocs": [
+   "WaveDocs"
+  ],
+  "brighthealth": [
+   "BrightHealth",
+   "BrightHealth Inc."
+  ],
+  "lexiassist": [
+   "LexiAssist",
+   "LexiAssist Inc."
+  ],
+  "databridgeai": [
+   "DataBridge AI"
+  ],
+  "novaralabs": [
+   "Novara Labs"
+  ],
+  "queryly": [
+   "Queryly"
+  ],
+  "gardenbooks": [
+   "GardenBooks Inc."
+  ],
+  "velahealth": [
+   "Vela Health"
+  ],
+  "finovatecloudservices": [
+   "Finovate Cloud Services"
+  ],
+  "quickcart": [
+   "QuickCart Inc"
+  ],
+  "waveformsanalytics": [
+   "WaveForms Analytics"
+  ],
+  "fluxmindai": [
+   "FluxMind AI"
+  ],
+  "beaconapps": [
+   "BeaconApps"
+  ],
+  "bluesparrowmedia": [
+   "BlueSparrow Media"
+  ],
+  "brightplanai": [
+   "BrightPlan AI"
+  ],
+  "tellusanalytics": [
+   "Tellus Analytics"
+  ],
+  "northbridgetrust": [
+   "Northbridge Trust"
+  ],
+  "zephyrinsurance": [
+   "ZephyrInsurance"
+  ],
+  "clearframehealth": [
+   "ClearFrame Health"
+  ],
+  "scalewrite": [
+   "ScaleWrite Inc."
+  ],
+  "vaultbridge": [
+   "VaultBridge Inc."
+  ],
+  "brightlogix": [
+   "BrightLogix"
+  ],
+  "brightquantanalytics": [
+   "BrightQuant Analytics"
+  ],
+  "horizonretail": [
+   "Horizon Retail"
+  ],
+  "finorahealth": [
+   "Finora Health"
+  ],
+  "heliosanalytics": [
+   "Helios Analytics",
+   "Helios Analytics, Inc."
+  ],
+  "catalystretail": [
+   "Catalyst Retail"
+  ],
+  "lexiloop": [
+   "LexiLoop"
+  ],
+  "kitewave": [
+   "Kitewave"
+  ],
+  "copperfieldsoftware": [
+   "Copperfield Software"
+  ],
+  "kiteframe": [
+   "Kiteframe"
+  ],
+  "northstarsupportai": [
+   "Northstar Support AI"
+  ],
+  "maplehealthai": [
+   "Maple Health AI"
+  ],
+  "gigahealth": [
+   "GigaHealth"
+  ],
+  "northlakecustomersupportai": [
+   "Northlake Customer Support AI"
+  ],
+  "northbridgehealthcare": [
+   "Northbridge Healthcare"
+  ],
+  "forgeai": [
+   "ForgeAI"
+  ],
+  "findeltabank": [
+   "FinDelta Bank"
+  ],
+  "clearpathhealth": [
+   "ClearPath Health"
+  ],
+  "vectorhealth": [
+   "VectorHealth Inc"
+  ],
+  "arkadiafinance": [
+   "Arkadia Finance"
+  ],
+  "auroradatahub": [
+   "Aurora DataHub"
+  ],
+  "aegisinsurancegroup": [
+   "Aegis Insurance Group"
+  ],
+  "zenithmedialabs": [
+   "Zenith Media Labs"
+  ],
+  "hermesanalytics": [
+   "Hermes Analytics"
+  ],
+  "synthicorhealth": [
+   "Synthicor Health"
+  ],
+  "ironbankfinancial": [
+   "Ironbank Financial"
+  ],
+  "brightlaneanalytics": [
+   "BrightLane Analytics"
+  ],
+  "finsolvebank": [
+   "FinSolve Bank"
+  ],
+  "stratagemanalytics": [
+   "Stratagem Analytics"
+  ],
+  "wavefrontanalytics": [
+   "Wavefront Analytics"
+  ],
+  "papertrail": [
+   "Papertrail"
+  ],
+  "velasupport": [
+   "Vela Support"
+  ],
+  "northpeakanalytics": [
+   "Northpeak Analytics"
+  ],
+  "vertexledger": [
+   "VertexLedger"
+  ],
+  "keystonecrm": [
+   "Keystone CRM"
+  ],
+  "medaxis": [
+   "MedAxis"
+  ],
+  "nordicapaymentsab": [
+   "Nordica Payments AB"
+  ],
+  "sagelogix": [
+   "SageLogix"
+  ],
+  "helioretail": [
+   "Helio Retail"
+  ],
+  "ospreysecurity": [
+   "Osprey Security"
+  ],
+  "betaai": [
+   "BetaAI"
+  ],
+  "hearthside": [
+   "Hearthside"
+  ],
+  "integralbank": [
+   "IntegralBank"
+  ],
+  "braintreelabs": [
+   "Braintree Labs"
+  ],
+  "noteai": [
+   "NoteAI Inc."
+  ],
+  "brightlit": [
+   "BrightLit"
+  ],
+  "cloudcart": [
+   "CloudCart",
+   "CloudCart Inc."
+  ],
+  "meridiantravel": [
+   "Meridian Travel"
+  ],
+  "maplepay": [
+   "MaplePay"
+  ],
+  "vendoralabs": [
+   "Vendora Labs"
+  ],
+  "atlashr": [
+   "AtlasHR"
+  ],
+  "northbridgehealthsystems": [
+   "Northbridge Health Systems"
+  ],
+  "pulseaihealth": [
+   "PulseAI Health"
+  ],
+  "shopwise": [
+   "Shopwise"
+  ],
+  "novalens": [
+   "NovaLens Inc"
+  ],
+  "harbortech": [
+   "HarborTech Inc."
+  ],
+  "novamindanalytics": [
+   "NovaMind Analytics"
+  ],
+  "skylinemaps": [
+   "SkylineMaps Inc."
+  ],
+  "arcadiafinancialservices": [
+   "Arcadia Financial Services"
+  ],
+  "signalforge": [
+   "SignalForge"
+  ],
+  "beaconhealth": [
+   "Beacon Health",
+   "BeaconHealth"
+  ],
+  "aurorahealthlabs": [
+   "Aurora Health Labs"
+  ],
+  "soteriahealth": [
+   "Soteria Health"
+  ],
+  "blueleafhealth": [
+   "BlueLeaf Health"
+  ],
+  "quantizeai": [
+   "QuantizeAI"
+  ],
+  "vertexpay": [
+   "VertexPay"
+  ],
+  "parcelgrid": [
+   "ParcelGrid"
+  ],
+  "fleetlylabs": [
+   "Fleetly Labs"
+  ],
+  "clearnotehealth": [
+   "ClearNote Health"
+  ],
+  "mezzosearch": [
+   "MezzoSearch Inc."
+  ],
+  "brightnotehealth": [
+   "BrightNote Health"
+  ],
+  "brightchime": [
+   "BrightChime"
+  ],
+  "slatemaps": [
+   "SlateMaps Inc."
+  ],
+  "telematicsco": [
+   "TelematicsCo"
+  ],
+  "northbridgebanking": [
+   "Northbridge Banking"
+  ],
+  "quantusanalytics": [
+   "Quantus Analytics"
+  ],
+  "brightlineinsurance": [
+   "Brightline Insurance"
+  ],
+  "lexissearch": [
+   "LexisSearch"
+  ],
+  "nordicbankasa": [
+   "Nordic Bank ASA",
+   "NordicBank ASA"
+  ],
+  "cloudscalemedia": [
+   "CloudScale Media"
+  ],
+  "aureliafinance": [
+   "Aurelia Finance"
+  ],
+  "codexhealth": [
+   "CodexHealth"
+  ],
+  "polarisai": [
+   "Polaris AI",
+   "PolarisAI"
+  ],
+  "medoriahealth": [
+   "Medoria Health"
+  ],
+  "acmefinancial": [
+   "Acme Financial",
+   "Acme Financial Inc."
+  ],
+  "gearboxai": [
+   "GearboxAI"
+  ],
+  "datasailanalytics": [
+   "DataSail Analytics"
+  ],
+  "betascaleai": [
+   "BetaScale AI"
+  ],
+  "quantislabs": [
+   "QuantisLabs"
+  ],
+  "clearvoiceai": [
+   "ClearVoice AI"
+  ],
+  "textivalabs": [
+   "Textiva Labs"
+  ],
+  "edifyai": [
+   "Edify.ai"
+  ],
+  "horizonapps": [
+   "HorizonApps"
+  ],
+  "langchainlabs": [
+   "LangChain Labs"
+  ],
+  "docubridgelabs": [
+   "DocuBridge Labs"
+  ],
+  "brightleafhealth": [
+   "BrightLeaf Health"
+  ],
+  "brightdataai": [
+   "BrightData AI",
+   "BrightData.ai"
+  ],
+  "seismicedge": [
+   "SeismicEdge"
+  ],
+  "finedgebanking": [
+   "FinEdge Banking"
+  ],
+  "vectorfind": [
+   "VectorFind Inc."
+  ],
+  "novaanalytics": [
+   "NOVAanalytics",
+   "Nova Analytics",
+   "NovaAnalytics"
+  ],
+  "brightanalytics": [
+   "BrightAnalytics"
+  ],
+  "clairvoyanthealth": [
+   "Clairvoyant Health"
+  ],
+  "wavenote": [
+   "WaveNote Inc."
+  ],
+  "clarityhealth": [
+   "ClarityHealth"
+  ],
+  "fairharboranalytics": [
+   "FairHarbor Analytics"
+  ],
+  "aurenet": [
+   "Aurenet"
+  ],
+  "orbitapps": [
+   "OrbitApps Inc."
+  ],
+  "bytedock": [
+   "ByteDock"
+  ],
+  "clearledger": [
+   "ClearLedger"
+  ],
+  "hyperbank": [
+   "HyperBank"
+  ],
+  "nimbustravel": [
+   "Nimbus Travel"
+  ],
+  "hermesai": [
+   "Hermes AI"
+  ],
+  "solsticeretail": [
+   "SolsticeRetail"
+  ],
+  "sparknotez": [
+   "SparkNotez Inc."
+  ],
+  "monetafinancialservices": [
+   "Moneta Financial Services"
+  ],
+  "metricflow": [
+   "MetricFlow"
+  ],
+  "finscaleanalytics": [
+   "FinScale Analytics"
+  ],
+  "mediledger": [
+   "MediLedger Inc."
+  ],
+  "finsightcapital": [
+   "FinSight Capital"
+  ],
+  "fastdocs": [
+   "FastDocs, Inc."
+  ],
+  "sparkloopmedia": [
+   "SparkLoop Media"
+  ],
+  "dataferryanalytics": [
+   "DataFerry Analytics"
+  ],
+  "docusearchlabs": [
+   "DocuSearch Labs"
+  ],
+  "clipwritelabs": [
+   "ClipWrite Labs"
+  ],
+  "parcelflowlogistics": [
+   "ParcelFlow Logistics"
+  ],
+  "lumadocs": [
+   "LumaDocs"
+  ],
+  "maplebridgelogistics": [
+   "MapleBridge Logistics"
+  ],
+  "greenriverbank": [
+   "GreenRiver Bank"
+  ],
+  "novawriter": [
+   "NovaWriter Inc."
+  ],
+  "summitanalytics": [
+   "Summit Analytics"
+  ],
+  "atlasbank": [
+   "Atlas Bank",
+   "AtlasBank"
+  ],
+  "freightai": [
+   "FreightAI Inc."
+  ],
+  "datumhealth": [
+   "Datum Health",
+   "DatumHealth"
+  ],
+  "finverabank": [
+   "Finvera Bank"
+  ],
+  "foliagelabs": [
+   "Foliage Labs"
+  ],
+  "iconichealth": [
+   "IconicHealth"
+  ],
+  "acmeapps": [
+   "Acme Apps"
+  ],
+  "firstvaultbank": [
+   "FirstVault Bank"
+  ],
+  "finveritybank": [
+   "Finverity Bank"
+  ],
+  "scaleflow": [
+   "ScaleFlow Inc."
+  ],
+  "parcellyfreightsaas": [
+   "Parcelly (freight SaaS)"
+  ],
+  "hydramarkets": [
+   "Hydra Markets"
+  ],
+  "nimblepay": [
+   "NimblePay Inc."
+  ],
+  "quillanalytics": [
+   "Quill Analytics"
+  ],
+  "medsupplyhealth": [
+   "MedSupply Health"
+  ],
+  "packetforwarder": [
+   "PacketForwarder Inc."
+  ],
+  "brightdocai": [
+   "BrightDoc AI",
+   "BrightDoc.ai"
+  ],
+  "tellarahealth": [
+   "Tellara Health"
+  ],
+  "storyflow": [
+   "StoryFlow Inc."
+  ],
+  "carmenhealth": [
+   "CarmenHealth"
+  ],
+  "greenscalehealth": [
+   "GreenScale Health"
+  ],
+  "verdantai": [
+   "VerdantAI"
+  ],
+  "cortexmaps": [
+   "CortexMaps Inc."
+  ],
+  "brazenchat": [
+   "BrazenChat"
+  ],
+  "vectorpaycustomerreported": [
+   "VectorPay (customer-reported)"
+  ],
+  "securahealth": [
+   "SecuraHealth"
+  ],
+  "vectorqai": [
+   "VectorQ AI"
+  ],
+  "datafleetanalytics": [
+   "DataFleet Analytics"
+  ],
+  "sandbridgehealth": [
+   "Sandbridge Health"
+  ],
+  "clearhealthanalytics": [
+   "ClearHealth Analytics"
+  ],
+  "lensforge": [
+   "LensForge"
+  ],
+  "finovexsolutions": [
+   "Finovex Solutions"
+  ],
+  "novalogix": [
+   "NovaLogix"
+  ],
+  "greenwavehealth": [
+   "GreenWave Health"
+  ],
+  "brightthread": [
+   "BrightThread Inc."
+  ],
+  "brightscribe": [
+   "BrightScribe"
+  ],
+  "vertexailabs": [
+   "VertexAI Labs"
+  ],
+  "boltai": [
+   "BoltAI Inc."
+  ],
+  "datastreamhealth": [
+   "DataStream Health"
+  ],
+  "finexushealth": [
+   "Finexus Health"
+  ],
+  "orbitpay": [
+   "OrbitPay"
+  ],
+  "catalysthealth": [
+   "CatalystHealth"
+  ],
+  "noteablyai": [
+   "Noteably AI"
+  ],
+  "datawave": [
+   "Datawave Inc"
+  ],
+  "arboranalytics": [
+   "Arbor Analytics"
+  ],
+  "clipkit": [
+   "ClipKit Inc"
+  ],
+  "finvistapayments": [
+   "FinVista Payments"
+  ],
+  "nimbusfintech": [
+   "NimbusFintech Inc."
+  ],
+  "notewavemobile": [
+   "NoteWave Mobile"
+  ],
+  "optiforms": [
+   "OptiForms Inc"
+  ],
+  "valencebio": [
+   "ValenceBio"
+  ],
+  "northbridgemedia": [
+   "NorthBridge Media"
+  ],
+  "brightqueryanalytics": [
+   "BrightQuery Analytics"
+  ],
+  "stellardocs": [
+   "StellarDocs Inc.",
+   "StellarDocs, Inc."
+  ],
+  "citrinehealth": [
+   "CitrineHealth"
+  ],
+  "cybershoretechnologies": [
+   "Cybershore Technologies"
+  ],
+  "cascadiainsights": [
+   "Cascadia Insights"
+  ],
+  "summitretail": [
+   "SummitRetail"
+  ],
+  "brightflowanalytics": [
+   "BrightFlow Analytics"
+  ],
+  "edgechat": [
+   "EdgeChat Inc."
+  ],
+  "lexsearch": [
+   "LexSearch Inc."
+  ],
+  "acmeforms": [
+   "AcmeForms Inc."
+  ],
+  "arcadiaretail": [
+   "Arcadia Retail"
+  ],
+  "arcadianhealth": [
+   "Arcadian Health"
+  ],
+  "fastpages": [
+   "FastPages Inc."
+  ],
+  "nimbleauth": [
+   "NimbleAuth Inc."
+  ],
+  "brightsaas": [
+   "BrightSaas Inc."
+  ],
+  "acmehealthtech": [
+   "Acme HealthTech"
+  ],
+  "patternhealth": [
+   "Pattern Health"
+  ],
+  "annotateai": [
+   "Annotate.ai",
+   "AnnotateAI Ltd"
+  ],
+  "finnovabank": [
+   "FinNova Bank"
+  ],
+  "appscribe": [
+   "AppScribe Inc."
+  ],
+  "clipsyncmedia": [
+   "ClipSync Media"
+  ],
+  "focusdocs": [
+   "FocusDocs",
+   "FocusDocs Inc."
+  ],
+  "acmeml": [
+   "AcmeML"
+  ],
+  "pinetrackai": [
+   "PineTrack AI"
+  ],
+  "parcellylogistics": [
+   "Parcelly Logistics"
+  ],
+  "datalooplabs": [
+   "DataLoop Labs"
+  ],
+  "atlasdataenterprise": [
+   "AtlasData (enterprise)"
+  ],
+  "meridiananalytics": [
+   "Meridian Analytics"
+  ],
+  "blueprinthealth": [
+   "Blueprint Health"
+  ],
+  "scribeco": [
+   "ScribeCo"
+  ],
+  "cloudmuse": [
+   "CloudMuse Inc."
+  ],
+  "latticechat": [
+   "LatticeChat Inc."
+  ],
+  "sentinelpay": [
+   "SentinelPay"
+  ],
+  "scribedata": [
+   "ScribeData Inc."
+  ],
+  "brightwaveanalytics": [
+   "BrightWave Analytics"
+  ],
+  "novalabs": [
+   "NovaLabs"
+  ],
+  "northbridgecapital": [
+   "Northbridge Capital"
+  ],
+  "citadelhealthsystems": [
+   "Citadel Health Systems"
+  ],
+  "notelexlabs": [
+   "Notelex Labs"
+  ],
+  "skylinechat": [
+   "SkylineChat"
+  ],
+  "brightlaw": [
+   "BrightLaw"
+  ],
+  "fintrust": [
+   "FinTrust Corp"
+  ],
+  "mapwiseanalytics": [
+   "MapWise Analytics"
+  ],
+  "quantledgerfinance": [
+   "QuantLedger Finance"
+  ],
+  "finticabank": [
+   "Fintica Bank"
+  ],
+  "verbata": [
+   "Verbata Inc."
+  ],
+  "kitemaps": [
+   "KiteMaps"
+  ],
+  "kestrelai": [
+   "KestrelAI"
+  ],
+  "cloudpaperai": [
+   "CloudPaper AI"
+  ],
+  "neonforms": [
+   "NeonForms Inc."
+  ],
+  "vertexdocs": [
+   "VertexDocs Inc."
+  ],
+  "shiftlaneai": [
+   "ShiftLane AI"
+  ],
+  "brighthire": [
+   "BrightHire Inc"
+  ],
+  "fingridlabs": [
+   "FinGrid Labs"
+  ],
+  "finflowanalytics": [
+   "FinFlow Analytics"
+  ],
+  "firstmeridianbank": [
+   "First Meridian Bank"
+  ],
+  "gammahealth": [
+   "GammaHealth"
+  ],
+  "kaleidahealthtech": [
+   "Kaleida Health Tech"
+  ],
+  "brightsearch": [
+   "BrightSearch",
+   "BrightSearch Inc."
+  ],
+  "clearledgerfinancial": [
+   "ClearLedger Financial"
+  ],
+  "mailboxly": [
+   "Mailboxly Inc."
+  ],
+  "datasproutai": [
+   "DataSprout AI"
+  ],
+  "finassist": [
+   "FinAssist Inc."
+  ],
+  "atlasdrive": [
+   "AtlasDrive"
+  ],
+  "optimathera": [
+   "OptimaThera"
+  ],
+  "openfleet": [
+   "OpenFleet"
+  ],
+  "noveldocs": [
+   "NovelDocs Inc."
+  ],
+  "literahealth": [
+   "LiteraHealth"
+  ],
+  "atlashealthanalytics": [
+   "AtlasHealth Analytics"
+  ],
+  "pixldocs": [
+   "PixlDocs Inc."
+  ],
+  "cumulusnotes": [
+   "CumulusNotes"
+  ],
+  "atlasmedia": [
+   "AtlasMedia"
+  ],
+  "lumenvoice": [
+   "LumenVoice"
+  ],
+  "vectormetrics": [
+   "VectorMetrics"
+  ],
+  "brightaudit": [
+   "BrightAudit"
+  ],
+  "arcwavehealth": [
+   "ArcWave Health"
+  ],
+  "acornhealth": [
+   "Acorn Health"
+  ],
+  "brightwellhealth": [
+   "BrightWell Health"
+  ],
+  "streamlytics": [
+   "Streamlytics",
+   "Streamlytics Inc",
+   "Streamlytics Inc."
+  ],
+  "luminaassist": [
+   "LuminaAssist Inc."
+  ],
+  "brightfaq": [
+   "BrightFAQ Inc"
+  ],
+  "sparrowmaps": [
+   "SparrowMaps Inc."
+  ],
+  "textorylabs": [
+   "Textory Labs"
+  ],
+  "norlane": [
+   "Norlane"
+  ],
+  "lumachat": [
+   "LumaChat"
+  ],
+  "atlasfintech": [
+   "AtlasFintech"
+  ],
+  "finsurepayments": [
+   "FinSure Payments"
+  ],
+  "cartographlabs": [
+   "Cartograph Labs"
+  ],
+  "acmeads": [
+   "Acme Ads"
+  ],
+  "horizondocs": [
+   "HorizonDocs"
+  ],
+  "shopright": [
+   "ShopRight Inc."
+  ],
+  "sentihealth": [
+   "SentiHealth"
+  ],
+  "synaptiqhealth": [
+   "Synaptiq Health"
+  ],
+  "frostlinehealth": [
+   "Frostline Health"
+  ],
+  "finwavepayments": [
+   "FinWave Payments"
+  ],
+  "verbioai": [
+   "Verbio AI"
+  ],
+  "verdanthealthsystems": [
+   "Verdant Health Systems"
+  ],
+  "novabank": [
+   "NovaBank"
+  ],
+  "noteablelabs": [
+   "NoteAble Labs",
+   "Noteable Labs"
+  ],
+  "peregrinehealthsystems": [
+   "Peregrine Health Systems"
+  ],
+  "voltcommerce": [
+   "VoltCommerce"
+  ],
+  "helixbank": [
+   "Helix Bank Ltd",
+   "HelixBank"
+  ],
+  "orchidlogistics": [
+   "OrchidLogistics"
+  ],
+  "lumenlogic": [
+   "LumenLogic Inc"
+  ],
+  "prodcraftmedia": [
+   "Prodcraft Media"
+  ],
+  "writerightai": [
+   "WriteRight AI",
+   "WriteRight.ai"
+  ],
+  "streamlinedocs": [
+   "StreamlineDocs"
+  ],
+  "shoplineai": [
+   "ShoplineAI"
+  ],
+  "fluxanalytics": [
+   "FluxAnalytics"
+  ],
+  "brushwellanalytics": [
+   "Brushwell Analytics"
+  ],
+  "stratusbank": [
+   "Stratus Bank"
+  ],
+  "draftly": [
+   "Draftly"
+  ],
+  "brightcourtai": [
+   "BrightCourt AI"
+  ],
+  "novarishealth": [
+   "NovarisHealth"
+  ],
+  "nightingaleai": [
+   "Nightingale AI"
+  ],
+  "arclensanalytics": [
+   "ArcLens Analytics"
+  ],
+  "sentinelhealth": [
+   "Sentinel Health"
+  ],
+  "packetlythirdpartyintegration": [
+   "Packetly (third-party integration)"
+  ],
+  "edgeforms": [
+   "EdgeForms Inc."
+  ],
+  "brightadopt": [
+   "BrightAdopt, Inc."
+  ],
+  "luxfinanalytics": [
+   "LuxFin Analytics"
+  ],
+  "datascribeanalytics": [
+   "DataScribe Analytics"
+  ],
+  "brightloopai": [
+   "BrightLoop AI"
+  ],
+  "bytewavehealth": [
+   "ByteWave Health"
+  ],
+  "dataflux": [
+   "DataFlux Inc"
+  ],
+  "atlasmaps": [
+   "AtlasMaps",
+   "AtlasMaps Inc."
+  ],
+  "vireohealthtech": [
+   "Vireo HealthTech"
+  ],
+  "brightscaleanalytics": [
+   "BrightScale Analytics"
+  ],
+  "mediumcorpanalytics": [
+   "MediumCorp Analytics"
+  ],
+  "pillarhealth": [
+   "PillarHealth"
+  ],
+  "maplecloud": [
+   "MapleCloud"
+  ],
+  "summitbank": [
+   "SummitBank"
+  ],
+  "claritysearch": [
+   "ClaritySearch",
+   "ClaritySearch Inc."
+  ],
+  "tracescaleanalytics": [
+   "TraceScale Analytics"
+  ],
+  "aurorahealth": [
+   "Aurora Health",
+   "AuroraHealth"
+  ],
+  "brightpulseanalytics": [
+   "BrightPulse Analytics"
+  ],
+  "scribehealth": [
+   "ScribeHealth"
+  ],
+  "brightleafanalytics": [
+   "BrightLeaf Analytics"
+  ],
+  "lexiai": [
+   "LexiAI"
+  ],
+  "maplyai": [
+   "Maply.AI"
+  ],
+  "nexalabs": [
+   "NexaLabs"
+  ],
+  "vaultsearch": [
+   "VaultSearch"
+  ],
+  "lumendatalabs": [
+   "LumenData Labs"
+  ],
+  "orbitscaleanalytics": [
+   "OrbitScale Analytics"
+  ],
+  "notespringai": [
+   "NoteSpring AI"
+  ],
+  "ciphernova": [
+   "CipherNova"
+  ],
+  "horizonsai": [
+   "HorizonsAI"
+  ],
+  "solarafinancial": [
+   "Solara Financial"
+  ],
+  "lumenly": [
+   "Lumenly Inc."
+  ],
+  "databridgeanalytics": [
+   "DataBridge Analytics"
+  ],
+  "foundrymaps": [
+   "FoundryMaps, Inc."
+  ],
+  "scalevector": [
+   "ScaleVector Inc."
+  ],
+  "stellarvoice": [
+   "StellarVoice Inc."
+  ],
+  "brightpayanalytics": [
+   "BrightPay Analytics"
+  ],
+  "omnihealth": [
+   "OmniHealth Inc."
+  ],
+  "storifyai": [
+   "StorifyAI"
+  ],
+  "mercuryfinancialservices": [
+   "Mercury Financial Services"
+  ],
+  "bluecart": [
+   "BlueCart"
+  ],
+  "brightshop": [
+   "BrightShop"
+  ],
+  "nimbusfreight": [
+   "Nimbus Freight"
+  ],
+  "pinebankhealth": [
+   "Pinebank Health"
+  ],
+  "finovapay": [
+   "Finova Pay",
+   "FinovaPay"
+  ],
+  "brightlinefreight": [
+   "Brightline Freight"
+  ],
+  "nimbuscommerce": [
+   "NimbusCommerce Inc."
+  ],
+  "peregrinelogistics": [
+   "Peregrine Logistics"
+  ],
+  "zenoretail": [
+   "ZenoRetail"
+  ],
+  "cartwheelhealth": [
+   "Cartwheel Health"
+  ],
+  "fincloudcapital": [
+   "FinCloud Capital"
+  ],
+  "sagebooks": [
+   "SageBooks Inc."
+  ],
+  "chroniclehealth": [
+   "Chronicle Health"
+  ],
+  "sagedocs": [
+   "SageDocs Inc."
+  ],
+  "lumineerhealth": [
+   "Lumineer Health"
+  ],
+  "northerntrustlinebank": [
+   "Northern Trustline Bank"
+  ],
+  "lexicoai": [
+   "Lexico.ai",
+   "LexicoAI"
+  ],
+  "scaleskylabs": [
+   "ScaleSky Labs"
+  ],
+  "finservex": [
+   "FinServeX"
+  ],
+  "vectormaps": [
+   "VectorMaps",
+   "VectorMaps Inc."
+  ],
+  "notadocs": [
+   "NotaDocs Inc"
+  ],
+  "scribeanalytics": [
+   "ScribeAnalytics"
+  ],
+  "vantageanalytics": [
+   "VantageAnalytics"
+  ],
+  "vocaliq": [
+   "VocalIQ Inc."
+  ],
+  "quickreplyai": [
+   "QuickReply AI"
+  ],
+  "dataripple": [
+   "DataRipple Inc."
+  ],
+  "cortexlabs": [
+   "CortexLabs"
+  ],
+  "brightboardanalytics": [
+   "BrightBoard Analytics"
+  ],
+  "nexadiagnostics": [
+   "Nexa Diagnostics"
+  ],
+  "finbridgepayments": [
+   "FinBridge Payments"
+  ],
+  "finclearanalytics": [
+   "FinClear Analytics"
+  ],
+  "marinerpayments": [
+   "Mariner Payments"
+  ],
+  "aurorafintech": [
+   "AuroraFinTech",
+   "AuroraFintech"
+  ],
+  "tempohealth": [
+   "TempoHealth"
+  ],
+  "lyrainsurance": [
+   "Lyra Insurance"
+  ],
+  "findlyanalytics": [
+   "Findly Analytics"
+  ],
+  "acerolabs": [
+   "Acero Labs"
+  ],
+  "clipperhealth": [
+   "ClipperHealth"
+  ],
+  "finovopayments": [
+   "Finovo Payments Inc."
+  ],
+  "vidralabs": [
+   "Vidra Labs"
+  ],
+  "verdanthealth": [
+   "Verdant Health"
+  ],
+  "finovahealth": [
+   "Finova Health"
+  ],
+  "brightledgerfinance": [
+   "BrightLedger Finance"
+  ],
+  "spectraforms": [
+   "SpectraForms Inc."
+  ],
+  "maplehealthanalytics": [
+   "MapleHealth Analytics"
+  ],
+  "linguasearch": [
+   "LinguaSearch",
+   "LinguaSearch Inc."
+  ],
+  "finoviapayments": [
+   "Finovia Payments"
+  ],
+  "beaconpay": [
+   "BeaconPay"
+  ],
+  "zephyrusai": [
+   "Zephyrus AI"
+  ],
+  "cloudscaleai": [
+   "CloudScale AI"
+  ],
+  "scalewaveanalytics": [
+   "ScaleWave Analytics"
+  ],
+  "brightboxanalytics": [
+   "BrightBox Analytics"
+  ],
+  "skymapanalytics": [
+   "SkyMap Analytics"
+  ],
+  "waveformai": [
+   "Waveform AI"
+  ],
+  "mettlefinancial": [
+   "Mettle Financial"
+  ],
+  "syntaxly": [
+   "Syntaxly Inc."
+  ],
+  "fincentrabank": [
+   "FinCentra Bank"
+  ],
+  "novalunehealth": [
+   "Novalune Health"
+  ],
+  "asteriahealth": [
+   "AsteriaHealth"
+  ],
+  "lumosanalytics": [
+   "Lumos Analytics"
+  ],
+  "quietsearch": [
+   "QuietSearch, Inc."
+  ],
+  "finscopebank": [
+   "FinScope Bank"
+  ],
+  "pulsemetrics": [
+   "PulseMetrics Inc."
+  ],
+  "northharborbank": [
+   "North Harbor Bank"
+  ],
+  "flowframe": [
+   "Flowframe Inc."
+  ],
+  "parcellyai": [
+   "Parcelly.ai"
+  ],
+  "kepleranalytics": [
+   "Kepler Analytics"
+  ],
+  "notepulse": [
+   "NotePulse Inc."
+  ],
+  "photonpay": [
+   "PhotonPay"
+  ],
+  "vertexcart": [
+   "VertexCart"
+  ],
+  "findatalabs": [
+   "FinData Labs"
+  ],
+  "finsyseurope": [
+   "FinSys Europe"
+  ],
+  "codexifylabs": [
+   "Codexify Labs"
+  ],
+  "finvantage": [
+   "FinVantage Inc."
+  ],
+  "nautiluscommerce": [
+   "NautilusCommerce"
+  ],
+  "solisfinancial": [
+   "Solis Financial"
+  ],
+  "cloudscaleanalytics": [
+   "CloudScale Analytics"
+  ],
+  "northshorefinancialgroup": [
+   "Northshore Financial Group"
+  ],
+  "blinkai": [
+   "BlinkAI"
+  ],
+  "canopyai": [
+   "CanopyAI"
+  ],
+  "helixdocs": [
+   "HelixDocs Inc."
+  ],
+  "brightdeskai": [
+   "BrightDesk AI"
+  ],
+  "chorusai": [
+   "ChorusAI"
+  ],
+  "cortexsearch": [
+   "CortexSearch",
+   "CortexSearch Inc"
+  ],
+  "cliprai": [
+   "Clipr AI"
+  ],
+  "datasiftlabs": [
+   "DataSift Labs"
+  ],
+  "acrohealthdiagnostics": [
+   "AcroHealth Diagnostics"
+  ],
+  "novusfinancial": [
+   "Novus Financial"
+  ],
+  "brightdocanalytics": [
+   "BrightDoc Analytics"
+  ],
+  "mediscopehealth": [
+   "Mediscope Health"
+  ],
+  "databrightanalytics": [
+   "DataBright Analytics"
+  ],
+  "datamuseanalytics": [
+   "DataMuse Analytics"
+  ],
+  "novelhealth": [
+   "NovelHealth"
+  ],
+  "parcelleaf": [
+   "ParcelLeaf"
+  ],
+  "betaforms": [
+   "BetaForms Inc."
+  ],
+  "aureusfinancial": [
+   "Aureus Financial"
+  ],
+  "kaiaworks": [
+   "KaiaWorks"
+  ],
+  "pathwayanalytics": [
+   "Pathway Analytics"
+  ],
+  "peregrinefinancial": [
+   "Peregrine Financial"
+  ],
+  "canopyhealth": [
+   "CanopyHealth"
+  ],
+  "musemaps": [
+   "MuseMaps Inc."
+  ],
+  "parcellytics": [
+   "Parcellytics Inc."
+  ],
+  "sentinelfinancial": [
+   "Sentinel Financial"
+  ],
+  "atlashealthenterprise": [
+   "AtlasHealth (enterprise)"
+  ],
+  "neuronflow": [
+   "NeuronFlow Inc."
+  ],
+  "synthdesk": [
+   "SynthDesk"
+  ],
+  "streamlinehealth": [
+   "Streamline Health"
+  ],
+  "storeboundanalytics": [
+   "StoreBound Analytics"
+  ],
+  "cedarcloudanalytics": [
+   "CedarCloud Analytics"
+  ],
+  "sparrowanalytics": [
+   "Sparrow Analytics"
+  ],
+  "clipsoft": [
+   "ClipSoft Inc."
+  ],
+  "nebulaapps": [
+   "NebulaApps Ltd."
+  ],
+  "mednimbus": [
+   "MedNimbus"
+  ],
+  "acmecorp": [
+   "AcmeCorp"
+  ],
+  "glasslineanalytics": [
+   "Glassline Analytics"
+  ],
+  "fableanalytics": [
+   "Fable Analytics"
+  ],
+  "beaconhealthanalytics": [
+   "Beacon Health Analytics",
+   "BeaconHealth Analytics"
+  ],
+  "finlyr": [
+   "Finlyr"
+  ],
+  "dataforgelabs": [
+   "DataForge Labs"
+  ],
+  "stencilai": [
+   "StencilAI"
+  ],
+  "valencehealthtech": [
+   "Valence HealthTech"
+  ],
+  "foldhealth": [
+   "FoldHealth"
+  ],
+  "clearledgerfinance": [
+   "ClearLedger Finance"
+  ],
+  "citrinebank": [
+   "Citrine Bank"
+  ],
+  "finbankanalytics": [
+   "FinBank Analytics"
+  ],
+  "doculend": [
+   "DocuLend"
+  ],
+  "veloxmedia": [
+   "VeloxMedia"
+  ],
+  "pixelmotif": [
+   "PixelMotif Inc."
+  ],
+  "tritonanalytics": [
+   "Triton Analytics"
+  ],
+  "finxpayments": [
+   "FinX Payments"
+  ],
+  "covalentanalytics": [
+   "Covalent Analytics"
+  ],
+  "finvervebank": [
+   "FinVerve Bank"
+  ],
+  "knowmeai": [
+   "KnowMeAI"
+  ],
+  "novafleetiot": [
+   "NovaFleet IoT"
+  ],
+  "clearpayfinancial": [
+   "ClearPay Financial"
+  ],
+  "glyphsearch": [
+   "GlyphSearch"
+  ],
+  "brightbeamanalytics": [
+   "BrightBeam Analytics"
+  ],
+  "meridiantrustbank": [
+   "Meridian Trust Bank"
+  ],
+  "veranohealth": [
+   "Verano Health"
+  ],
+  "stratoscargo": [
+   "StratosCargo"
+  ],
+  "scoutmetrics": [
+   "ScoutMetrics Inc."
+  ],
+  "brightmarketlabs": [
+   "BrightMarket Labs"
+  ],
+  "logistatanalytics": [
+   "LogiStat Analytics"
+  ],
+  "cerebrumhealth": [
+   "Cerebrum Health"
+  ],
+  "helixmedical": [
+   "Helix Medical"
+  ],
+  "brightroutelogistics": [
+   "BrightRoute Logistics"
+  ],
+  "cardiopay": [
+   "CardioPay Inc."
+  ],
+  "velocitilogistics": [
+   "Velociti Logistics"
+  ],
+  "vernonanalytics": [
+   "Vernon Analytics"
+  ],
+  "seastarlogistics": [
+   "Seastar Logistics"
+  ],
+  "centribank": [
+   "CentriBank"
+  ],
+  "keplerdocs": [
+   "KeplerDocs Inc."
+  ],
+  "fathomai": [
+   "FathomAI"
+  ],
+  "quantuxfinancial": [
+   "Quantux Financial"
+  ],
+  "vestigolabs": [
+   "Vestigo Labs"
+  ],
+  "nimbleinsights": [
+   "Nimble Insights Inc."
+  ],
+  "acmelogistics": [
+   "Acme Logistics"
+  ],
+  "arkwoodretail": [
+   "Arkwood Retail"
+  ],
+  "brightstreamlabs": [
+   "BrightStream Labs"
+  ],
+  "brightmindanalytics": [
+   "BrightMind Analytics"
+  ],
+  "northbridgepayments": [
+   "Northbridge Payments"
+  ],
+  "edgescalelabs": [
+   "EdgeScale Labs"
+  ],
+  "veritybank": [
+   "VerityBank"
+  ],
+  "korvomedia": [
+   "Korvo Media"
+  ],
+  "fluentdocs": [
+   "FluentDocs"
+  ],
+  "novalexai": [
+   "NovaLex AI"
+  ],
+  "acmesearch": [
+   "AcmeSearch Inc."
+  ],
+  "lumenopsenterprise": [
+   "LumenOps (enterprise)"
+  ],
+  "noteapp": [
+   "NoteApp Inc."
+  ],
+  "clearedsky": [
+   "ClearedSky"
+  ],
+  "inkwellanalytics": [
+   "Inkwell Analytics"
+  ],
+  "nimblemaps": [
+   "NimbleMaps Inc."
+  ],
+  "docstreamhealth": [
+   "Docstream Health"
+  ],
+  "orchardanalytics": [
+   "Orchard Analytics"
+  ],
+  "luminaapps": [
+   "LuminaApps"
+  ],
+  "lumenlymedia": [
+   "Lumenly Media"
+  ],
+  "chatwrite": [
+   "ChatWrite Inc."
+  ],
+  "cedarbank": [
+   "CedarBank"
+  ],
+  "cedarfinancial": [
+   "Cedar Financial"
+  ],
+  "summitmaps": [
+   "SummitMaps Inc."
+  ],
+  "nebulapayments": [
+   "NebulaPayments"
+  ],
+  "streamscribe": [
+   "StreamScribe Inc."
+  ],
+  "heliostherapeutics": [
+   "Helios Therapeutics"
+  ],
+  "novaclin": [
+   "NovaClin"
+  ],
+  "pioneerbiotech": [
+   "PioneerBiotech"
+  ],
+  "flowlyai": [
+   "Flowly AI"
+  ],
+  "vectorsightanalytics": [
+   "VectorSight Analytics"
+  ],
+  "brightcartanalytics": [
+   "BrightCart Analytics"
+  ],
+  "northlakefinancial": [
+   "NorthLake Financial"
+  ],
+  "byteflowanalytics": [
+   "ByteFlow Analytics"
+  ],
+  "brightinsightanalytics": [
+   "BrightInsight Analytics"
+  ],
+  "datamuse": [
+   "DataMuse Inc."
+  ],
+  "datafluxai": [
+   "DataFlux AI"
+  ],
+  "parcelwise": [
+   "ParcelWise Inc."
+  ],
+  "novachatlabs": [
+   "NovaChat Labs"
+  ],
+  "meditechanalytics": [
+   "MediTech Analytics"
+  ],
+  "finfluxanalytics": [
+   "FinFlux Analytics"
+  ],
+  "docusift": [
+   "DocuSift Inc"
+  ],
+  "fastpaysolutions": [
+   "FastPay Solutions"
+  ],
+  "axiompayments": [
+   "Axiom Payments"
+  ],
+  "parklylabs": [
+   "Parkly Labs"
+  ],
+  "cliprlabs": [
+   "Clipr Labs"
+  ],
+  "brightbot": [
+   "BrightBot Inc."
+  ],
+  "atlasconversational": [
+   "Atlas Conversational"
+  ],
+  "pixelflowanalytics": [
+   "PixelFlow Analytics"
+  ],
+  "fikahealth": [
+   "FikaHealth"
+  ],
+  "sparrowai": [
+   "SparrowAI"
+  ],
+  "nimbusbank": [
+   "Nimbus Bank",
+   "NimbusBank"
+  ],
+  "polarislabs": [
+   "Polaris Labs"
+  ],
+  "nightingalehealth": [
+   "Nightingale Health"
+  ],
+  "mapflowlabs": [
+   "Mapflow Labs"
+  ],
+  "slatehealth": [
+   "SlateHealth"
+  ],
+  "swellhealth": [
+   "SwellHealth"
+  ],
+  "atlaslogs": [
+   "AtlasLogs Inc."
+  ],
+  "brightpathai": [
+   "BrightPath AI"
+  ],
+  "epsilonlabs": [
+   "Epsilon Labs"
+  ],
+  "atlasmetricscustomerfacingprivatedeployment": [
+   "AtlasMetrics (customer-facing private deployment)"
+  ],
+  "novelchat": [
+   "NovelChat Inc."
+  ],
+  "reverieanalytics": [
+   "Reverie Analytics"
+  ],
+  "mementoai": [
+   "MementoAI"
+  ],
+  "vectrahealth": [
+   "Vectra Health"
+  ],
+  "edgeshop": [
+   "EdgeShop Inc."
+  ],
+  "formahealth": [
+   "FormaHealth"
+  ],
+  "codexsoft": [
+   "CodexSoft"
+  ],
+  "veloxapps": [
+   "VeloxApps"
+  ],
+  "novumanalytics": [
+   "Novum Analytics"
+  ],
+  "fintrailanalytics": [
+   "FinTrail Analytics"
+  ],
+  "ivybank": [
+   "IvyBank"
+  ],
+  "atlasinsights": [
+   "AtlasInsights Ltd."
+  ],
+  "curalogix": [
+   "CuraLogix"
+  ],
+  "mercurybank": [
+   "MercuryBank"
+  ],
+  "maplebankholdings": [
+   "MapleBank Holdings"
+  ],
+  "cloudcanary": [
+   "CloudCanary Inc."
+  ],
+  "lumenqlabs": [
+   "LumenQ Labs"
+  ],
+  "bluehavenanalytics": [
+   "BlueHaven Analytics"
+  ],
+  "brightreply": [
+   "BrightReply Inc."
+  ],
+  "fintrustglobal": [
+   "FinTrust Global"
+  ],
+  "clearsighthealth": [
+   "ClearSight Health"
+  ],
+  "silverlinehealth": [
+   "Silverline Health"
+  ],
+  "atlasworks": [
+   "AtlasWorks"
+  ],
+  "bluearchealth": [
+   "BlueArc Health"
+  ],
+  "docuserveanalytics": [
+   "DocuServe Analytics"
+  ],
+  "cartalabs": [
+   "CartaLabs"
+  ],
+  "merriweatherlabs": [
+   "Merriweather Labs"
+  ],
+  "finsightbank": [
+   "FinSight Bank"
+  ],
+  "dialogixhealth": [
+   "Dialogix Health"
+  ],
+  "brightwayhealth": [
+   "BrightWay Health"
+  ],
+  "stratosightlabs": [
+   "Stratosight Labs"
+  ],
+  "whimsychat": [
+   "WhimsyChat Inc."
+  ],
+  "retailerx": [
+   "RetailerX"
+  ],
+  "cerebralapps": [
+   "CerebralApps Inc."
+  ],
+  "northboundhealth": [
+   "Northbound Health"
+  ],
+  "paragraphai": [
+   "ParagraphAI"
+  ],
+  "sketchlymedia": [
+   "Sketchly Media"
+  ],
+  "intellibook": [
+   "Intellibook"
+  ],
+  "novuswallet": [
+   "NovusWallet"
+  ],
+  "cognifylabs": [
+   "Cognify Labs"
+  ],
+  "bytecarta": [
+   "ByteCarta"
+  ],
+  "novumhealthtech": [
+   "Novum HealthTech"
+  ],
+  "aceroanalytics": [
+   "Acero Analytics"
+  ],
+  "datawarden": [
+   "DataWarden Inc."
+  ],
+  "querywellanalytics": [
+   "QueryWell Analytics"
+  ],
+  "atlascyber": [
+   "Atlas Cyber"
+  ],
+  "medivaulthealth": [
+   "Medivault Health"
+  ],
+  "fathomhealth": [
+   "Fathom Health"
+  ],
+  "acmerobotics": [
+   "ACME Robotics",
+   "Acme Robotics"
+  ],
+  "iterateai": [
+   "IterateAI"
+  ],
+  "spectrumhealth": [
+   "Spectrum Health"
+  ],
+  "vertexanalytics": [
+   "Vertex Analytics"
+  ],
+  "slateai": [
+   "SlateAI"
+  ],
+  "horizonmaps": [
+   "HorizonMaps"
+  ],
+  "tellusai": [
+   "TellusAI"
+  ],
+  "openedulabs": [
+   "OpenEdu Labs"
+  ],
+  "onyxpayments": [
+   "OnyxPayments"
+  ],
+  "brighttask": [
+   "BrightTask"
+  ],
+  "veloxmetrics": [
+   "VeloxMetrics Inc."
+  ],
+  "tritonfinancial": [
+   "Triton Financial"
+  ],
+  "textlytics": [
+   "Textlytics Inc."
+  ],
+  "verityschools": [
+   "VeritySchools"
+  ],
+  "lexaassist": [
+   "LexaAssist"
+  ],
+  "brightgrid": [
+   "BrightGrid"
+  ],
+  "notesai": [
+   "NotesAI"
+  ],
+  "textwavelabs": [
+   "TextWave Labs"
+  ],
+  "lexitechsolutions": [
+   "LexiTech Solutions"
+  ],
+  "vectorailabs": [
+   "VectorAI Labs"
+  ],
+  "tidewavelogistics": [
+   "Tidewave Logistics"
+  ],
+  "datasightanalytics": [
+   "DataSight Analytics"
+  ],
+  "helioscloudapps": [
+   "Helios Cloud Apps"
+  ],
+  "cartographai": [
+   "CartographAI"
+  ],
+  "docuserve": [
+   "DocuServe",
+   "DocuServe Inc."
+  ],
+  "synthmail": [
+   "SynthMail Inc"
+  ],
+  "cognitivalabs": [
+   "Cognitiva Labs"
+  ],
+  "nimblestack": [
+   "NimbleStack Inc."
+  ],
+  "synthai": [
+   "SynthAI Inc"
+  ],
+  "gridforms": [
+   "GridForms Inc."
+  ],
+  "vanguardfinancialservices": [
+   "Vanguard Financial Services"
+  ],
+  "brightfieldsanalytics": [
+   "BrightFields Analytics"
+  ],
+  "hollowai": [
+   "HollowAI"
+  ],
+  "finexiapayments": [
+   "Finexia Payments"
+  ],
+  "acadiaanalytics": [
+   "Acadia Analytics"
+  ],
+  "lexidraft": [
+   "LexiDraft Inc."
+  ],
+  "finreports": [
+   "FinReports Inc"
+  ],
+  "nebuladocs": [
+   "NebulaDocs"
+  ],
+  "cortexhealth": [
+   "CortexHealth"
+  ],
+  "brightlane": [
+   "BrightLane"
+  ],
+  "tempestai": [
+   "TempestAI Inc."
+  ],
+  "brightcompose": [
+   "BrightCompose",
+   "BrightCompose Inc."
+  ],
+  "kumohealth": [
+   "KumoHealth Inc."
+  ],
+  "greenseahealth": [
+   "GreenSea Health"
+  ],
+  "safesend": [
+   "SafeSend Corp"
+  ],
+  "paragonhealth": [
+   "ParagonHealth"
+  ],
+  "tritonship": [
+   "TritonShip"
+  ],
+  "cleardesk": [
+   "ClearDesk Inc."
+  ],
+  "finscribeanalytics": [
+   "FinScribe Analytics"
+  ],
+  "acmemaps": [
+   "AcmeMaps"
+  ],
+  "veridianfinancial": [
+   "Veridian Financial"
+  ],
+  "noteright": [
+   "NoteRight Inc."
+  ],
+  "datawavelabs": [
+   "DataWave Labs"
+  ],
+  "northbridgefinance": [
+   "NorthBridge Finance",
+   "Northbridge Finance"
+  ],
+  "synapticmaps": [
+   "SynapticMaps Inc"
+  ],
+  "eurobankholdings": [
+   "EuroBank Holdings"
+  ],
+  "insightmetrics": [
+   "InsightMetrics Inc."
+  ],
+  "marineranalytics": [
+   "Mariner Analytics"
+  ],
+  "layerdocs": [
+   "LayerDocs Ltd."
+  ],
+  "learnwavelabs": [
+   "LearnWave Labs"
+  ],
+  "spellboundai": [
+   "Spellbound AI"
+  ],
+  "ledgerlyenterprise": [
+   "Ledgerly (enterprise)"
+  ],
+  "glacierhealth": [
+   "GlacierHealth"
+  ],
+  "verdantcare": [
+   "VerdantCare"
+  ],
+  "ledgerdocs": [
+   "LedgerDocs"
+  ],
+  "brightfin": [
+   "BrightFin"
+  ],
+  "sonderai": [
+   "SonderAI"
+  ],
+  "vegalabs": [
+   "Vega Labs"
+  ],
+  "notewiseedutech": [
+   "Notewise (edu-tech)"
+  ],
+  "arcadiahealthtech": [
+   "Arcadia HealthTech",
+   "Arcadia Healthtech"
+  ],
+  "atlasfinancial": [
+   "Atlas Financial"
+  ],
+  "atlasmail": [
+   "AtlasMail"
+  ],
+  "talkstream": [
+   "TalkStream Inc."
+  ],
+  "atlasapps": [
+   "AtlasApps"
+  ],
+  "vertexapps": [
+   "VertexApps Inc."
+  ],
+  "tellushealth": [
+   "Tellus Health"
+  ],
+  "finarcbank": [
+   "Finarc Bank"
+  ],
+  "novushealthanalytics": [
+   "NovusHealth Analytics"
+  ],
+  "datavoltanalytics": [
+   "DataVolt Analytics"
+  ],
+  "notewell": [
+   "NoteWell Inc."
+  ],
+  "nimbleassist": [
+   "NimbleAssist Inc"
+  ],
+  "acmefinancials": [
+   "Acme Financials"
+  ],
+  "editorflow": [
+   "EditorFlow"
+  ],
+  "lexivahealth": [
+   "Lexiva Health"
+  ],
+  "sundialhealth": [
+   "SundialHealth"
+  ],
+  "eunoiahealth": [
+   "Eunoia Health"
+  ],
+  "synthhealth": [
+   "SynthHealth"
+  ],
+  "pinebrookhealth": [
+   "Pinebrook Health"
+  ],
+  "optimadocs": [
+   "OptimaDocs"
+  ],
+  "cipherdocs": [
+   "CipherDocs"
+  ],
+  "synthworks": [
+   "SynthWorks Inc."
+  ],
+  "fincloudapps": [
+   "FinCloud Apps"
+  ],
+  "graphedgeanalytics": [
+   "GraphEdge Analytics"
+  ],
+  "acuityai": [
+   "AcuityAI"
+  ],
+  "quillai": [
+   "QuillAI"
+  ],
+  "neuroscaleanalytics": [
+   "NeuroScale Analytics"
+  ],
+  "waveformanalytics": [
+   "Waveform Analytics"
+  ],
+  "novibank": [
+   "NoviBank"
+  ],
+  "notebase": [
+   "NoteBase Inc."
+  ],
+  "aegispharm": [
+   "AegisPharm"
+  ],
+  "nimblefinance": [
+   "NimbleFinance"
+  ],
+  "cartoai": [
+   "CartoAI"
+  ],
+  "medledger": [
+   "MedLedger Inc."
+  ],
+  "novustrustbanking": [
+   "NovusTrust Banking Ltd"
+  ],
+  "scribeflow": [
+   "ScribeFlow",
+   "ScribeFlow Inc."
+  ],
+  "notedocklabs": [
+   "NoteDock Labs"
+  ],
+  "altomedanalytics": [
+   "AltoMed Analytics"
+  ],
+  "northcrestanalytics": [
+   "NorthCrest Analytics"
+  ],
+  "atlasfinlabs": [
+   "AtlasFin Labs"
+  ],
+  "kestrelmedia": [
+   "Kestrel Media"
+  ],
+  "clearhorizonlabs": [
+   "ClearHorizon Labs"
+  ],
+  "mintlance": [
+   "MintLance"
+  ],
+  "docusphere": [
+   "DocuSphere Inc."
+  ],
+  "northridgebank": [
+   "Northridge Bank"
+  ],
+  "stellarnetcommerce": [
+   "Stellarnet Commerce"
+  ],
+  "verbatimsearch": [
+   "VerbatimSearch LLC"
+  ],
+  "claridata": [
+   "ClariData, Inc."
+  ],
+  "clipstitchmedia": [
+   "Clipstitch Media"
+  ],
+  "echomail": [
+   "EchoMail Inc."
+  ],
+  "lexiforms": [
+   "LexiForms Inc."
+  ],
+  "mindmeshanalytics": [
+   "MindMesh Analytics"
+  ],
+  "novareply": [
+   "NovaReply"
+  ],
+  "brightwriteanalytics": [
+   "BrightWrite Analytics"
+  ],
+  "datasentry": [
+   "DataSentry",
+   "DataSentry Inc."
+  ],
+  "quanticahealth": [
+   "QuanticaHealth"
+  ],
+  "inkwelllabs": [
+   "Inkwell Labs"
+  ],
+  "luminoushealth": [
+   "Luminous Health"
+  ],
+  "datapulseanalytics": [
+   "DataPulse Analytics"
+  ],
+  "zenithprime": [
+   "ZenithPrime"
+  ],
+  "fincloud": [
+   "FinCloud Ltd"
+  ],
+  "mercatopay": [
+   "MercatoPay"
+  ],
+  "sparkmaps": [
+   "SparkMaps Inc"
+  ],
+  "lexifyapps": [
+   "Lexify Apps"
+  ],
+  "truledgerfinancial": [
+   "TruLedger Financial"
+  ],
+  "brightbankenterprise": [
+   "BrightBank (enterprise)"
+  ],
+  "arcadianinsight": [
+   "Arcadian Insight"
+  ],
+  "cipherhealth": [
+   "CipherHealth"
+  ],
+  "acropolisfinancial": [
+   "Acropolis Financial"
+  ],
+  "cedarbridgehealth": [
+   "Cedarbridge Health"
+  ],
+  "helioslabs": [
+   "Helios Labs"
+  ],
+  "cardinalhealthtech": [
+   "CardinalHealthTech"
+  ],
+  "glacierai": [
+   "GlacierAI"
+  ],
+  "bluenovamedia": [
+   "BlueNova Media"
+  ],
+  "holdenanalytics": [
+   "Holden Analytics"
+  ],
+  "finoptix": [
+   "FinOptix"
+  ],
+  "acmehealthanalytics": [
+   "Acme Health Analytics"
+  ],
+  "theraml": [
+   "TheraML"
+  ],
+  "helixbio": [
+   "HelixBio"
+  ],
+  "lexicraftai": [
+   "Lexicraft AI"
+  ],
+  "halcyonsearch": [
+   "HalcyonSearch Inc."
+  ],
+  "ferndalefinancial": [
+   "Ferndale Financial"
+  ],
+  "finopscorp": [
+   "FinOpsCorp"
+  ],
+  "scriptly": [
+   "Scriptly Inc"
+  ],
+  "embermed": [
+   "EmberMed"
+  ],
+  "cardeahealth": [
+   "Cardea Health"
+  ],
+  "luminaryfinance": [
+   "Luminary Finance"
+  ],
+  "velapay": [
+   "VelaPay"
+  ],
+  "lumahealth": [
+   "LumaHealth"
+  ],
+  "knexanalytics": [
+   "Knex Analytics"
+  ],
+  "voltscaleanalytics": [
+   "VoltScale Analytics"
+  ],
+  "fjordai": [
+   "FjordAI"
+  ],
+  "fillmorehealth": [
+   "Fillmore Health"
+  ],
+  "orionfinancialservices": [
+   "Orion Financial Services"
+  ],
+  "cloudfolio": [
+   "Cloudfolio"
+  ],
+  "novushealthai": [
+   "NovusHealth AI"
+  ],
+  "clarionmaps": [
+   "ClarionMaps Inc"
+  ],
+  "fincrestbank": [
+   "FinCrest Bank",
+   "Fincrest Bank"
+  ],
+  "signalplay": [
+   "SignalPlay"
+  ],
+  "axishealth": [
+   "AxisHealth"
+  ],
+  "vectorai": [
+   "VectorAI Inc."
+  ],
+  "quickdraft": [
+   "QuickDraft"
+  ],
+  "neuroplan": [
+   "NeuroPlan"
+  ],
+  "verityanalytics": [
+   "VerityAnalytics"
+  ],
+  "doculogix": [
+   "DocuLogix"
+  ],
+  "docugrow": [
+   "DocuGrow Inc."
+  ],
+  "byteframeanalytics": [
+   "ByteFrame Analytics"
+  ],
+  "novacoreanalytics": [
+   "Novacore Analytics"
+  ],
+  "omegaretail": [
+   "OmegaRetail"
+  ],
+  "nimbusforms": [
+   "Nimbus Forms Ltd."
+  ],
+  "lexiconmedia": [
+   "LexiconMedia"
+  ],
+  "brightedgeanalytics": [
+   "BrightEdge Analytics"
+  ],
+  "veloxproducts": [
+   "VeloxProducts"
+  ],
+  "brightvoice": [
+   "BrightVoice"
+  ],
+  "brightclinichealth": [
+   "BrightClinic Health"
+  ],
+  "edgescaleanalytics": [
+   "EdgeScale Analytics"
+  ],
+  "lucentrahealth": [
+   "Lucentra Health"
+  ],
+  "vectorlytics": [
+   "Vectorlytics"
+  ],
+  "datumflow": [
+   "DatumFlow"
+  ],
+  "onyxbank": [
+   "OnyxBank"
+  ],
+  "insightmaps": [
+   "InsightMaps"
+  ],
+  "brightdochealth": [
+   "BrightDoc Health"
+  ],
+  "noteloop": [
+   "NoteLoop Inc"
+  ],
+  "verityai": [
+   "VerityAI"
+  ],
+  "helixmed": [
+   "HelixMed"
+  ],
+  "tilecloud": [
+   "TileCloud"
+  ],
+  "clearlexhealth": [
+   "ClearLex Health"
+  ],
+  "finsecurelabs": [
+   "FinSecure Labs"
+  ],
+  "storliumanalytics": [
+   "Storlium Analytics"
+  ],
+  "brightbankanalytics": [
+   "BrightBank Analytics"
+  ],
+  "nemesisgaming": [
+   "Nemesis Gaming"
+  ],
+  "iterachat": [
+   "IteraChat"
+  ],
+  "merchantedge": [
+   "MerchantEdge"
+  ],
+  "biometalabs": [
+   "Biometa Labs"
+  ],
+  "payfastai": [
+   "PayFast.ai"
+  ],
+  "parcellogic": [
+   "ParcelLogic Inc."
+  ],
+  "edgetechlabs": [
+   "Edgetech Labs"
+  ],
+  "cleartextai": [
+   "CleartextAI"
+  ],
+  "finarcsolutions": [
+   "FinArc Solutions"
+  ],
+  "brightroutes": [
+   "BrightRoutes Inc."
+  ],
+  "finarcade": [
+   "FinArcade Inc"
+  ],
+  "narratoai": [
+   "Narrato AI"
+  ],
+  "nordicailabs": [
+   "NordicAI Labs"
+  ],
+  "clearwavelabs": [
+   "ClearWave Labs"
+  ],
+  "brightvoicelabs": [
+   "BrightVoice Labs"
+  ],
+  "tellussearch": [
+   "TellusSearch"
+  ],
+  "nexcommerce": [
+   "NexCommerce"
+  ],
+  "mercurypayments": [
+   "Mercury Payments"
+  ],
+  "ledgersafe": [
+   "LedgerSafe"
+  ],
+  "finservbank": [
+   "FinServ Bank"
+  ],
+  "velocidataanalytics": [
+   "Velocidata Analytics"
+  ],
+  "kappahealth": [
+   "KappaHealth"
+  ],
+  "clearancebank": [
+   "Clearance Bank Ltd"
+  ],
+  "brightvistaai": [
+   "BrightVista AI"
+  ],
+  "brightrouteanalytics": [
+   "BrightRoute Analytics"
+  ],
+  "nebulabank": [
+   "Nebula Bank"
+  ],
+  "translingoai": [
+   "Translingo AI"
+  ],
+  "notifyly": [
+   "Notifyly"
+  ],
+  "mercuryhealth": [
+   "Mercury Health",
+   "MercuryHealth"
+  ],
+  "whimsyai": [
+   "WhimsyAI"
+  ],
+  "brightlexa": [
+   "BrightLexa Inc"
+  ],
+  "kairosdatalabs": [
+   "Kairos Data Labs"
+  ],
+  "inkbytestudios": [
+   "Ink & Byte Studios"
+  ],
+  "healthnow": [
+   "HealthNow"
+  ],
+  "aurorahealthtech": [
+   "Aurora HealthTech"
+  ],
+  "financeedge": [
+   "FinanceEdge Inc."
+  ],
+  "podscribe": [
+   "Podscribe Inc"
+  ],
+  "havenretail": [
+   "HavenRetail"
+  ],
+  "omnisearch": [
+   "OmniSearch Inc."
+  ],
+  "aperturehealth": [
+   "ApertureHealth"
+  ],
+  "medlab": [
+   "MedLab Inc"
+  ],
+  "medatlas": [
+   "MedAtlas"
+  ],
+  "datamillanalytics": [
+   "DataMill Analytics"
+  ],
+  "edgelensanalytics": [
+   "EdgeLens Analytics"
+  ],
+  "zenithbank": [
+   "ZenithBank"
+  ],
+  "orpheusmedia": [
+   "Orpheus Media"
+  ],
+  "byteforgeapps": [
+   "ByteForge Apps"
+  ],
+  "clearviewanalytics": [
+   "ClearView Analytics"
+  ],
+  "quantease": [
+   "QuantEase"
+  ],
+  "notecorp": [
+   "NoteCorp"
+  ],
+  "aureusbank": [
+   "Aureus Bank"
+  ],
+  "edgelogix": [
+   "EdgeLogix"
+  ],
+  "brightbankfintech": [
+   "BrightBank Fintech"
+  ],
+  "nimbletax": [
+   "NimbleTax Ltd."
+  ],
+  "polarflarefinancial": [
+   "Polarflare Financial"
+  ],
+  "vectorretail": [
+   "VectorRetail"
+  ],
+  "quickdocs": [
+   "QuickDocs Inc."
+  ],
+  "opalmetrics": [
+   "OpalMetrics"
+  ],
+  "nexushealthanalytics": [
+   "NexusHealth Analytics"
+  ],
+  "medlytics": [
+   "Medlytics"
+  ],
+  "finurexcapital": [
+   "Finurex Capital"
+  ],
+  "nimblewriter": [
+   "NimbleWriter Inc."
+  ],
+  "nordpayfinancialservices": [
+   "NordPay Financial Services"
+  ],
+  "databridgehealth": [
+   "DataBridge Health"
+  ],
+  "insightanalytics": [
+   "InSight Analytics, Inc."
+  ],
+  "medispherehealth": [
+   "Medisphere Health"
+  ],
+  "blueleafanalytics": [
+   "BlueLeaf Analytics"
+  ],
+  "finbridgecapital": [
+   "Finbridge Capital"
+  ],
+  "fluxpay": [
+   "FluxPay"
+  ],
+  "clearlensanalytics": [
+   "ClearLens Analytics"
+  ],
+  "brightlenslabs": [
+   "BrightLens Labs"
+  ],
+  "veridianai": [
+   "VeridianAI"
+  ],
+  "globesearch": [
+   "GlobeSearch Inc."
+  ],
+  "streamlyai": [
+   "Streamly AI",
+   "Streamly.ai"
+  ],
+  "nexachat": [
+   "NexaChat"
+  ],
+  "neurosenseanalytics": [
+   "NeuroSense Analytics"
+  ],
+  "arcadiafinancial": [
+   "Arcadia Financial"
+  ],
+  "brightnovahealth": [
+   "BrightNova Health"
+  ],
+  "sourcewavelabs": [
+   "SourceWave Labs"
+  ],
+  "lexiumhealth": [
+   "Lexium Health"
+  ],
+  "maplebankfinancial": [
+   "MapleBank Financial"
+  ],
+  "pinegrovehealth": [
+   "Pinegrove Health"
+  ],
+  "eurobankag": [
+   "EuroBank AG"
+  ],
+  "fetchfolio": [
+   "Fetchfolio"
+  ],
+  "pulsehealth": [
+   "Pulse Health"
+  ],
+  "beaconfinancials": [
+   "Beacon Financials"
+  ],
+  "lumineai": [
+   "LumineAI"
+  ],
+  "voyanthealth": [
+   "Voyant Health"
+  ],
+  "clipquick": [
+   "ClipQuick"
+  ],
+  "orionmaps": [
+   "OrionMaps"
+  ],
+  "lumehealth": [
+   "LumeHealth"
+  ],
+  "lyricstream": [
+   "LyricStream Inc."
+  ],
+  "scaleops": [
+   "ScaleOps Inc."
+  ],
+  "nimbusdata": [
+   "NimbusData"
+  ],
+  "stratusdocs": [
+   "StratusDocs"
+  ],
+  "vaultledger": [
+   "VaultLedger Inc."
+  ],
+  "crescentbank": [
+   "CrescentBank"
+  ],
+  "omnipay": [
+   "OmniPay"
+  ],
+  "keplerfinance": [
+   "Kepler Finance"
+  ],
+  "neutrinolabs": [
+   "Neutrino Labs"
+  ],
+  "boxleafanalytics": [
+   "Boxleaf Analytics"
+  ],
+  "novascaleanalytics": [
+   "NovaScale Analytics"
+  ],
+  "emeraldcommerce": [
+   "Emerald Commerce"
+  ],
+  "keynoteanalytics": [
+   "Keynote Analytics"
+  ],
+  "gammaapps": [
+   "GammaApps Inc."
+  ],
+  "datafluxanalytics": [
+   "DataFlux Analytics"
+  ],
+  "apollohealth": [
+   "ApolloHealth"
+  ],
+  "datasort": [
+   "DataSort Inc."
+  ],
+  "quantileai": [
+   "QuantileAI"
+  ],
+  "tenfoldlogistics": [
+   "Tenfold Logistics"
+  ],
+  "tabletopanalytics": [
+   "Tabletop Analytics"
+  ],
+  "inkwarestudios": [
+   "Inkware Studios"
+  ],
+  "nimbusdatalabs": [
+   "Nimbus Data Labs"
+  ],
+  "signalgrid": [
+   "SignalGrid Inc."
+  ],
+  "vectorsearchai": [
+   "VectorSearch.ai"
+  ],
+  "quillsync": [
+   "QuillSync"
+  ],
+  "inkscribelabs": [
+   "InkScribe Labs"
+  ],
+  "formlyanalytics": [
+   "Formly Analytics"
+  ],
+  "brightlineanalytics": [
+   "Brightline Analytics"
+  ],
+  "vectorflowlabs": [
+   "VectorFlow Labs"
+  ],
+  "heliospayments": [
+   "Helios Payments"
+  ],
+  "polarisassist": [
+   "Polaris Assist"
+  ],
+  "auralytics": [
+   "Auralytics"
+  ],
+  "brightwaveiot": [
+   "BrightWave IoT"
+  ],
+  "langtaillabs": [
+   "Langtail Labs"
+  ],
+  "streambeananalytics": [
+   "Streambean Analytics"
+  ],
+  "argentumfinance": [
+   "Argentum Finance"
+  ],
+  "finatlas": [
+   "FinAtlas Inc."
+  ],
+  "medibrixhealth": [
+   "MediBrix Health"
+  ],
+  "museflowai": [
+   "MuseFlow AI"
+  ],
+  "ferrosahealth": [
+   "Ferrosa Health"
+  ],
+  "clearvoicemedia": [
+   "ClearVoice Media"
+  ],
+  "fintechworks": [
+   "FinTechWorks"
+  ],
+  "finvaultbank": [
+   "FinVault Bank"
+  ],
+  "fingridcapital": [
+   "FinGrid Capital"
+  ],
+  "neuroscalelabs": [
+   "NeuroScale Labs"
+  ],
+  "laminarlabs": [
+   "Laminar Labs"
+  ],
+  "healthgridlabs": [
+   "HealthGrid Labs"
+  ],
+  "crimsonanalytics": [
+   "Crimson Analytics"
+  ],
+  "bytelex": [
+   "ByteLex"
+  ],
+  "northpointbank": [
+   "Northpoint Bank"
+  ],
+  "aurumhealth": [
+   "AurumHealth"
+  ],
+  "draftboard": [
+   "DraftBoard Inc."
+  ],
+  "documind": [
+   "DocuMind Inc."
+  ],
+  "waveformsai": [
+   "WaveForms AI"
+  ],
+  "clarifyai": [
+   "ClarifyAI"
+  ],
+  "brightstore": [
+   "BrightStore Inc."
+  ],
+  "fastretailer": [
+   "FastRetailer Inc."
+  ],
+  "datamesh": [
+   "DataMesh Inc."
+  ],
+  "perceptalabs": [
+   "Percepta Labs"
+  ],
+  "sparkwrite": [
+   "SparkWrite Inc."
+  ],
+  "solarisml": [
+   "SolarisML"
+  ],
+  "aurigainsights": [
+   "Auriga Insights"
+  ],
+  "oglemarkretail": [
+   "OgleMark Retail"
+  ],
+  "inkboxai": [
+   "InkboxAI"
+  ],
+  "neuroflowanalytics": [
+   "NeuroFlow Analytics"
+  ],
+  "starlightwarehouse": [
+   "Starlight Warehouse Inc."
+  ],
+  "brightscribelabs": [
+   "Brightscribe Labs"
+  ],
+  "mercuryforms": [
+   "MercuryForms Inc"
+  ],
+  "flowcart": [
+   "FlowCart"
+  ],
+  "solaraxis": [
+   "SolarAxis"
+  ],
+  "greenlinebank": [
+   "Greenline Bank"
+  ],
+  "cleverailabs": [
+   "CleverAI Labs"
+  ],
+  "summitledger": [
+   "SummitLedger"
+  ],
+  "novussearch": [
+   "NovusSearch Ltd"
+  ],
+  "scribecloud": [
+   "ScribeCloud"
+  ],
+  "atlasfinancialtechnologies": [
+   "Atlas Financial Technologies"
+  ],
+  "cairnbio": [
+   "CairnBio"
+  ],
+  "pineloopai": [
+   "PineLoop AI"
+  ],
+  "brightmartretailsystems": [
+   "BrightMart Retail Systems"
+  ],
+  "instadoc": [
+   "InstaDoc"
+  ],
+  "sunrisehealth": [
+   "SunriseHealth"
+  ],
+  "nordstarfinancial": [
+   "Nordstar Financial"
+  ],
+  "finsolveanalytics": [
+   "FinSolve Analytics"
+  ],
+  "brighthealthtech": [
+   "BrightHealth Tech"
+  ],
+  "brightlayerhealth": [
+   "BrightLayer Health"
+  ],
+  "bluenovaanalytics": [
+   "BlueNova Analytics"
+  ],
+  "composeai": [
+   "ComposeAI"
+  ],
+  "shopwave": [
+   "ShopWave Inc."
+  ],
+  "parksidehealth": [
+   "Parkside Health"
+  ],
+  "fluxdata": [
+   "FluxData Inc."
+  ],
+  "novabi": [
+   "NovaBI"
+  ],
+  "clearpathbank": [
+   "ClearPath Bank"
+  ],
+  "internalinvestigation": [
+   "internal-investigation"
+  ],
+  "curahealth": [
+   "CuraHealth"
+  ],
+  "internalfinance": [
+   "internal-finance"
+  ],
+  "redwoodinternal": [
+   "Redwood Internal"
+  ],
+  "acmepaymentsreportedindirectly": [
+   "Acme Payments (reported indirectly)"
+  ],
+  "acadiahealthai": [
+   "AcadiaHealth AI"
+  ],
+  "cruciblehealth": [
+   "Crucible Health"
+  ],
+  "ardentsupply": [
+   "ArdentSupply"
+  ],
+  "celadonhealth": [
+   "CeladonHealth"
+  ],
+  "zapflow": [
+   "ZapFlow Inc."
+  ],
+  "brightqanalytics": [
+   "BrightQ Analytics"
+  ],
+  "voicecraftai": [
+   "VoiceCraft AI"
+  ],
+  "linguaworks": [
+   "LinguaWorks Inc."
+  ],
+  "neuromed": [
+   "NeuroMed"
+  ],
+  "venturewell": [
+   "VentureWell"
+  ],
+  "meddatasystems": [
+   "MedData Systems"
+  ],
+  "lyricpay": [
+   "LyricPay"
+  ],
+  "scaledocs": [
+   "ScaleDocs Inc",
+   "ScaleDocs Inc."
+  ],
+  "packetwaveanalytics": [
+   "Packetwave Analytics"
+  ],
+  "finsysanalytics": [
+   "FinSys Analytics"
+  ],
+  "sentrahealth": [
+   "Sentra Health"
+  ],
+  "wavedesk": [
+   "WaveDesk Inc."
+  ],
+  "helixcode": [
+   "HelixCode"
+  ],
+  "finmatetechnologies": [
+   "FinMate Technologies"
+  ],
+  "bluefjordanalytics": [
+   "BlueFjord Analytics"
+  ],
+  "beaconforms": [
+   "BeaconForms Inc"
+  ],
+  "voltiqueanalytics": [
+   "Voltique Analytics"
+  ],
+  "saasco": [
+   "SaaSCo Inc."
+  ],
+  "zypheranalytics": [
+   "Zypher Analytics"
+  ],
+  "greenplananalytics": [
+   "GreenPlan Analytics"
+  ],
+  "datalumina": [
+   "DataLumina Inc."
+  ],
+  "auroraai": [
+   "AuroraAI"
+  ],
+  "brightlytics": [
+   "Brightlytics"
+  ],
+  "finspananalytics": [
+   "FinSpan Analytics"
+  ],
+  "polylingosampledandotherselfservetenants": [
+   "Polylingo Inc. (sampled) and other self-serve tenants"
+  ],
+  "orbitlytics": [
+   "Orbitlytics"
+  ],
+  "mercurybankeu": [
+   "MercuryBank EU"
+  ],
+  "foresighthealth": [
+   "ForesightHealth"
+  ],
+  "neonmed": [
+   "NeonMed"
+  ],
+  "quantedgeanalytics": [
+   "QuantEdge Analytics"
+  ],
+  "acmemobile": [
+   "Acme Mobile"
+  ],
+  "finrite": [
+   "Finrite Inc."
+  ],
+  "stellarcarehealth": [
+   "StellarCare Health"
+  ],
+  "brightcastanalytics": [
+   "BrightCast Analytics"
+  ],
+  "datahive": [
+   "DataHive Inc."
+  ],
+  "clipwrite": [
+   "ClipWrite Inc."
+  ],
+  "greenbyteanalytics": [
+   "GreenByte Analytics"
+  ],
+  "echowrite": [
+   "EchoWrite Inc."
+  ],
+  "notewiseanalytics": [
+   "NoteWise Analytics"
+  ],
+  "docuflowai": [
+   "DocuFlow AI"
+  ],
+  "northstarsupport": [
+   "Northstar Support"
+  ],
+  "orbitalai": [
+   "OrbitalAI"
+  ],
+  "momentumfin": [
+   "MomentumFin"
+  ],
+  "northbridgehealthanalytics": [
+   "Northbridge Health Analytics"
+  ],
+  "polynovahealth": [
+   "PolyNova Health"
+  ],
+  "quokkahealth": [
+   "QuokkaHealth"
+  ],
+  "eduwave": [
+   "EduWave"
+  ],
+  "finorbitenterprise": [
+   "FinOrbit (enterprise)"
+  ],
+  "brightbyteai": [
+   "BrightByte AI"
+  ],
+  "horizonai": [
+   "HorizonAI"
+  ],
+  "aureafintech": [
+   "Aurea FinTech Ltd"
+  ],
+  "brightarchealth": [
+   "BrightArc Health"
+  ],
+  "docusuite": [
+   "DocuSuite"
+  ],
+  "velorialabs": [
+   "Veloria Labs"
+  ],
+  "hummingbirdai": [
+   "Hummingbird AI"
+  ],
+  "novaexchange": [
+   "NovaExchange"
+  ],
+  "beaconsearch": [
+   "BeaconSearch Inc."
+  ],
+  "luminos": [
+   "LuminOS Inc."
+  ],
+  "neonhealthanalytics": [
+   "NeonHealth Analytics"
+  ],
+  "clarifyailabs": [
+   "ClarifyAI Labs"
+  ],
+  "finstrata": [
+   "FinStrata Corp"
+  ],
+  "greenleafhealth": [
+   "Greenleaf Health"
+  ],
+  "lotusai": [
+   "LotusAI Inc."
+  ],
+  "frostbyteanalytics": [
+   "Frostbyte Analytics"
+  ],
+  "finstreamlabs": [
+   "Finstream Labs"
+  ],
+  "slatewareanalytics": [
+   "Slateware Analytics"
+  ],
+  "noteflo": [
+   "NoteFlo Inc"
+  ],
+  "velocitiai": [
+   "VelocitiAI"
+  ],
+  "greenskyai": [
+   "GreenSky AI"
+  ],
+  "finlybank": [
+   "FinlyBank Inc."
+  ],
+  "signalwavelabs": [
+   "SignalWave Labs"
+  ],
+  "arcsightanalytics": [
+   "ArcSight Analytics"
+  ],
+  "brighthouseai": [
+   "BrightHouse AI"
+  ],
+  "nimblecommerce": [
+   "NimbleCommerce"
+  ],
+  "visionarychat": [
+   "VisionaryChat"
+  ],
+  "finsecurebank": [
+   "FinSecure Bank"
+  ],
+  "datacanvas": [
+   "DataCanvas Inc."
+  ],
+  "datavistaanalytics": [
+   "DataVista Analytics"
+  ],
+  "greenlineanalytics": [
+   "Greenline Analytics"
+  ],
+  "brightedgelabs": [
+   "BrightEdge Labs"
+  ],
+  "tagstreamanalytics": [
+   "TagStream Analytics"
+  ],
+  "maporaanalytics": [
+   "Mapora Analytics"
+  ],
+  "fablefinance": [
+   "FableFinance Inc."
+  ],
+  "bytewave": [
+   "ByteWave"
+  ],
+  "peregrinehealthtech": [
+   "Peregrine HealthTech"
+  ],
+  "brightscholarlabs": [
+   "BrightScholar Labs"
+  ],
+  "clearwrite": [
+   "ClearWrite Inc."
+  ],
+  "inklineai": [
+   "Inkline AI"
+  ],
+  "quantumiq": [
+   "Quantumiq"
+  ],
+  "fathomailabs": [
+   "FathomAI Labs"
+  ],
+  "brightsensor": [
+   "BrightSensor Inc."
+  ],
+  "linguachat": [
+   "LinguaChat Inc."
+  ],
+  "omniretail": [
+   "OmniRetail Inc."
+  ],
+  "greenfieldhealth": [
+   "GreenField Health",
+   "Greenfield Health"
+  ],
+  "noteailabs": [
+   "NoteAI Labs"
+  ],
+  "clipmate": [
+   "ClipMate Inc."
+  ],
+  "lumenscribe": [
+   "LumenScribe Inc."
+  ],
+  "trilliumanalytics": [
+   "Trillium Analytics"
+  ],
+  "datacoveanalytics": [
+   "Datacove Analytics"
+  ],
+  "datasculptanalytics": [
+   "DataSculpt Analytics"
+  ],
+  "constellationanalytics": [
+   "Constellation Analytics"
+  ],
+  "optisoft": [
+   "OptiSoft"
+  ],
+  "internalonly": [
+   "internal-only"
+  ],
+  "streamscale": [
+   "StreamScale Inc."
+  ],
+  "betabank": [
+   "BetaBank"
+  ],
+  "brightcards": [
+   "BrightCards Inc."
+  ],
+  "nimblevoice": [
+   "NimbleVoice Inc."
+  ],
+  "scribenow": [
+   "ScribeNow"
+  ],
+  "clearmindai": [
+   "ClearMind AI"
+  ],
+  "cartwheelcommerce": [
+   "Cartwheel Commerce"
+  ],
+  "medicore": [
+   "MediCore"
+  ],
+  "bluecrestai": [
+   "BlueCrest AI"
+  ],
+  "archimedeshealth": [
+   "ArchimedesHealth"
+  ],
+  "docubox": [
+   "DocuBox"
+  ],
+  "brightlinehealthtech": [
+   "Brightline Health Tech"
+  ],
+  "quillworks": [
+   "QuillWorks"
+  ],
+  "nimblepulse": [
+   "NimblePulse Inc"
+  ],
+  "payflux": [
+   "PayFlux Inc."
+  ],
+  "luminaryhealth": [
+   "Luminary Health"
+  ],
+  "satorimedia": [
+   "Satori Media"
+  ],
+  "medalignhealth": [
+   "MedAlign Health"
+  ],
+  "pulsepayfinancial": [
+   "PulsePay Financial"
+  ],
+  "brightfleetiot": [
+   "BrightFleet IoT"
+  ],
+  "spectrasearch": [
+   "SpectraSearch Inc."
+  ],
+  "nordbank": [
+   "NordBank"
+  ],
+  "brightlayerai": [
+   "BrightLayer AI"
+  ],
+  "brightdocsai": [
+   "BrightDocs.ai"
+  ],
+  "quantahr": [
+   "QuantaHR"
+  ],
+  "openfinchlabs": [
+   "OpenFinch Labs"
+  ],
+  "clearpathanalytics": [
+   "ClearPath Analytics"
+  ],
+  "medlexhealth": [
+   "MedLex Health"
+  ],
+  "fastlaneretail": [
+   "Fastlane Retail"
+  ],
+  "dataloomanalytics": [
+   "DataLoom Analytics"
+  ],
+  "northshoreanalytics": [
+   "Northshore Analytics"
+  ],
+  "chatflow": [
+   "ChatFlow Inc."
+  ],
+  "polychat": [
+   "PolyChat Inc."
+  ],
+  "nimbusdataai": [
+   "NimbusData AI"
+  ],
+  "heliossearch": [
+   "HeliosSearch"
+  ],
+  "clarityapps": [
+   "ClarityApps"
+  ],
+  "fincorebank": [
+   "FinCore Bank"
+  ],
+  "quillify": [
+   "Quillify Inc."
+  ],
+  "sigmadocs": [
+   "SigmaDocs Inc."
+  ],
+  "fjorddata": [
+   "FjordData"
+  ],
+  "medisynchealth": [
+   "MediSync Health"
+  ],
+  "findataanalytics": [
+   "FinData Analytics"
+  ],
+  "lexiops": [
+   "LexiOps Inc."
+  ],
+  "northshorebank": [
+   "Northshore Bank"
+  ],
+  "cordisanalytics": [
+   "Cordis Analytics"
+  ],
+  "scaleapps": [
+   "ScaleApps Inc."
+  ]
+ },
+ "regions": [
+  "ap-north",
+  "ap-south",
+  "ca-central",
+  "eu-central",
+  "eu-north",
+  "eu-west",
+  "sa-east",
+  "us-central",
+  "us-east",
+  "us-west"
+ ],
+ "severity_levels": [
+  "sev0",
+  "sev1",
+  "sev2",
+  "sev3"
+ ]
+}

@@ -1,0 +1,165 @@
+ChromaDB in This Project
+========================
+
+What ChromaDB does
+------------------
+ChromaDB stores documents, their vector embeddings, and metadata. A query can
+rank documents by semantic similarity to a search phrase and apply metadata
+filters before returning results. The metadata filter is a hard constraint:
+documents that do not satisfy it are not eligible to be returned, even if
+their text is very similar to the query.
+
+The current Sprint 2 data flow
+------------------------------
+1. ingest.py reads Jira JSON files from the benchmark data folder.
+2. schema.py normalizes ticket fields and creates metadata with to_record().
+3. ingest.py writes the records into a persistent ChromaDB collection named
+   "jira_tickets_v2" under the "./chroma_db" folder.
+4. guardrail.py parses a user's request into:
+   - a cleaned text query, used for semantic search;
+   - include and exclude constraints, translated to ChromaDB's "where" format.
+5. ChromaDB searches the stored vectors while enforcing the "where" filter.
+
+The repository's existing persistent database was inspected while writing this
+guide. It contains a "jira_tickets_v2" collection with 6,119 records.
+
+What is stored in each ticket's metadata
+---------------------------------------
+Metadata is structured information used to filter tickets. It is separate from
+the searchable document text. In this schema there are 11 base metadata fields:
+
+- ticket_key: Original ticket key, such as "INT-330".
+- project: Project name normalized to lowercase with underscores, e.g.
+  "internal-support" becomes "internal_support".
+- issue_type: Normalized issue type, e.g. "Bug" becomes "bug".
+- status: Normalized status, e.g. "In Progress" becomes "in_progress".
+- priority: One normalized value such as "p0" through "p4", or "unknown".
+- severity: One normalized value such as "sev1" through "sev4", or "unknown".
+- customer: Normalized customer name, e.g. "BrightCart Inc." becomes
+  "brightcart"; absent/unusable customer names become "unknown".
+- customer_tier: Normalized customer tier, such as "enterprise", or "unknown".
+- env_tier: One environment category: "prod", "staging", "dev", or "unknown".
+- created_at: Creation date string, or "unknown" if missing.
+- source_type: Set to "jira".
+
+These are scalar values, not arrays or boolean flags. For example, severity is
+stored as severity="sev2", not as sev1=false / sev2=true. Environment is a
+separate concept from region: env_tier describes the deployment stage, while
+region describes a geographic location. The schema derives env_tier from the
+ticket's environment field; for example, "prod us-east" yields env_tier="prod".
+
+Regions and components use boolean flags. A region can be multiple when the
+source fields contain multiple recognized locations: each recognized region
+gets its own flag, and more than one flag can be true on one ticket. For
+example:
+  region__us_east: true
+  region__eu_west: true
+
+A ticket not associated with a particular known region has that region's flag
+set to false. Filters check a flag with, for example,
+{"region__us_east": {"$eq": true}}. Components use the same pattern, e.g.
+comp__api_gateway=true.
+
+Important limitation: the current schema finds regions from the ticket's
+affected_regions field and its environment field. It does not scan the
+description for regions. Component flags are created only for components that
+meet the vocabulary frequency threshold, so a ticket can mention a component
+without having a true component flag if that component is not in the vocabulary.
+
+The current vocab.json produces 10 region flags and 93 component flags, in
+addition to the 11 base fields. Thus each ingested ticket has 114 metadata
+fields. The flags are scalar booleans, not arrays.
+
+Example: the tagged ticket INT-330
+----------------------------------
+The source JSON for INT-330 has project="internal-support", issue_type="Bug",
+status="In Progress", priority="P1", severity="Sev2", created_at="2026-02-12",
+and environment="prod us-east". It lists components "private-installer" and
+"upgrade-rollback". It does not provide customer_company, customer_tier, or
+affected_regions.
+
+After normalization, the base fields include:
+  ticket_key: "INT-330"
+  project: "internal_support"
+  issue_type: "bug"
+  status: "in_progress"
+  priority: "p1"
+  severity: "sev2"
+  customer: "unknown"
+  customer_tier: "unknown"
+  env_tier: "prod"
+  created_at: "2026-02-12"
+  source_type: "jira"
+
+Its region flags include region__us_east=true. Although "eu-west" appears in
+the description, this schema does not extract it from description text, so
+region__eu_west is false. Neither listed component is in this corpus's
+frequency-filtered component vocabulary, so neither has a true component flag.
+
+Example from this project
+-------------------------
+Request:
+  Show P0 incidents in us-east, excluding BrightCart and NimbleDocs
+
+The rules guardrail produces this cleaned semantic query:
+  Show P0 incidents in us-east
+
+It also recognizes:
+- Exclude customer values: brightcart and nimbledocs
+- Include priority: p0
+- Include region: us-east
+
+The generated ChromaDB filter is:
+  {
+    "$and": [
+      {"customer": {"$nin": ["brightcart", "nimbledocs"]}},
+      {"priority": {"$eq": "p0"}},
+      {"region__us_east": {"$eq": true}}
+    ]
+  }
+
+In Python, the application query has this shape:
+  result = guardrail.process(user_prompt)
+  matches = collection.query(
+      query_texts=[result.clean_query],
+      where=result.where,
+      n_results=10,
+  )
+
+ChromaDB first limits eligible records to those matching the metadata filter,
+then returns the most semantically similar eligible records. The filter doesn't
+mean "rank excluded customers lower"; it removes matching records from the
+eligible set.
+
+Persistent database versus the integration test
+------------------------------------------------
+The database in "./chroma_db" is persistent: it survives between runs. The
+test_chromadb.py integration tests intentionally use chromadb.EphemeralClient()
+and small sets of made-up tickets. They verify customer exclusion, severity and
+region inclusion, multiple-region inclusion, and component exclusion without
+reading or changing the persistent database.
+
+The integration test supplies embeddings directly, so it tests metadata
+filtering and not embedding quality or semantic relevance. The normal ingestion
+and query path uses ChromaDB's embedding behavior.
+
+Run the integration test from the project folder in PowerShell:
+  .\ai-guardrail\Scripts\python.exe -m unittest -v test_chromadb
+
+To run all 60 labeled prompts against the persistent Jira collection, opt in:
+  $env:RUN_CHROMADB_REAL_DATA = "1"
+  .\ai-guardrail\Scripts\python.exe -m unittest -v test_chromadb.PersistentChromaDBQueryTest
+
+This real-data test is read-only. It verifies parser labels, executes ChromaDB
+queries with generated filters, and checks returned metadata. It reports prompts
+with no matching records separately. It requires an already-ingested
+"jira_tickets_v2" collection; unlike the synthetic tests, it uses the stored
+Jira documents and the collection's configured embedding function.
+
+Important project note
+----------------------
+The current Sprint 2 ingestion code creates "jira_tickets_v2" with the schema
+described above. The older agent.py file still asks for a collection named
+"enterprise_tickets" and uses older metadata fields. It is not automatically
+connected to the Sprint 2 collection; that application's retrieval integration
+needs to be aligned separately before it can query these Jira records.

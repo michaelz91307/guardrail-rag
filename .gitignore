@@ -1,0 +1,8 @@
+.env
+verify-artifacts/
+__pycache__/
+ai-guardrail/
+chroma_db/
+chroma_db_*/
+EnterpriseRAG-Bench/
+*.pyc
