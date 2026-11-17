@@ -124,6 +124,9 @@ DONE (later the same day, with the user's go-ahead): see section 9.
 - The cleaned query for "customers who aren't BrightCart" keeps a stray "who are" (cosmetic).
 - spaCy: 3 misses above. Larger model (en_core_web_md/lg) not tried.
 - The gold set may be tuned to the rules engine. Keep adding unseen prompts to the "probe" split.
+- "Ink & Byte Studios" can't be linked (the name regex has no "&"); Polylingo junk customer value.
+- Benchmarks use only 5 prompts per run; latency comparisons between them are noise.
+- Decide whether the spaCy engine stays (68/71 vs rules 71/71) if the course doesn't require it.
 
 8. ROLLBACK
 - The project is now a local git repo (no GitHub remote). Commit ade3064 is the baseline
@@ -142,3 +145,28 @@ DONE (later the same day, with the user's go-ahead): see section 9.
 - doctor PASS; 12 tests OK; runeval rules 71/71, spaCy 68/71 (unchanged); live agent run
   "excluding BrightLedger": 20 retrievals, 60 tickets, 0 BrightLedger.
   Evidence: verify-artifacts/2026-11-17-rebuild/.
+
+10. IS CHROMADB RIGHT FOR ADDING CONFLUENCE AND SLACK? YES, KEEP IT.
+Measured on this install (chromadb 1.5.9):
+- List metadata works: {"customers": {"$contains": "x"}} and {"$not_contains": "x"} filter correctly.
+- A record without the key passes $not_contains (it is kept, not dropped).
+- Empty lists are rejected on add, so a doc with no customers leaves the key out.
+- Source sizes: confluence 5,189 files, slack 285,605 files (about 47x Jira).
+- Field check on 400 files each: Confluence has space, labels, author, owner_team, status,
+  confidentiality; Slack has channel, participants, timestamps. Neither has a customer field.
+- Jira ingest ran at about 31 tickets/s; Slack at that rate is about 2.5 hours (estimate).
+The limit is the metadata, not the database:
+1. Customers must be found in the text at ingest (reuse the guardrail's entity linker),
+   because Confluence and Slack don't record them.
+2. Decide what "excluding X" means for a doc that mentions X once among others. Proposed:
+   any mention excludes it (the stricter rule is the safer one for a guardrail).
+3. One collection with shared fields (source, customers, components, regions, created_at) as
+   lists, plus source-specific fields (channel, space). This replaces the 114 comp__/region__
+   true/false flags. Do it on Jira first and re-run today's checks before adding sources.
+4. Chunk long docs and copy the metadata onto every chunk.
+Not measured: the default embedding model (all-MiniLM-L6-v2) reads about the first 256
+tokens (~1,000 chars). Jira stores up to 4,000 chars per ticket, so most of each ticket
+likely doesn't affect ranking. Chunking (item 4) fixes this.
+Switch to PostgreSQL+pgvector or Qdrant only for per-user access control, a shared
+multi-user server, or many millions of docs.
+Suggested next step: item 3 on Jira only.
