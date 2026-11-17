@@ -158,8 +158,6 @@ Jira documents and the collection's configured embedding function.
 
 Important project note
 ----------------------
-The current Sprint 2 ingestion code creates "jira_tickets_v2" with the schema
-described above. The older agent.py file still asks for a collection named
-"enterprise_tickets" and uses older metadata fields. It is not automatically
-connected to the Sprint 2 collection; that application's retrieval integration
-needs to be aligned separately before it can query these Jira records.
+ingest.py creates "jira_tickets_v2" with the schema described above, and
+agent.py and benchmark_agent.py query that collection. The Sprint 1
+"enterprise_tickets" collection and its Gemini-based ingest script are retired.

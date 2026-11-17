@@ -30,10 +30,10 @@ _CORP_SUFFIX = re.compile(r"\b(inc|llc|ltd|limited|corp|corporation|co|plc|gmbh)
 
 
 def canon_customer(name) -> str:
-    """'BrightCart Inc.' / 'BrightCart' / 'brightcart' -> 'brightcart'."""
+    """'BrightCart Inc.' / 'BrightCart (enterprise)' / 'brightcart' -> 'brightcart'."""
     if not name or not isinstance(name, str):
         return UNKNOWN
-    s = _CORP_SUFFIX.sub("", name)
+    s = _CORP_SUFFIX.sub("", re.sub(r"\(.*?\)", "", name))
     s = re.sub(r"[^a-z0-9]", "", s.lower())
     return s if s and s not in {"na", "none", "null", "unknown", "internal"} else UNKNOWN
 

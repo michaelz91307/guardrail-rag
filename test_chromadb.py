@@ -6,8 +6,10 @@ Run synthetic filter tests:
 Run all labeled prompts against the persistent Jira collection in CMD:
     set "RUN_CHROMADB_REAL_DATA=1" && .\\ai-guardrail\\Scripts\\python.exe -u -m unittest -v test_chromadb.PersistentChromaDBQueryTest
 """
+import collections
 import json
 import os
+import re
 import unittest
 import uuid
 from pathlib import Path
@@ -15,8 +17,10 @@ from pathlib import Path
 import chromadb
 
 from guardrail import Guardrail
-from schema import build_vocab, to_record
+from schema import build_vocab, load_tickets, to_record
 from test_support import ticket
+
+JIRA_DIR = Path(__file__).resolve().parent / "EnterpriseRAG-Bench" / "generated_data" / "sources" / "jira"
 
 
 def run_filtered_query(tickets, query):
@@ -191,6 +195,54 @@ class PersistentChromaDBQueryTest(unittest.TestCase):
                 self.assertIn(True, flags)
             else:
                 self.assertIn(metadata.get(field), values)
+
+
+def bare_company(name):
+    """Raw company name with notes and corporate suffixes dropped, for comparing raw records."""
+    name = re.sub(r"\(.*?\)", "", name or "")
+    name = re.sub(r"\b(inc|llc|ltd|limited|corp|corporation|co|plc|gmbh)\b\.?", "", name, flags=re.I)
+    return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+@unittest.skipUnless(
+    os.environ.get("RUN_CHROMADB_REAL_DATA") == "1" and JIRA_DIR.is_dir(),
+    "Set RUN_CHROMADB_REAL_DATA=1 with the EnterpriseRAG-Bench Jira data present.",
+)
+class PersistentCustomerExclusionTest(unittest.TestCase):
+    """'excluding <customer>' must remove every ticket whose RAW company name is that customer.
+
+    Ground truth comes from the source JSON, not the stored labels, so a mismatch between
+    schema.py, vocab.json and chroma_db (e.g. 'BrightLedger (enterprise)' stored under its own
+    key) shows up as a leak instead of agreeing with itself.
+    """
+
+    def test_customer_exclusion_removes_every_raw_name_variant(self):
+        root = Path(__file__).resolve().parent
+        guardrail = Guardrail.from_vocab(root / "vocab.json", engine="rules")
+        collection = chromadb.PersistentClient(path=str(root / "chroma_db")).get_collection(
+            "jira_tickets_v2"
+        )
+        tickets_by_company = collections.defaultdict(set)
+        for item in load_tickets(str(JIRA_DIR)):
+            tickets_by_company[bare_company(item.get("customer_company"))].add(item["dataset_doc_uuid"])
+
+        checked, unlinked, leaks = 0, [], {}
+        for forms in guardrail.vocab["customers"].values():
+            name = min((f for f in forms if "(" not in f), key=len, default=forms[0])
+            result = guardrail.process(f"Show tickets excluding {name}")
+            if "customer" not in result.exclude:
+                unlinked.append(name)
+                continue
+            must_remove = tickets_by_company[bare_company(name)]
+            kept = set(collection.get(where=result.where, include=[])["ids"])
+            checked += 1
+            if kept & must_remove:
+                leaks[name] = sorted(kept & must_remove)
+
+        print(f"\nCustomer exclusions checked: {checked}; not linkable: {len(unlinked)} "
+              f"({', '.join(unlinked[:5])}{'...' if len(unlinked) > 5 else ''})")
+        self.assertEqual(leaks, {})
+        self.assertGreater(checked, 0)
 
 
 if __name__ == "__main__":

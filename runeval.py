@@ -1,5 +1,5 @@
 """
-run_eval.py - Sprint 2 unit evaluation of the guardrail.
+runeval.py - Sprint 2 unit evaluation of the guardrail.
 
   A. Parser accuracy  : predicted exclude/include sets vs. hand-labelled gold (test_queries.jsonl)
   B. Filter leak test : apply the generated `where` to all 6,120 ticket records and count
@@ -8,7 +8,7 @@ run_eval.py - Sprint 2 unit evaluation of the guardrail.
   C. Retrieval smoke  : TF-IDF top-10 (lexical stand-in for the vector store) with and
                         without the guardrail; counts excluded documents that leak into top-10
 
-Run:  python run_eval.py [--engine rules|spacy] [--jira PATH_TO_JIRA_JSON_DIR]
+Run:  python runeval.py [--engine rules|spacy] [--jira PATH_TO_JIRA_JSON_DIR]
 """
 import argparse
 import collections
@@ -54,7 +54,7 @@ def prf(gold, pred):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--engine", default="rules")
-    ap.add_argument("--jira", default="/home/claude/erb/generated_data/sources/jira")
+    ap.add_argument("--jira", default="EnterpriseRAG-Bench/generated_data/sources/jira")
     a = ap.parse_args()
 
     g = Guardrail.from_vocab("vocab.json", engine=a.engine)

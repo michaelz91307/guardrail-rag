@@ -1,5 +1,28 @@
 # Change Log
 
+## 2026-11-17: Customer-key fix and database rebuild
+
+Full investigation notes: `SESSION_NOTES.txt`.
+
+- `guardrail.py`: negation fixes for contractions ("isn't", "aren't"), "doesn't" in questions,
+  "everything but" / "all but", and excluded lists running past "in". Rewrote the spaCy engine
+  (48/71 to 68/71). Default engine is now `rules`.
+- `schema.py`: `canon_customer` drops parenthetical notes, so "BrightLedger (enterprise)" is
+  stored as `brightledger`. Before this, 13 tickets across 10 customers passed an
+  "excluding <customer>" filter. The guardrail already stripped these notes; the stored keys did not.
+- Rebuilt `vocab.json` (2,270 to 2,257 customers) and `chroma_db`. 23 tickets changed customer
+  key; no other field changed.
+- `test_chromadb.py`: `PersistentCustomerExclusionTest` checks every customer exclusion against
+  raw company names in the source JSON. It fails on the pre-fix labels (13 leaked tickets) and
+  passes now (2,255 customers checked, 0 leaks).
+- `test_queries.jsonl`: 11 "probe" prompts (p01-p11).
+- Removed `middleware.py` (unused spaCy prototype) and `ingest(ol).py` (Sprint 1 Gemini ingest).
+- Fixed stale file names, counts, and the default `--jira` path in `ReadMe.md` and `runeval.py`.
+
+Verification: rules 71/71, 0 leaks, 0/550 wrong docs in top-10; spaCy 68/71; 12 unit and
+real-data tests pass; live agent run excluding BrightLedger returned 60 tickets, none from
+BrightLedger (`verify-artifacts/2026-11-17-rebuild/`).
+
 ## Guardrail parser fixes
 
 ### Changes

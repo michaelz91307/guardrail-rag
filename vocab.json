@@ -96,7 +96,8 @@
  ],
  "customers": {
   "redwoodinference": [
-   "Redwood Inference"
+   "Redwood Inference",
+   "Redwood Inference (Demo Tenant)"
   ],
   "latticehealth": [
    "Lattice Health",
@@ -152,10 +153,12 @@
    "BrightPath Analytics"
   ],
   "nexahealth": [
-   "NexaHealth"
+   "NexaHealth",
+   "NexaHealth (enterprise)"
   ],
   "atlassearch": [
    "AtlasSearch",
+   "AtlasSearch (customer-facing account)",
    "AtlasSearch Inc",
    "AtlasSearch Inc.",
    "AtlasSearch Ltd"
@@ -348,11 +351,12 @@
   ],
   "acmepayments": [
    "Acme Payments",
+   "Acme Payments (reported indirectly)",
    "Acme Payments Inc.",
    "Acme Payments Ltd",
    "AcmePayments"
   ],
-  "datumstreamcustomerreported": [
+  "datumstream": [
    "DatumStream (customer-reported)"
   ],
   "searchly": [
@@ -404,6 +408,9 @@
   ],
   "brightledger": [
    "BrightLedger",
+   "BrightLedger (customer-managed private deploy)",
+   "BrightLedger (enterprise)",
+   "BrightLedger (finance, enterprise)",
    "BrightLedger Inc",
    "BrightLedger Inc."
   ],
@@ -613,7 +620,7 @@
   "synthretail": [
    "SynthRetail Inc."
   ],
-  "fastlogixplatformtier": [
+  "fastlogix": [
    "FastLogix (platform tier)"
   ],
   "brightwrite": [
@@ -837,7 +844,8 @@
   ],
   "atlashealth": [
    "Atlas Health",
-   "AtlasHealth"
+   "AtlasHealth",
+   "AtlasHealth (enterprise)"
   ],
   "nebularetail": [
    "NebulaRetail"
@@ -1051,6 +1059,7 @@
   ],
   "parcelly": [
    "Parcelly",
+   "Parcelly (freight SaaS)",
    "Parcelly Inc."
   ],
   "lexicorp": [
@@ -1226,7 +1235,7 @@
   "fincloudanalytics": [
    "FinCloud Analytics"
   ],
-  "findeltafinancetier": [
+  "findelta": [
    "FinDelta (finance-tier)"
   ],
   "novascribe": [
@@ -1865,6 +1874,8 @@
   ],
   "ledgerly": [
    "Ledgerly",
+   "Ledgerly (enterprise)",
+   "Ledgerly (finance platform)",
    "Ledgerly Inc."
   ],
   "datavizlabs": [
@@ -1998,9 +2009,6 @@
   "tactfulai": [
    "TactfulAI Inc."
   ],
-  "brightledgerenterprise": [
-   "BrightLedger (enterprise)"
-  ],
   "lexiconsoft": [
    "LexiconSoft"
   ],
@@ -2015,9 +2023,6 @@
   ],
   "novaforms": [
    "NovaForms Inc."
-  ],
-  "nexahealthenterprise": [
-   "NexaHealth (enterprise)"
   ],
   "synthicalabs": [
    "Synthica Labs"
@@ -2045,9 +2050,6 @@
   ],
   "finsecureanalytics": [
    "FinSecure Analytics"
-  ],
-  "brightledgerfinanceenterprise": [
-   "BrightLedger (finance, enterprise)"
   ],
   "hydranet": [
    "HydraNet"
@@ -2284,9 +2286,6 @@
   ],
   "summitlegaltech": [
    "Summit Legaltech"
-  ],
-  "ledgerlyfinanceplatform": [
-   "Ledgerly (finance platform)"
   ],
   "orchidcrm": [
    "OrchidCRM"
@@ -3058,6 +3057,7 @@
   ],
   "brightbank": [
    "BrightBank",
+   "BrightBank (enterprise)",
    "BrightBank Inc."
   ],
   "medstreamhealth": [
@@ -3348,9 +3348,6 @@
   "nordbankab": [
    "NordBank AB"
   ],
-  "redwoodinferencedemotenant": [
-   "Redwood Inference (Demo Tenant)"
-  ],
   "finsecure": [
    "FinSecure Inc."
   ],
@@ -3360,9 +3357,6 @@
   ],
   "flowbeamanalytics": [
    "Flowbeam Analytics"
-  ],
-  "brightledgercustomermanagedprivatedeploy": [
-   "BrightLedger (customer-managed private deploy)"
   ],
   "scribesuite": [
    "ScribeSuite"
@@ -3452,9 +3446,6 @@
   "notestreamlabs": [
    "NoteStream Labs"
   ],
-  "atlassearchcustomerfacingaccount": [
-   "AtlasSearch (customer-facing account)"
-  ],
   "querystream": [
    "QueryStream Inc."
   ],
@@ -3522,6 +3513,7 @@
   ],
   "atlasdata": [
    "AtlasData",
+   "AtlasData (enterprise)",
    "AtlasData Inc."
   ],
   "cloudsync": [
@@ -4189,9 +4181,6 @@
   "scaleflow": [
    "ScaleFlow Inc."
   ],
-  "parcellyfreightsaas": [
-   "Parcelly (freight SaaS)"
-  ],
   "hydramarkets": [
    "Hydra Markets"
   ],
@@ -4232,7 +4221,7 @@
   "brazenchat": [
    "BrazenChat"
   ],
-  "vectorpaycustomerreported": [
+  "vectorpay": [
    "VectorPay (customer-reported)"
   ],
   "securahealth": [
@@ -4396,9 +4385,6 @@
   ],
   "datalooplabs": [
    "DataLoop Labs"
-  ],
-  "atlasdataenterprise": [
-   "AtlasData (enterprise)"
   ],
   "meridiananalytics": [
    "Meridian Analytics"
@@ -4676,7 +4662,7 @@
   "sentinelhealth": [
    "Sentinel Health"
   ],
-  "packetlythirdpartyintegration": [
+  "packetly": [
    "Packetly (third-party integration)"
   ],
   "edgeforms": [
@@ -5114,9 +5100,6 @@
   "sentinelfinancial": [
    "Sentinel Financial"
   ],
-  "atlashealthenterprise": [
-   "AtlasHealth (enterprise)"
-  ],
   "neuronflow": [
    "NeuronFlow Inc."
   ],
@@ -5307,7 +5290,7 @@
   "acmesearch": [
    "AcmeSearch Inc."
   ],
-  "lumenopsenterprise": [
+  "lumenops": [
    "LumenOps (enterprise)"
   ],
   "noteapp": [
@@ -5455,7 +5438,7 @@
   "epsilonlabs": [
    "Epsilon Labs"
   ],
-  "atlasmetricscustomerfacingprivatedeployment": [
+  "atlasmetrics": [
    "AtlasMetrics (customer-facing private deployment)"
   ],
   "novelchat": [
@@ -5789,9 +5772,6 @@
   "spellboundai": [
    "Spellbound AI"
   ],
-  "ledgerlyenterprise": [
-   "Ledgerly (enterprise)"
-  ],
   "glacierhealth": [
    "GlacierHealth"
   ],
@@ -5810,7 +5790,7 @@
   "vegalabs": [
    "Vega Labs"
   ],
-  "notewiseedutech": [
+  "notewise": [
    "Notewise (edu-tech)"
   ],
   "arcadiahealthtech": [
@@ -6010,9 +5990,6 @@
   ],
   "truledgerfinancial": [
    "TruLedger Financial"
-  ],
-  "brightbankenterprise": [
-   "BrightBank (enterprise)"
   ],
   "arcadianinsight": [
    "Arcadian Insight"
@@ -6770,9 +6747,6 @@
   "redwoodinternal": [
    "Redwood Internal"
   ],
-  "acmepaymentsreportedindirectly": [
-   "Acme Payments (reported indirectly)"
-  ],
   "acadiahealthai": [
    "AcadiaHealth AI"
   ],
@@ -6861,7 +6835,7 @@
   "finspananalytics": [
    "FinSpan Analytics"
   ],
-  "polylingosampledandotherselfservetenants": [
+  "polylingoandotherselfservetenants": [
    "Polylingo Inc. (sampled) and other self-serve tenants"
   ],
   "orbitlytics": [
@@ -6930,7 +6904,7 @@
   "eduwave": [
    "EduWave"
   ],
-  "finorbitenterprise": [
+  "finorbit": [
    "FinOrbit (enterprise)"
   ],
   "brightbyteai": [

@@ -117,7 +117,7 @@ PROBLEM (schema.py format, real leak):
 Minor (guardrail side): "Ink & Byte Studios" can never be linked (the name regex doesn't allow "&").
 "Polylingo Inc. (sampled) and other self-serve tenants" is a junk customer value in the source data.
 Fix needs: strip "(...)" in schema.canon_customer, then rebuild vocab.json and re-ingest chroma_db.
-NOT DONE YET: re-ingesting replaces ./chroma_db, so it needs the user's go-ahead.
+DONE (later the same day, with the user's go-ahead): see section 9.
 
 7. STILL OPEN
 - "No customers other than BrightCart" means "only BrightCart" but parses as exclude BrightCart.
@@ -126,6 +126,19 @@ NOT DONE YET: re-ingesting replaces ./chroma_db, so it needs the user's go-ahead
 - The gold set may be tuned to the rules engine. Keep adding unseen prompts to the "probe" split.
 
 8. ROLLBACK
-- No git repo. Pre-change copies in verify-artifacts/2026-11-17-guardrail-check/:
-  guardrail.before.py (before all fixes), guardrail.before-spacy.py (after rules fixes,
-  before spaCy rewrite), test_queries.before.jsonl.
+- The project is now a local git repo (no GitHub remote). Commit ade3064 is the baseline
+  before the customer-key fix. chroma_db/ and EnterpriseRAG-Bench/ are not tracked; rebuild
+  the database with ingest.py.
+- Older pre-change copies in verify-artifacts/2026-11-17-guardrail-check/:
+  guardrail.before.py, guardrail.before-spacy.py, test_queries.before.jsonl.
+
+9. CUSTOMER-KEY FIX AND REBUILD
+- schema.canon_customer strips "(...)". 24 affected keys: 13 merge into an existing customer,
+  11 become clean keys (datumstream, finorbit, ...). Polylingo junk value left as is.
+- ingest.py rebuilt vocab.json and chroma_db in place (3m19s). Compared with a snapshot taken
+  before: same 6,119 ids, only "customer" changed, on 23 tickets.
+- New PersistentCustomerExclusionTest (test_chromadb.py): fails on the old labels with the same
+  13 leaked tickets, passes after the rebuild (2,255 customers, 0 leaks).
+- doctor PASS; 12 tests OK; runeval rules 71/71, spaCy 68/71 (unchanged); live agent run
+  "excluding BrightLedger": 20 retrievals, 60 tickets, 0 BrightLedger.
+  Evidence: verify-artifacts/2026-11-17-rebuild/.

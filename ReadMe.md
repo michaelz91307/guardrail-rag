@@ -5,11 +5,11 @@
 | `schema.py` | Deterministic metadata schema (native JSON fields → normalized values, no regex/LLM) |
 | `ingest.py` | Loads Jira tickets into ChromaDB (`jira_tickets_v2`) and writes `vocab.json` |
 | `guardrail.py` | Entity linking → negation scope (spaCy or rules) → ChromaDB `where` filter + cleaned query |
-| `test_queries.jsonl` | 60 hand-labelled prompts (29 dev / 31 held-out) |
-| `run_eval.py` | Parser accuracy, filter-leak test, TF-IDF retrieval smoke test |
+| `test_queries.jsonl` | 71 hand-labelled prompts (29 dev / 31 held-out / 11 probe) |
+| `runeval.py` | Parser accuracy, filter-leak test, TF-IDF retrieval smoke test |
 | `agent.py` | Gemini ticket agent with `guardrail.py` preprocessing and enforced retrieval filters |
 | `chromadb_guide.txt` | Explanation of the ChromaDB data flow, metadata, filters, and project example |
-| `vocab.json`, `metadata.jsonl` | Generated vocabulary and per-ticket metadata |
+| `vocab.json` | Generated vocabulary (customers, components, regions, severity levels) |
 
 ## Setup
 ```bash
@@ -18,8 +18,8 @@ pip install chromadb spacy smolagents scikit-learn mcp
 python -m spacy download en_core_web_sm
 git clone https://github.com/onyx-dot-app/EnterpriseRAG-Bench   # contains generated_data/sources/jira (JSON)
 python ingest.py --jira EnterpriseRAG-Bench/generated_data/sources/jira
-python run_eval.py --engine rules --jira EnterpriseRAG-Bench/generated_data/sources/jira
-python run_eval.py --engine spacy --jira EnterpriseRAG-Bench/generated_data/sources/jira
+python runeval.py --engine rules --jira EnterpriseRAG-Bench/generated_data/sources/jira
+python runeval.py --engine spacy --jira EnterpriseRAG-Bench/generated_data/sources/jira
 ```
 
 ## Gemini agent
@@ -44,11 +44,11 @@ tool passes the preprocessed filter to ChromaDB and that excluded customer recor
 are absent from retrieval. Synthetic tests use deterministic embeddings or a
 mocked collection, so they do not invoke Gemini or touch the persistent `chroma_db`.
 
-To also run all 60 labeled prompts against the persistent `jira_tickets_v2`
+To also run all 71 labeled prompts against the persistent `jira_tickets_v2`
 collection (read-only), opt in from PowerShell:
 ```powershell
 $env:RUN_CHROMADB_REAL_DATA = "1"
-.\ai-guardrail\Scripts\python.exe -m unittest -v test_chromadb.PersistentChromaDBQueryTest
+.\ai-guardrail\Scripts\python.exe -m unittest -v test_chromadb.PersistentChromaDBQueryTest test_chromadb.PersistentCustomerExclusionTest
 ```
 
 This checks parser output against each prompt's labels, runs the generated query
@@ -65,10 +65,12 @@ r = g.process("Show P0 incidents in us-east, excluding BrightCart and NimbleDocs
 col.query(query_texts=[r.clean_query], where=r.where, n_results=10)
 ```
 
-The four prompts previously missed by the rules parser are now part of the development
-split. The rules engine passes all 60 current prompts; the spaCy engine has lower accuracy
-on the full set, so specify `engine="rules"` to reproduce the reported rules evaluation.
+The rules engine passes all 71 current prompts; the spaCy engine scores 68/71, so
+specify `engine="rules"` to reproduce the reported rules evaluation. Both were run on the
+full Jira corpus (6,120 files, 6,119 unique tickets after one duplicate ID).
 
-Note: the rule engine and evaluation were run on the full 6,120-ticket Jira corpus.
-`ingest.py` and the spaCy engine still need a first run on a machine with
-`chromadb` / `spacy` installed.
+The gold labels use the same customer keys as `schema.py`, so `runeval.py` cannot see a key
+mismatch. `PersistentCustomerExclusionTest` covers that: for every customer it sends
+"Show tickets excluding <name>" through the guardrail to the real collection and checks the
+result against the raw `customer_company` names in the source JSON. It runs under the same
+`RUN_CHROMADB_REAL_DATA=1` switch and needs the EnterpriseRAG-Bench Jira folder.
