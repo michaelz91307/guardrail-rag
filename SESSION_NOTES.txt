@@ -170,3 +170,65 @@ likely doesn't affect ranking. Chunking (item 4) fixes this.
 Switch to PostgreSQL+pgvector or Qdrant only for per-user access control, a shared
 multi-user server, or many millions of docs.
 Suggested next step: item 3 on Jira only.
+
+11. HALLUCINATION AND OVER-STRICT NEGATION (2026-11-18)
+Evidence: verify-artifacts/2026-11-18-strictness-probe/ (strictness_probe.py, strictness-probe-output.txt,
+  db_impact.py, db-impact-output.txt).
+Rerun: ai-guardrail/Scripts/python.exe -I <that folder>/strictness_probe.py <project root>
+Where hallucination can still get in (read from agent.py):
+- The input side is sound. Negation is parsed by code and enforced as a ChromaDB where filter,
+  so the model can't retrieve an excluded ticket.
+- The answer is never checked. run_with_guardrail passes the raw prompt to Gemini and prints
+  the reply as is. Gemini could name an excluded customer from its own knowledge or cite a
+  ticket key it never retrieved. The system prompt asks it not to; nothing enforces it.
+Over-strict probe: 24 prompts with negation on a verb or state (should exclude nothing),
+plus 6 real exclusions as controls.
+- rules: 2/24 false exclusions, 0/6 controls missed.
+  - "Without kvcache logs we can't debug BrightCart" -> excludes component kv_cache.
+    kvcache only modifies "logs".
+  - "Which NimbleDocs incidents weren't resolved quickly?" -> excludes status resolved.
+    The negation is on "quickly"; the tickets were resolved, slowly.
+  - Shared cause: the cue lands on an entity that only modifies another word.
+- spacy: 3/24 false exclusions, 1/6 controls missed.
+  - "Is kvcache not the root cause for the NimbleDocs outage?" -> excludes nimbledocs.
+  - "No one at BrightLedger has opened a sev0" -> excludes brightledger.
+  - "Find P0 incidents but not in us-east" -> us-east becomes an INCLUDE (reversed).
+    The 68/71 gold score hid this. Another point for dropping spaCy.
+Caveat: I wrote the 24 prompts knowing where the parser tends to fail. 2/24 shows the
+pattern exists; it is not an error rate.
+Why lean toward excluding less: the two failures cost different amounts. A false exclusion
+is silent. The tickets are gone and nothing downstream can bring them back. A missed
+exclusion can be caught by an answer check.
+Real-database check: the probe above only ran the parser on made-up prompts (real
+vocab.json, no ChromaDB, no Gemini). db_impact.py then ran each false-exclusion filter on
+the real jira_tickets_v2 collection (6,119 tickets) and compared it with a hand-written
+filter for what the prompt means. Output: db-impact-output.txt.
+  engine  prompt                                         should  wanted   unwanted
+                                                         return  removed  let in
+  rules   NimbleDocs incidents weren't resolved quickly      78        6        0
+  rules   Without kvcache logs ... BrightCart sev1s          83        1       31
+  spacy   No one at BrightLedger has opened a sev0            0        0      104
+  spacy   Is kvcache not the root cause ... NimbleDocs       78   78 all    6,041
+  spacy   Find P0 incidents but not in us-east               61   61 all      155
+- Rules over-exclusion is real but small: 6 of 78 and 1 of 83 wanted tickets removed.
+- NEW BUG: the plural "sev1s" is not recognized, so the sev1 filter is never applied.
+  It let in 31 BrightCart tickets that aren't sev1. That is bigger than the over-exclusion
+  in the same prompt (1 removed), and the parser-only probe could not show it.
+- spaCy failures are severe. Two return none of the wanted tickets. The BrightLedger one
+  is the worst: the right answer is "confirmed, none", but the filter offers 104 sev0
+  tickets from other customers that Gemini could present as the answer.
+- Limit: these counts are the pool each filter allows. The agent takes the top 3 per search,
+  so what Gemini would say was not measured. A live agent run on these prompts would show it.
+Plan (not started):
+0. Recognize plural severity and priority forms ("sev1s", "P0s") in the entity linker.
+1. Answer check in agent.py: every ticket key in the reply must be one the tool returned,
+   and the guardrail's entity linker run on the reply must find no excluded value.
+   Reject or flag otherwise.
+2. Exclude only on clear patterns: strong cues (exclude, excluding, except, leave out, other
+   than) or negation applied directly to the entity ("aren't X", "not in us-east").
+3. No exclusion when the entity modifies another noun ("kvcache logs") or the negation is on
+   a modifier ("resolved quickly"). Apply no filter and tell the user: "Not excluding kvcache.
+   Say 'exclude kvcache' if you meant that."
+4. Add the 30 probe prompts to the probe split in test_queries.jsonl, then rerun runeval
+   (71 + 30) and the probe after each change, so tightening and loosening are checked
+   against the same prompts.
