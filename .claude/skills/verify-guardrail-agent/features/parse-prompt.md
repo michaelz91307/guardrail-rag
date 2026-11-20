@@ -8,7 +8,7 @@
 - `parse-include` covers kept values for severity, priority, region and customer.
 - `parse-exception` treats `ignore everything except X` as an include of X.
 - `parse-nothing-lower` turns `nothing lower` into exclusions of the higher-numbered severities.
-- `parse-where` builds the `$and` of `$eq`/`$nin` clauses, with component and region as boolean flag fields.
+- `parse-where` builds the `$and` of `$eq`/`$nin` clauses, with component and region as `$contains`/`$not_contains` clauses on the `components` and `regions` lists.
 
 ## How to get to it (user POV)
 
@@ -20,7 +20,7 @@ Preconditions:
 
 - `doctor.py` passes the `imports` and `vocab` checks. Gemini is not needed.
 
-- **Default-style prompt.** Run `.\ai-guardrail\Scripts\python.exe guardrail.py "Find Sev1 Jira tickets, but exclude the kvcache component." > verify-artifacts\<run-id>\parse-kvcache.json`. The JSON has `exclude.component == ["kv_cache"]`, `include.severity == ["sev1"]`, and `where.$and` contains `{"comp__kv_cache": {"$eq": false}}`.
+- **Default-style prompt.** Run `.\ai-guardrail\Scripts\python.exe guardrail.py "Find Sev1 Jira tickets, but exclude the kvcache component." > verify-artifacts\<run-id>\parse-kvcache.json`. The JSON has `exclude.component == ["kv_cache"]`, `include.severity == ["sev1"]`, and `where.$and` contains `{"components": {"$not_contains": "kv_cache"}}`.
 - **Labeled set.** Every row of `test_queries.jsonl` has `q`, `exclude` and `include`. Parse a row's `q` and compare it against those labels. For the full set, `runeval.py --engine rules --jira EnterpriseRAG-Bench/generated_data/sources/jira` prints parser accuracy (section A). The README reports 60/60 for rules.
 - **Proof.** The saved JSON files, plus the expected labels quoted beside them.
 

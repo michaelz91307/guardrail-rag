@@ -281,3 +281,65 @@ New open issues:
   non-customer key so they never enter vocab["customers"].
 - Still open from section 11: items 1-4 (answer check, tighter negation, probe prompts in the
   gold set).
+
+13. SCHEMA V3: LIST FIELDS, HEADER FIELDS, ONE REBUILD (2026-11-20)
+Evidence: verify-artifacts/2026-11-20-schema-v3/ (REPORT.md has the full table; PLAN.md and
+  near-duplicates.md hold the approved plan and merge decisions).
+Rerun all checks: sh verify-artifacts/2026-11-20-schema-v3/run_checks.sh <label>
+Commits: a9b2c1c failing tests; d0a650f schema v3 and rebuild; 1e79dc3 failing tests for
+  common-word components; bdc5055 common-word rule. The notes and docs commit follows them.
+What changed and why:
+- Components and regions are list fields (components, regions) filtered with $contains and
+  $not_contains. Flags needed one key per component, so only 93 components (30+ tickets) were
+  stored. Now all 1,949 are kept. ChromaDB rejects an empty list, so 347 tickets store
+  regions ["unknown"].
+- Spellings merge: 62 singular/plural groups automatically (webhook into webhooks), plus the
+  approved reordered (A) and spelling (B) variants in COMPONENT_ALIASES. vocab.json lists every
+  spelling under component_forms, and the guardrail matches all of them.
+- SUP-1852 stored components as a JSON string. schema.py split it into letters "a" to "w". The
+  30-ticket cut had hidden this bug. Without the cut, "a" and "i" would link in every prompt.
+- New metadata: assignee, reporter, environment (raw text), sla_due_at, updated_at. The ticket
+  header the model sees now shows status, severity, priority, customer, assignee, reporter,
+  environment, created, updated, SLA due date and components. The 16 Jira metadata questions
+  ask for assignee (9), status (3), SLA due date (3) and environment (1). None of these was
+  visible before; all 16 are visible now (bench_questions.py header check).
+- The vendor/team names (Redwood Inference, Redwood Internal, internal-only, internal-finance,
+  internal-investigation) are in schema.NOT_A_CUSTOMER and become customer "unknown". They are
+  not in vocab.json. guardrail.NON_CUSTOMER_KEYS is deleted.
+- load_tickets keeps the latest-updated copy of a duplicated id. The stored INT-7832 copy was
+  already the latest, but only by file order. runeval now scores 6,119 records (was 6,120).
+- where clauses: one per field, ANDed; several values of one field ORed (tested).
+- Linker tie-break: on an exact tie a component loses to the other field. "staging" is both an
+  environment and a 1-ticket component, which broke gold row d08 after the cut was dropped.
+- Common-word rule: a single-word component in english_top10k.txt (123 of them) is excluded only
+  by a clear cue (exclude, except, other than, skip, ignore, leave out, ... and post cues) or
+  when the prompt calls it a component or service.
+Before / after (rules engine; before = 08dc2b3, after = bdc5055):
+  check                                before                      after
+  runeval, 76 prompts                  76/76, 0 leaks, 0/570       76/76, 0 leaks, 0/570
+  strictness probe                     2/24 false, 0/6 missed      3/24 false, 0/6 missed
+    (schema change alone: 4/24; the rule took it back to 3/24)
+  db_impact                            6 and 1 wanted removed      unchanged
+  bench_questions false exclusions     0/96                        0/96
+  expected docs passing filter         16/16 metadata, 65/65       unchanged
+  header shows asked field             not visible                 16/16
+  unit tests (all four files)          16 OK (3 files)             34 OK, 3 skipped
+  real-data tests                      OK                          OK
+  customers not linkable               7                           2
+  doctor                               6 PASS                      6 PASS
+  guardrail time per prompt            3.0 ms                      4.3 ms
+Live Gemini runs: qst_0029 (SLA due date) retrieved the expected doc and answered 2026-03-20,
+  matching gold. "exclude the kvcache component" returned 21 sev1 records, none with kv_cache,
+  0 leaks.
+Rollback: chroma_db_backup_2026-11-20/ plus the evidence folder's vocab.before.json, with code at 08dc2b3.
+Known gaps (for the future "couldn't apply / related components" notice):
+- Weak cues (not, no, n't, without) no longer exclude a common-word component: "Show tickets
+  without billing" excludes nothing. The notice should say so and suggest "exclude billing".
+- Excluding a root component such as webhooks does not exclude qualified names such as
+  webhook_delivery or webhook_proxy (group D kept separate). The notice should list them.
+New open issues:
+- "dashboard" is not in the top-10k list, so "can't access the dashboard" still excludes
+  dashboards (the extra probe false exclusion). The list is used exactly as approved.
+- spaCy is still unmeasured (Windows Application Control).
+- Still open from section 11: answer check, tighter negation for non-component fields
+  ("weren't resolved quickly"), probe prompts in the gold set.

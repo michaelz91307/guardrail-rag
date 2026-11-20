@@ -26,7 +26,7 @@ guide. It contains a "jira_tickets_v2" collection with 6,119 records.
 What is stored in each ticket's metadata
 ---------------------------------------
 Metadata is structured information used to filter tickets. It is separate from
-the searchable document text. In this schema there are 11 base metadata fields:
+the searchable document text. Each ticket has 18 metadata fields:
 
 - ticket_key: Original ticket key, such as "INT-330".
 - project: Project name normalized to lowercase with underscores, e.g.
@@ -39,36 +39,33 @@ the searchable document text. In this schema there are 11 base metadata fields:
   "brightcart"; absent/unusable customer names become "unknown".
 - customer_tier: Normalized customer tier, such as "enterprise", or "unknown".
 - env_tier: One environment category: "prod", "staging", "dev", or "unknown".
-- created_at: Creation date string, or "unknown" if missing.
+- created_at, updated_at: Date strings, or "unknown" if missing.
 - source_type: Set to "jira".
+- assignee, reporter: Names as written in the ticket.
+- environment: The raw environment text, e.g. "prod | us-east-1".
+- sla_due_at: SLA due date as written (usually "2026-03-12"), or "unknown".
+- components: List of normalized component names, e.g. ["api_gateway", "kv_cache"].
+- regions: List of normalized regions, e.g. ["eu-west", "us-east"].
 
-These are scalar values, not arrays or boolean flags. For example, severity is
-stored as severity="sev2", not as sev1=false / sev2=true. Environment is a
-separate concept from region: env_tier describes the deployment stage, while
-region describes a geographic location. The schema derives env_tier from the
-ticket's environment field; for example, "prod us-east" yields env_tier="prod".
+Every field except components and regions holds one value. For example, severity
+is stored as severity="sev2". Environment is a separate concept from region:
+env_tier describes the deployment stage, while regions describe geographic
+locations. The schema derives env_tier from the ticket's environment field; for
+example, "prod us-east" yields env_tier="prod".
 
-Regions and components use boolean flags. A region can be multiple when the
-source fields contain multiple recognized locations: each recognized region
-gets its own flag, and more than one flag can be true on one ticket. For
-example:
-  region__us_east: true
-  region__eu_west: true
+components and regions are lists, because a ticket can have several. Filters use
+{"regions": {"$contains": "us-east"}} and {"components": {"$not_contains":
+"kv_cache"}}. ChromaDB rejects an empty list, so a ticket with no recognized region
+stores regions=["unknown"].
 
-A ticket not associated with a particular known region has that region's flag
-set to false. Filters check a flag with, for example,
-{"region__us_east": {"$eq": true}}. Components use the same pattern, e.g.
-comp__api_gateway=true.
+Every component in the corpus is kept (1,949 names). Spellings of one component
+are merged: singular and plural ("webhook", "webhooks"), reordered words
+("go_sdk", "sdk_go") and spelling variants ("statuspage", "status_page").
+vocab.json lists the spellings under component_forms.
 
 Important limitation: the current schema finds regions from the ticket's
 affected_regions field and its environment field. It does not scan the
-description for regions. Component flags are created only for components that
-meet the vocabulary frequency threshold, so a ticket can mention a component
-without having a true component flag if that component is not in the vocabulary.
-
-The current vocab.json produces 10 region flags and 93 component flags, in
-addition to the 11 base fields. Thus each ingested ticket has 114 metadata
-fields. The flags are scalar booleans, not arrays.
+description for regions.
 
 Example: the tagged ticket INT-330
 ----------------------------------
@@ -88,13 +85,18 @@ After normalization, the base fields include:
   customer: "unknown"
   customer_tier: "unknown"
   env_tier: "prod"
+  environment: "prod us-east"
+  assignee: "Priya Natarajan"
+  reporter: "Jordan Blake"
   created_at: "2026-02-12"
+  updated_at: "2026-02-14"
+  sla_due_at: "unknown"
+  components: ["private_installer", "upgrade_rollback"]
+  regions: ["us-east"]
   source_type: "jira"
 
-Its region flags include region__us_east=true. Although "eu-west" appears in
-the description, this schema does not extract it from description text, so
-region__eu_west is false. Neither listed component is in this corpus's
-frequency-filtered component vocabulary, so neither has a true component flag.
+Although "eu-west" appears in the description, this schema does not extract it
+from description text, so regions does not contain "eu-west".
 
 Example from this project
 -------------------------
@@ -114,7 +116,7 @@ The generated ChromaDB filter is:
     "$and": [
       {"customer": {"$nin": ["brightcart", "nimbledocs"]}},
       {"priority": {"$eq": "p0"}},
-      {"region__us_east": {"$eq": true}}
+      {"regions": {"$contains": "us-east"}}
     ]
   }
 

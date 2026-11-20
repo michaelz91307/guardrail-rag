@@ -1,5 +1,27 @@
 # Change Log
 
+## 2026-11-20: Schema v3 (list fields, header fields) and rebuild
+
+Notes: `SESSION_NOTES.txt` section 13. Report: `verify-artifacts/2026-11-20-schema-v3/REPORT.md`.
+
+- `schema.py`: components and regions are lists filtered with `$contains`/`$not_contains`.
+  Every component is kept (1,949, was 93). Singular/plural and approved variant spellings merge
+  (`component_forms` in vocab.json). SUP-1852's string components are parsed. New fields:
+  assignee, reporter, environment, sla_due_at, updated_at. Vendor/team names map to no customer.
+  A duplicated id keeps the latest-updated copy.
+- `guardrail.py`: list clauses, with one clause per field ANDed and values of one field ORed.
+  A component loses an exact tie with another field. A common-word component (in
+  `english_top10k.txt`) is excluded only on a clear cue. `FLAG_FIELDS` and `NON_CUSTOMER_KEYS`
+  removed.
+- `agent.py`: the ticket header shows status, priority, assignee, reporter, environment, dates
+  and SLA due date.
+- `runeval.py`, `benchmark_agent.py`, `ingest.py` (recreates the collection), tests
+  (`test_schema.py` new), docs and skill docs updated. `vocab.json` and `chroma_db` rebuilt.
+
+Verification: rules runeval 76/76, 0 leaks; strictness probe 3/24 (was 2/24); 0/96 benchmark
+false exclusions; header shows the asked field for 16/16 metadata questions; 34 unit tests and
+the real-data tests pass; doctor passes; live SLA question answered correctly.
+
 ## 2026-11-20: Plural levels and non-customer stop-list
 
 Notes: `SESSION_NOTES.txt` section 12.
