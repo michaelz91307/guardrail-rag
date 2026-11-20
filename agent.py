@@ -37,6 +37,14 @@ def format_ticket(document, metadata):
     return f"[{metadata.get('ticket_key', 'unknown')} | {' | '.join(fields)}]\n{document}"
 
 
+def describe(result):
+    """Readable lines for the user: what is excluded, then each exclusion not applied."""
+    excluded = [f"{fld} {v}" for fld, vals in result.exclude.items() for v in vals]
+    lines = [f"[GUARDRAIL] Excluding: {', '.join(excluded) or 'nothing'}"]
+    lines += [f"[GUARDRAIL] Not applied: {n['message']}" for n in result.not_applied]
+    return lines
+
+
 def build_retrieval_tool(collection, where, retrieval_query=None):
     # The guardrail's cleaned query seeds the first search only; later calls use
     # the model's own query so it can refine instead of re-fetching the same tickets.
@@ -136,12 +144,14 @@ def main():
 
         print(f"\n[GUARDRAIL] Exclusions: {result.exclude}")
         print(f"[GUARDRAIL] Inclusions: {result.include}")
+        print(*describe(result), sep="\n")
         guarded_response = run_with_guardrail(collection, result, model)
         print("\n[WITH GUARDRAIL]\n", guarded_response)
         return
 
     print(f"\n[GUARDRAIL] Exclusions: {result.exclude}")
     print(f"[GUARDRAIL] Inclusions: {result.include}")
+    print(*describe(result), sep="\n")
     response = run_with_guardrail(collection, result, model)
     print("\nFinal Answer:\n", response)
 

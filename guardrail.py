@@ -35,13 +35,15 @@ STRONG_PRE_CUES = [
     "not including", "not involving", "anything but", "none from", "outside of",
     "except for", "other than", "aside from", "apart from", "rather than", "instead of",
     "leave out", "leaving out", "filter out", "filtering out", "exclude", "excludes", "excluding",
-    "except", "without", "besides", "ignore", "ignoring", "skip", "skipping", "omit", "omitting",
+    "except", "besides", "ignore", "ignoring", "skip", "skipping", "omit", "omitting",
     "minus", "but not", "and not", "nor", "everything but", "all but",
 ]
-# Weak cues: generic negators. They only scope over a mention when nothing but
-# connector words / inclusion verbs sit between the cue and the mention, so
-# "streaming is not working for Acme" does NOT exclude Acme.
-WEAK_PRE_CUES = ["not", "n't", "no", "never", "don't", "do not", "doesn't", "shouldn't"]
+# Weak cues: generic negators. They exclude a mention only when the negation applies to it
+# directly: nothing but connector words / inclusion verbs sit between the cue and the mention,
+# and the word after it ends the phrase (see FOLLOWERS). So "streaming is not working for Acme"
+# and "without kvcache logs" exclude nothing.
+WEAK_PRE_CUES = ["not", "n't", "no", "never", "don't", "do not", "doesn't", "shouldn't", "without",
+                 "nothing"]
 # Auxiliary before a weak cue. "do" negates the verb that follows, so it only excludes
 # when an inclusion verb comes before the mention ("don't show X", not "why doesn't X work").
 # A copula after a wh-word is an inverted question ("why isn't X working"), not an exclusion.
@@ -71,6 +73,21 @@ CONNECTORS = {
     "severity", "priority", "status", "team", "s", "'s", "either", "both", "even", "please",
 }
 TERMINATORS = {"but", "only", "just", ".", ";", "?", "!", ":", "while", "whereas", "then", "instead"}
+# Words that may follow a mention negated by a weak cue: the phrase ends, or the mention names
+# the records ("no BrightCart issues"). Any other word means the mention modifies it ("kvcache
+# logs") or is itself modified ("resolved quickly"), so the negation is not about the mention.
+FOLLOWERS = (CONNECTORS - {"the", "a", "an", "any", "anything", "all", "either", "both", "even",
+                           "those", "these"}) | TERMINATORS | {
+    "bug", "bugs", "problem", "problems", "outage", "outages", "plan", "plans", "tier", "tiers"}
+NON_PREFIX = re.compile(r"\bnon[\s\-]?$", re.I)
+# "no customers other than X", "nothing but sev0", "ignore everything except X": X is the only
+# value wanted, so it becomes an include.
+ONLY_PHRASE = re.compile(
+    r"\b(?:(?:ignore|omit|skip|exclude)\s+everything|no(?:\s+one)?|none|nothing|nobody)"
+    r"(?:\s+[a-z]+){0,2}?\s+(?:except(?:\s+for)?|but|other\s+than|besides|apart\s+from|aside\s+from)\s+",
+    re.I)
+# "not just for BrightCart" widens the search: BrightCart is neither a filter nor an exclusion.
+NOT_JUST = re.compile(r"\bnot\s+(just|only)\b", re.I)
 
 # "s?" accepts plurals: "sev1s", "P0s", "priority-2s".
 LEVEL_PATTERNS = [
@@ -121,6 +138,9 @@ class GuardrailResult:
     where: dict | None = None
     engine: str = "rules"
     trace: list = field(default_factory=list)
+    # exclusions the prompt hinted at but the guardrail did not apply, each
+    # {"kind": weak_cue | unmatched | related | not_just, "field", "value", "text", "message"}
+    not_applied: list = field(default_factory=list)
 
 
 # ----------------------------------------------------------------------------
@@ -213,6 +233,9 @@ class Guardrail:
     def _scope_rules(self, text, mentions):
         toks = self._tokens(text)
         neg_idx, spans, trace = set(), [], []
+        # blocked: weak-cue mentions failing the follower rule; common: common-word components a
+        # weak cue would have excluded; unmatched: capitalized names a cue negates but nothing links
+        notes = {"blocked": set(), "common": set(), "unmatched": []}
 
         def mention_at(pos):
             for i, m in enumerate(mentions):
@@ -220,12 +243,32 @@ class Guardrail:
                     return i
             return None
 
+        def next_word(pos):
+            return next((t[0] for t in toks if t[1] >= pos), None)
+
+        def plain_common(mi):
+            m = mentions[mi]
+            return (m.field == "component" and m.value in self._common
+                    and not COMPONENT_CONTEXT.match(text, m.end))
+
+        def capital_run(k):
+            words = []
+            while k < len(toks) and mention_at(toks[k][1]) is None and text[toks[k][1]].isupper():
+                words.append(text[toks[k][1]:toks[k][2]])
+                k += 1
+            return " ".join(words)
+
         def scan_forward(cue_end, strong, need_verb=False):
             i = next((k for k, t in enumerate(toks) if t[1] >= cue_end), len(toks))
             got, slack, last_end, after_prep = [], (4 if strong else 0), cue_end, False
             while i < len(toks):
                 w, s, e = toks[i]
                 mi = mention_at(s)
+                if mi is not None and not strong and plain_common(mi):
+                    # a weak cue reads a common-word component as a plain word ("can't access")
+                    if not got and next_word(mentions[mi].end) in FOLLOWERS | {None}:
+                        notes["common"].add(mi)
+                    break
                 if mi is not None:
                     if need_verb and not got:
                         break
@@ -252,11 +295,17 @@ class Guardrail:
                     after_prep = after_prep or w in SCOPE_PREPS
                     i += 1
                     continue
+                if (strong or after_prep) and text[s].isupper():
+                    notes["unmatched"].append(capital_run(i))
+                    break
                 if not got and slack > 0:
                     slack -= 1
                     i += 1
                     continue
                 break
+            if got and not strong and next_word(last_end) not in FOLLOWERS | {None}:
+                notes["blocked"].update(got)
+                return [], last_end
             return got, last_end
 
         def scan_backward(cue_start):
@@ -299,7 +348,7 @@ class Guardrail:
             got, end = scan_forward(e, strong=strong, need_verb=need_verb)
             if got:
                 neg_idx.update(got); spans.append((s, end)); trace.append(f"cue '{c}'")
-        return neg_idx, spans, trace
+        return neg_idx, spans, trace, notes
 
     # ---------------- 2b. negation scope: spaCy dependency engine ----------------
     def _scope_spacy(self, text, mentions):
@@ -446,31 +495,43 @@ class Guardrail:
         mentions = self.link_entities(query)
         if engine == "spacy":
             neg_idx, spans, trace = self._scope_spacy(query, mentions)
+            notes = {"blocked": set(), "common": set(), "unmatched": []}
         else:
-            neg_idx, spans, trace = self._scope_rules(query, mentions)
+            neg_idx, spans, trace, notes = self._scope_rules(query, mentions)
+        not_applied = []
 
-        exception_phrase = re.search(
-            r"\b(?:ignore|omit|skip|exclude)\s+everything\s+(?:except|but)\s+",
-            query,
-            re.I,
-        )
-        if exception_phrase:
-            exception_mentions = {
-                i for i, mention in enumerate(mentions)
-                if mention.start >= exception_phrase.end()
-            }
-            if exception_mentions:
-                neg_idx.difference_update(exception_mentions)
-                spans = [
-                    (start, end) for start, end in spans
-                    if not any(
-                        mentions[i].start < end and mentions[i].end > start
-                        for i in exception_mentions
-                    )
-                ]
-                first_mention = min(mentions[i].start for i in exception_mentions)
-                spans.append((exception_phrase.start(), first_mention))
-                trace.append("inclusive 'everything except' construction")
+        def notice(kind, m, message):
+            not_applied.append({"kind": kind, "field": m.field, "value": m.value, "text": m.text,
+                                "message": message})
+
+        for i, m in enumerate(mentions):                  # "non-BrightCart"
+            prefix = NON_PREFIX.search(query, 0, m.start)
+            if prefix:
+                neg_idx.add(i)
+                spans.append((prefix.start(), m.end))
+                trace.append(f"prefix 'non-' on '{m.text}'")
+
+        only = ONLY_PHRASE.search(query)
+        if only:
+            only_mentions = {i for i, m in enumerate(mentions) if m.start >= only.end()}
+            if only_mentions:
+                neg_idx.difference_update(only_mentions)
+                spans = [(start, end) for start, end in spans
+                         if not any(mentions[i].start < end and mentions[i].end > start
+                                    for i in only_mentions)]
+                first_mention = min(mentions[i].start for i in only_mentions)
+                spans.append((only.start(), first_mention))
+                trace.append("'no ... other than X' means only X")
+
+        widened = set()                                   # "not just for BrightCart"
+        nj = NOT_JUST.search(query)
+        if nj and not re.search(r"\bbut\b", query[nj.end():], re.I):
+            stop = re.search(r"[,.;:?!]", query[nj.end():])
+            limit = nj.end() + stop.start() if stop else len(query)
+            widened = {i for i, m in enumerate(mentions) if nj.end() <= m.start < limit}
+            for i in sorted(widened, key=lambda i: mentions[i].start):
+                notice("not_just", mentions[i],
+                       f"Not filtering on {mentions[i].text}: 'not {nj.group(1).lower()}' widens the search.")
 
         clear = [s for s, _, _ in self._find_cues(query, CLEAR_CUES + POST_CUES)]
         dropped = {i for i in neg_idx
@@ -484,10 +545,19 @@ class Guardrail:
             spans = [sp for sp in spans if not inside(sp, dropped) or inside(sp, neg_idx)]
             trace.extend(f"common word '{mentions[i].text}' not excluded: no clear cue"
                          for i in sorted(dropped))
+        for i in sorted(notes["blocked"] | notes["common"] | dropped, key=lambda i: mentions[i].start):
+            t = mentions[i].text
+            notice("weak_cue", mentions[i], f"Not excluding {t}. Say 'exclude {t}' if you meant that.")
+        for name in notes["unmatched"]:
+            not_applied.append({"kind": "unmatched", "field": None, "value": None, "text": name,
+                                "message": f"Couldn't match '{name}' to a known customer, region or "
+                                           "component, so nothing was excluded for it."})
 
         exclude, include = {}, {}
+        unclear = (notes["blocked"] | widened) - neg_idx   # neither a filter nor an exclusion
         for i, m in enumerate(mentions):
-            (exclude if i in neg_idx else include).setdefault(m.field, set()).add(m.value)
+            if i not in unclear:
+                (exclude if i in neg_idx else include).setdefault(m.field, set()).add(m.value)
         if re.search(r"\bnothing\s+lower\b", query, re.I):
             explicit_severity = [
                 int(m.value[3:])
@@ -512,6 +582,14 @@ class Guardrail:
                 del include[fld]
         exclude = {k: sorted(v) for k, v in exclude.items()}
         include = {k: sorted(v) for k, v in include.items()}
+        for c in exclude.get("component", []):
+            related = self.related_components(c)
+            if related:
+                more = f" and {len(related) - 5} more" if len(related) > 5 else ""
+                not_applied.append({
+                    "kind": "related", "field": "component", "value": c, "text": c,
+                    "message": f"Excluded {c} only. Related components still included: "
+                               f"{', '.join(related[:5])}{more}. Say 'exclude {related[0]}' to add one."})
 
         clean = query
         for s, e in sorted(spans, reverse=True):   # drop negated span before embedding
@@ -523,7 +601,15 @@ class Guardrail:
                 clean = clean[:mentions[i].start] + clean[mentions[i].end:]
             clean = self._tidy(clean)
         return GuardrailResult(query, clean or query, exclude, include,
-                               self.to_where(exclude, include), engine, trace)
+                               self.to_where(exclude, include), engine, trace, not_applied)
+
+    def related_components(self, component: str) -> list[str]:
+        """Longer component names containing this one as whole words: webhooks -> webhook_delivery."""
+        def words(name):
+            return [w[:-1] if w.endswith("s") and len(w) > 3 else w for w in name.split("_")]
+        root, n = words(component), len(words(component))
+        return sorted(c for c in self.vocab["components"] if c != component
+                      and any(words(c)[k:k + n] == root for k in range(len(words(c)) - n + 1)))
 
 
 if __name__ == "__main__":

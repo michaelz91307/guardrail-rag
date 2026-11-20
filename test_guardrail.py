@@ -150,7 +150,7 @@ class NotAppliedTest(unittest.TestCase):
 
     def test_clean_prompts_have_no_notices(self):
         for prompt in ("Show sev0 tickets, excluding BrightCart",
-                       "Skip billing tickets and show me auth failures",
+                       "Show sev1 tickets, leave out NimbleDocs and BrightCart",
                        "BrightCart can't access the dashboard, show their tickets",
                        "Why doesn't BrightCart get alerts?"):
             with self.subTest(prompt=prompt):

@@ -118,7 +118,7 @@ def main():
         "agent_status": status,
         "guardrail_engine": parsed.engine,
         "guardrail": {"exclude": g.exclude, "include": g.include, "where": g.where,
-                      "clean_query": g.clean_query},
+                      "clean_query": g.clean_query, "not_applied": g.not_applied},
         "retrievals": calls,
         "guarded_retrieval_count": sum(c["guarded"] for c in calls),
         "guarded_leaks": guarded_leaks,
