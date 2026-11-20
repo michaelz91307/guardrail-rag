@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 # ----------------------------------------------------------------------------
 # Lexicons
@@ -91,6 +92,15 @@ TIER_PATTERNS = [(r"\bdedicated[\s\-](?:tier|customers?|plan)\b", "dedicated"),
 INCLUDE_FIELDS = {"customer", "severity", "priority", "status", "region", "customer_tier"}
 # Guardrail field -> list-valued metadata key, filtered with $contains / $not_contains.
 LIST_FIELDS = {"region": "regions", "component": "components"}
+# A single-word component that is a common English word ("billing", "logs") is excluded only
+# by one of these cues, or when the prompt calls it a component or service. "not", "no", "n't"
+# and "without" usually negate a verb or a different noun ("without kvcache logs").
+CLEAR_CUES = ["not including", "not involving", "anything but", "none from", "outside of",
+              "except for", "other than", "aside from", "apart from", "leave out", "leaving out",
+              "filter out", "filtering out", "exclude", "excludes", "excluding", "except", "ignore",
+              "ignoring", "skip", "skipping", "omit", "omitting", "everything but", "all but"]
+COMPONENT_CONTEXT = re.compile(r"\s+(?:components?|services?)\b", re.I)
+COMMON_WORDS = set(Path(__file__).with_name("english_top10k.txt").read_text(encoding="utf-8").split())
 
 
 @dataclass
@@ -119,6 +129,8 @@ class Guardrail:
         self.vocab = vocab
         self.apply_includes = apply_includes
         self._patterns = self._compile(vocab)
+        self._common = {c for c in vocab["components"] if "_" not in c
+                        and (c in COMMON_WORDS or (c.endswith("s") and c[:-1] in COMMON_WORDS))}
         self.nlp = None
         if engine in ("auto", "spacy"):
             try:
@@ -459,6 +471,19 @@ class Guardrail:
                 first_mention = min(mentions[i].start for i in exception_mentions)
                 spans.append((exception_phrase.start(), first_mention))
                 trace.append("inclusive 'everything except' construction")
+
+        clear = [s for s, _, _ in self._find_cues(query, CLEAR_CUES + POST_CUES)]
+        dropped = {i for i in neg_idx
+                   if mentions[i].field == "component" and mentions[i].value in self._common
+                   and not COMPONENT_CONTEXT.match(query, mentions[i].end)
+                   and not any(a <= c < b for a, b in spans if a <= mentions[i].start < b
+                               for c in clear)}
+        if dropped:
+            neg_idx -= dropped
+            inside = lambda span, idx: any(span[0] <= mentions[i].start < span[1] for i in idx)
+            spans = [sp for sp in spans if not inside(sp, dropped) or inside(sp, neg_idx)]
+            trace.extend(f"common word '{mentions[i].text}' not excluded: no clear cue"
+                         for i in sorted(dropped))
 
         exclude, include = {}, {}
         for i, m in enumerate(mentions):

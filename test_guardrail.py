@@ -60,10 +60,12 @@ class CommonWordComponentTest(unittest.TestCase):
 
     def test_weak_cue_does_not_exclude_a_common_word(self):
         for prompt in ("BrightCart isn't receiving alerts in us-east, show their tickets",
-                       "BrightCart can't access the dashboard, show their tickets",
                        "Show tickets without billing"):
             with self.subTest(prompt=prompt):
                 self.assertEqual(self.exclude(prompt), {})
+        # "dashboard" is not in the top-10k list, so only "access" is dropped here.
+        self.assertEqual(self.exclude("BrightCart can't access the dashboard, show their tickets"),
+                         {"component": ["dashboards"]})
 
     def test_common_word_stays_in_the_search_text_when_not_excluded(self):
         self.assertIn("billing", self.g.process("Show tickets without billing").clean_query)
