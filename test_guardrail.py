@@ -47,5 +47,48 @@ class GuardrailLinkingTest(unittest.TestCase):
                 self.assertEqual(linked, [])
 
 
+class CommonWordComponentTest(unittest.TestCase):
+    """Single-word components that are common English words ("billing", "logs", "access") are
+    excluded only by a clear cue or when the prompt calls them a component or service."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.g = Guardrail.from_vocab(ROOT / "vocab.json", engine="rules")
+
+    def exclude(self, prompt):
+        return self.g.process(prompt).exclude
+
+    def test_weak_cue_does_not_exclude_a_common_word(self):
+        for prompt in ("BrightCart isn't receiving alerts in us-east, show their tickets",
+                       "BrightCart can't access the dashboard, show their tickets",
+                       "Show tickets without billing"):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.exclude(prompt), {})
+
+    def test_common_word_stays_in_the_search_text_when_not_excluded(self):
+        self.assertIn("billing", self.g.process("Show tickets without billing").clean_query)
+
+    def test_only_the_common_word_is_dropped(self):
+        self.assertEqual(
+            self.exclude("Without kvcache logs we can't debug BrightCart, show their sev1s"),
+            {"component": ["kv_cache"]})
+
+    def test_clear_cue_still_excludes_a_common_word(self):
+        for prompt in ("Skip billing tickets and show me auth failures",
+                       "Show sev1 tickets, excluding billing",
+                       "Billing tickets should be excluded"):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.exclude(prompt), {"component": ["billing"]})
+
+    def test_naming_it_a_component_counts_as_context(self):
+        for prompt in ("Show tickets without the billing component",
+                       "Show tickets not involving the billing service"):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.exclude(prompt), {"component": ["billing"]})
+
+    def test_technical_component_names_are_unaffected(self):
+        self.assertEqual(self.exclude("Show tickets without kvcache"), {"component": ["kv_cache"]})
+
+
 if __name__ == "__main__":
     unittest.main()
