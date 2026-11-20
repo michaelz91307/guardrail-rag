@@ -74,3 +74,42 @@
 {"id":"p14","split":"probe","cat":"plural","q":"Show BrightCart tickets, excluding sev3s","exclude":{"severity":["sev3"]},"include":{"customer":["brightcart"]}}
 {"id":"p15","split":"probe","cat":"stoplist","q":"sev1 incidents on redwood-inference infrastructure excluding BrightCart","exclude":{"customer":["brightcart"]},"include":{"severity":["sev1"]}}
 {"id":"p16","split":"probe","cat":"stoplist","q":"Show internal-only sev0 tickets","exclude":{},"include":{"severity":["sev0"]}}
+{"id":"p17","split":"probe","cat":"neg-verb","q":"Why doesn't BrightCart get alerts?","exclude":{},"include":{"customer":["brightcart"]}}
+{"id":"p18","split":"probe","cat":"neg-verb","q":"BrightCart isn't receiving alerts in us-east, show their tickets","exclude":{},"include":{"customer":["brightcart"],"region":["us-east"]}}
+{"id":"p19","split":"probe","cat":"neg-verb","q":"Show tickets where kvcache did not recover after restart","exclude":{},"include":{}}
+{"id":"p20","split":"probe","cat":"neg-modifier","q":"Which NimbleDocs incidents weren't resolved quickly?","exclude":{},"include":{"customer":["nimbledocs"]}}
+{"id":"p21","split":"probe","cat":"neg-verb","q":"Find Sev1 tickets for BrightCart that don't have a fix yet","exclude":{},"include":{"severity":["sev1"],"customer":["brightcart"]}}
+{"id":"p22","split":"probe","cat":"neg-verb","q":"Show BrightCart tickets that were not escalated","exclude":{},"include":{"customer":["brightcart"]}}
+{"id":"p23","split":"probe","cat":"neg-verb","q":"Not sure if it's kvcache, show sev0 tickets for BrightCart","exclude":{},"include":{"severity":["sev0"],"customer":["brightcart"]}}
+{"id":"p24","split":"probe","cat":"neg-verb","q":"Show P0 incidents in us-east that never got a root cause","exclude":{},"include":{"priority":["p0"],"region":["us-east"]}}
+{"id":"p25","split":"probe","cat":"neg-noun","q":"List BrightLedger tickets with no customer response","exclude":{},"include":{"customer":["brightledger"]}}
+{"id":"p26","split":"probe","cat":"neg-verb","q":"Show tickets about kvcache not evicting entries","exclude":{},"include":{}}
+{"id":"p27","split":"probe","cat":"neg-verb","q":"Why is NimbleDocs not able to log in?","exclude":{},"include":{"customer":["nimbledocs"]}}
+{"id":"p28","split":"probe","cat":"neg-not-just","q":"Show sev1 tickets, not just for BrightCart","exclude":{},"include":{"severity":["sev1"]}}
+{"id":"p29","split":"probe","cat":"neg-verb","q":"BrightCart can't access the dashboard, show their tickets","exclude":{},"include":{"customer":["brightcart"]}}
+{"id":"p30","split":"probe","cat":"neg-verb","q":"Show tickets where us-east failover didn't trigger","exclude":{},"include":{"region":["us-east"]}}
+{"id":"p31","split":"probe","cat":"neg-verb","q":"Did NimbleDocs never report a sev0?","exclude":{},"include":{"customer":["nimbledocs"],"severity":["sev0"]}}
+{"id":"p32","split":"probe","cat":"neg-verb","q":"Show BrightCart tickets, I don't care which region","exclude":{},"include":{"customer":["brightcart"]}}
+{"id":"p33","split":"probe","cat":"neg-verb","q":"No one at BrightLedger has opened a sev0, can you confirm?","exclude":{},"include":{"customer":["brightledger"],"severity":["sev0"]}}
+{"id":"p34","split":"probe","cat":"neg-verb","q":"Show BrightCart tickets that nobody triaged","exclude":{},"include":{"customer":["brightcart"]}}
+{"id":"p35","split":"probe","cat":"neg-not-only","q":"Not only BrightCart but also NimbleDocs: show sev0 tickets","exclude":{},"include":{"customer":["brightcart","nimbledocs"],"severity":["sev0"]}}
+{"id":"p36","split":"probe","cat":"neg-verb","q":"Nothing works for BrightCart in us-east, what happened?","exclude":{},"include":{"customer":["brightcart"],"region":["us-east"]}}
+{"id":"p37","split":"probe","cat":"neg-noun","q":"Is kvcache not the root cause for the NimbleDocs outage?","exclude":{},"include":{"customer":["nimbledocs"]}}
+{"id":"p38","split":"probe","cat":"neg-noun","q":"Show tickets where BrightCart was not the only affected customer","exclude":{},"include":{"customer":["brightcart"]}}
+{"id":"p39","split":"probe","cat":"neg-modifier","q":"Without kvcache logs we can't debug BrightCart, show their sev1s","exclude":{},"include":{"customer":["brightcart"],"severity":["sev1"]}}
+{"id":"p40","split":"probe","cat":"neg-verb","q":"BrightLedger hasn't heard back, list their open tickets","exclude":{},"include":{"customer":["brightledger"]}}
+{"id":"p41","split":"probe","cat":"control","q":"Show sev0 tickets, excluding BrightCart","exclude":{"customer":["brightcart"]},"include":{"severity":["sev0"]}}
+{"id":"p42","split":"probe","cat":"control","q":"Show sev1 tickets from customers who aren't NimbleDocs","exclude":{"customer":["nimbledocs"]},"include":{"severity":["sev1"]}}
+{"id":"p43","split":"probe","cat":"control","q":"Find P0 incidents but not in us-east","exclude":{"region":["us-east"]},"include":{"priority":["p0"]}}
+{"id":"p44","split":"probe","cat":"control","q":"Show kvcache tickets, leave out BrightLedger","exclude":{"customer":["brightledger"]},"include":{}}
+{"id":"p45","split":"probe","cat":"control","q":"Don't show BrightCart tickets, just sev0 incidents","exclude":{"customer":["brightcart"]},"include":{"severity":["sev0"]}}
+{"id":"p46","split":"probe","cat":"control","q":"Everything but BrightCart in us-east","exclude":{"customer":["brightcart"]},"include":{"region":["us-east"]}}
+{"id":"p47","split":"probe","cat":"control","q":"no BrightCart tickets","exclude":{"customer":["brightcart"]},"include":{}}
+{"id":"p48","split":"probe","cat":"control","q":"tickets not from BrightCart","exclude":{"customer":["brightcart"]},"include":{}}
+{"id":"p49","split":"probe","cat":"control","q":"non-BrightCart customers","exclude":{"customer":["brightcart"]},"include":{}}
+{"id":"p50","split":"probe","cat":"control","q":"nothing from NimbleDocs","exclude":{"customer":["nimbledocs"]},"include":{}}
+{"id":"p51","split":"probe","cat":"control","q":"show incidents, not the kvcache ones","exclude":{"component":["kv_cache"]},"include":{}}
+{"id":"p52","split":"probe","cat":"control","q":"anything but sev3","exclude":{"severity":["sev3"]},"include":{}}
+{"id":"p53","split":"probe","cat":"inverse","q":"No customers other than BrightCart","exclude":{},"include":{"customer":["brightcart"]}}
+{"id":"p54","split":"probe","cat":"inverse","q":"Nothing but sev0 tickets","exclude":{},"include":{"severity":["sev0"]}}
+{"id":"p55","split":"probe","cat":"control","q":"show sev1 incidents, not BrightCart issues","exclude":{"customer":["brightcart"]},"include":{"severity":["sev1"]}}

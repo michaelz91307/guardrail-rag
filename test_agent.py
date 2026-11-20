@@ -12,11 +12,12 @@ from smolagents.models import (
 
 from agent import (
     build_retrieval_tool,
+    describe,
     run_with_guardrail,
     run_without_guardrail,
 )
 from benchmark_agent import measure_retrievals
-from guardrail import Guardrail
+from guardrail import Guardrail, GuardrailResult
 from schema import build_vocab, to_record
 from test_support import DeterministicEmbeddingFunction, ticket
 
@@ -67,6 +68,22 @@ class ScriptedModel:
                 )
             ],
         )
+
+
+class DescribeGuardrailTest(unittest.TestCase):
+    def test_lists_applied_exclusions_then_notices(self):
+        result = GuardrailResult(
+            "q", "q", exclude={"customer": ["brightcart"], "component": ["dashboards"]},
+            not_applied=[{"kind": "weak_cue", "field": "component", "value": "billing",
+                          "text": "billing",
+                          "message": "Not excluding billing. Say 'exclude billing' if you meant that."}])
+        self.assertEqual(describe(result), [
+            "[GUARDRAIL] Excluding: customer brightcart, component dashboards",
+            "[GUARDRAIL] Not applied: Not excluding billing. Say 'exclude billing' if you meant that.",
+        ])
+
+    def test_says_nothing_is_excluded(self):
+        self.assertEqual(describe(GuardrailResult("q", "q")), ["[GUARDRAIL] Excluding: nothing"])
 
 
 class AgentGuardrailTest(unittest.TestCase):
