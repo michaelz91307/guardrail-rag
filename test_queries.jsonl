@@ -69,3 +69,8 @@
 {"id":"p09","split":"probe","cat":"weak","q":"Don't show BrightCart, list Sev0 in us-east","exclude":{"customer":["brightcart"]},"include":{"severity":["sev0"],"region":["us-east"]}}
 {"id":"p10","split":"probe","cat":"mixed","q":"Ignore everything but BrightCart and show Sev0","exclude":{},"include":{"customer":["brightcart"],"severity":["sev0"]}}
 {"id":"p11","split":"probe","cat":"weak","q":"I don't care about BrightCart","exclude":{"customer":["brightcart"]},"include":{}}
+{"id":"p12","split":"probe","cat":"plural","q":"Show BrightCart sev1s","exclude":{},"include":{"customer":["brightcart"],"severity":["sev1"]}}
+{"id":"p13","split":"probe","cat":"plural","q":"List P0s in us-east","exclude":{},"include":{"priority":["p0"],"region":["us-east"]}}
+{"id":"p14","split":"probe","cat":"plural","q":"Show BrightCart tickets, excluding sev3s","exclude":{"severity":["sev3"]},"include":{"customer":["brightcart"]}}
+{"id":"p15","split":"probe","cat":"stoplist","q":"sev1 incidents on redwood-inference infrastructure excluding BrightCart","exclude":{"customer":["brightcart"]},"include":{"severity":["sev1"]}}
+{"id":"p16","split":"probe","cat":"stoplist","q":"Show internal-only sev0 tickets","exclude":{},"include":{"severity":["sev0"]}}
