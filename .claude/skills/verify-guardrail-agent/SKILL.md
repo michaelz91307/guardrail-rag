@@ -54,7 +54,7 @@ The plain user command also works: `.\ai-guardrail\Scripts\python.exe .\agent.py
 .\ai-guardrail\Scripts\python.exe preview_jira.py --metadata --limit 3 --description-chars 120
 ```
 
-Stable handles: the console lines `[GUARDRAIL] Exclusions: {...}`, `[GUARDRAIL] Inclusions: {...}`, `Final Answer:`, `[WITHOUT GUARDRAIL]`, `[WITH GUARDRAIL]`. Metadata keys are `severity` (`sev0`–`sev3`), `priority`, `customer` (normalized, no spaces or punctuation), `components` and `regions` lists, `assignee`, `reporter`, `environment`, `sla_due_at`, and `ticket_key`.
+Stable handles: the console lines `[GUARDRAIL] Exclusions: {...}`, `[GUARDRAIL] Inclusions: {...}`, `[GUARDRAIL] Excluding: ...` (readable list, or `nothing`), `[GUARDRAIL] Not applied: ...` (one per notice; `retrievals.json` has them under `guardrail.not_applied`), `Final Answer:`, `[WITHOUT GUARDRAIL]`, `[WITH GUARDRAIL]`. Metadata keys are `severity` (`sev0`–`sev3`), `priority`, `customer` (normalized, no spaces or punctuation), `components` and `regions` lists, `assignee`, `reporter`, `environment`, `sla_due_at`, and `ticket_key`.
 
 ## Evidence
 

@@ -18,14 +18,14 @@ Skipped: `chroma_db/`, `ai-guardrail/`, `__pycache__/`, `EnterpriseRAG-Bench/`, 
 | `agent.py` | CLI: guardrail, then a Gemini agent with a filtered ChromaDB retrieval tool. `--compare` also runs without the filter | `vocab.json`, `chroma_db/`, `.env` (`GEMINI_API_KEY`) | stdout | core |
 | `vocab.json` | Generated vocabulary: 2,252 customers (key to surface forms), 1,949 components with their spellings (`component_forms`), 10 regions, sev0–sev3 | – | – | core (generated) |
 | `preview_jira.py` | Shows a few raw tickets, or with `--metadata` the stored ChromaDB metadata | Jira JSON or `chroma_db/` | stdout | core (inspection tool) |
-| `test_queries.jsonl` | 76 hand-labelled prompts with gold include/exclude (29 dev, 31 heldout, 16 probe) | – | – | eval data |
+| `test_queries.jsonl` | 115 hand-labelled prompts with gold include/exclude (29 dev, 31 heldout, 55 probe) | – | – | eval data |
 | `runeval.py` | A: parser accuracy against gold. B: filter leak count on all tickets. C: TF-IDF top-10 retrieval check | `vocab.json`, `test_queries.jsonl`, Jira JSON | stdout | eval |
 | `benchmark_agent.py` | Live Gemini runs with and without the guardrail; counts retrieved tickets that break the constraints, plus latency and tokens | `vocab.json`, `test_queries.jsonl`, `chroma_db/`, `.env` | `benchmark_results_3.json` (default) | eval |
 | `benchmark_results.json` | Benchmark output, 5 prompts, 2026-11-06 (engine not recorded) | – | – | eval output, superseded |
 | `benchmark_results_2.json` | Benchmark output, 5 prompts, spaCy, 2026-11-06 | – | – | eval output, superseded |
 | `benchmark_results_3.json` | Benchmark output, 5 prompts, spaCy, 2026-11-06 (latest) | – | – | eval output |
 | `test_agent.py` | Unit tests: the retrieval tool passes the filter to ChromaDB, and excluded records never reach the model (scripted model, no Gemini) | in-memory tickets via `test_support.py` | – | test |
-| `test_chromadb.py` | Unit tests on an in-memory ChromaDB, plus opt-in real-data tests (`RUN_CHROMADB_REAL_DATA=1`): all 76 prompts, and an exclusion check for every customer | `vocab.json`, `test_queries.jsonl`, `chroma_db/`, Jira JSON | – | test |
+| `test_chromadb.py` | Unit tests on an in-memory ChromaDB, plus opt-in real-data tests (`RUN_CHROMADB_REAL_DATA=1`): all 115 prompts, and an exclusion check for every customer | `vocab.json`, `test_queries.jsonl`, `chroma_db/`, Jira JSON | – | test |
 | `test_support.py` | Test helpers: fixed embedding function, `ticket()` factory | – | – | test |
 | `test_schema.py` | Unit tests for `schema.py`: list fields, component merges, header fields, dedupe, non-customer names | in-memory tickets | – | test |
 | `test_guardrail.py` | Unit tests for linking on the real `vocab.json`: plural levels, non-customer names, common-word components | `vocab.json` | – | test |
@@ -57,7 +57,8 @@ Dead code in the files above (no whole file is dead):
 - `_scope_spacy(text, mentions)`: spaCy engine. Masks regions with placeholders, parses the text, and takes the negated mentions from the dependency subtree.
 - `to_where(exclude, include)`: turns exclude/include sets into a ChromaDB `where` dict (`$ne`/`$nin`/`$eq`/`$in`; `$contains`/`$not_contains` on the `regions` and `components` lists). One clause per field, ANDed; several values of one field are ORed.
 - `_tidy(s)`: cleans spaces, punctuation and trailing "and/or/but" from the cleaned query.
-- `process(query)`: the full pipeline. Applies the special cases "everything except" and "nothing lower", drops the exclusion of a common-word component that has no clear cue ("without billing"), lets exclusion win over inclusion, and returns a `GuardrailResult`.
+- `process(query)`: the full pipeline. Applies "non-X", "no customers other than X" / "nothing but X" / "ignore everything except X" (only X), "not just for X" (no filter on X) and "nothing lower", drops the exclusion of a common-word component that has no clear cue ("without billing"), lets exclusion win over inclusion, and returns a `GuardrailResult` whose `not_applied` lists exclusions it did not apply (weak_cue, unmatched, related, not_just), each with a message for the user.
+- `related_components(c)`: longer component names that contain `c` as whole words (webhooks -> webhook_delivery).
 
 **agent.py**
 - `format_ticket(document, metadata)`: puts a header line (key, status, severity, priority, customer, assignee, reporter, environment, created, updated, SLA due date, components) before the ticket text.
@@ -91,14 +92,15 @@ Dead code in the files above (no whole file is dead):
 3. `guardrail.process(prompt)`:
    1. `link_entities` finds mentions (customer, region, component, severity, priority, status, env, tier).
    2. `_scope_rules` or `_scope_spacy` marks which mentions are negated and records the negated text spans.
-   3. Special cases: "ignore everything except X" keeps X; "nothing lower" excludes lower severities; a common-word component is excluded only with a clear cue or when called a component or service.
+   3. A weak cue (not, n't, no, never, without, nothing) excludes a mention only when it applies directly: only connectors in between, and the next word ends the phrase or names the records (tickets, issues, bugs, outages, ...). "kvcache logs" and "resolved quickly" are not excluded and not included, and get a notice instead.
+   4. Special cases: "non-X" excludes X; "no customers other than X", "nothing but X" and "ignore everything except X" keep only X; "not just for X" puts no filter on X; "nothing lower" excludes lower severities; a common-word component is excluded only with a clear cue or when called a component or service.
    4. Mentions are split into `exclude` and `include`. Exclusion wins. Only customer, severity, priority, status, region and tier become include filters. Components never do.
    5. `to_where` builds the ChromaDB filter. The negated spans are cut out to make `clean_query`.
 4. `load_ticket_collection()` opens `chroma_db/jira_tickets_v2`.
 5. A `LiteLLMModel` (`gemini/gemini-3.8-flash`) is created.
 6. `build_agent` wraps the collection in `retrieve_jira_tickets`, with `where` fixed inside the tool.
 7. `agent.run(original prompt)`: Gemini calls the tool. The first call searches with `clean_query`, later calls with Gemini's own query. Every call uses `where`, and each returns the top 3 tickets with header lines.
-8. Gemini writes the answer from what was retrieved. `agent.py` prints the exclusions, inclusions and the final answer. The answer is not checked.
+8. Gemini writes the answer from what was retrieved. Before it, `agent.py` prints the exclusions and inclusions, then `[GUARDRAIL] Excluding: ...` and one `[GUARDRAIL] Not applied: ...` line per notice (`describe(result)`), then the final answer. The answer is not checked.
 
 ## 5. Flow: Jira JSON to ChromaDB
 
@@ -136,10 +138,10 @@ Dead code in the files above (no whole file is dead):
 
 | Engine | Exact match (exclude) | Filter leaks | TF-IDF wrong docs in top-10 |
 |---|---|---|---|
-| rules | 76/76 | 0 | 0/570 |
+| rules | 115/115 | 0 | 0/700 |
 | spaCy | 68/71 on 2026-11-17 (misses h14, h15, p04). Not run since 2026-11-20: Windows Application Control blocks spaCy's DLL on this machine | – | 30/550 |
 
-Also: 34 unit tests pass (3 skipped without the real-data switch), and the real-data tests pass. `PersistentCustomerExclusionTest` checked 2,250 customers with 0 leaks. `doctor.py` passes. Strictness probe: 3/24 false exclusions. `bench_questions.py`: 0/96 false exclusions on the Jira-only and info_not_found benchmark questions, and the ticket header shows the asked field for 16/16 metadata questions.
+Also: 45 unit tests pass (3 skipped without the real-data switch), and the real-data tests pass. `PersistentCustomerExclusionTest` checked 2,250 customers with 0 leaks. `doctor.py` passes. Strictness probe: 0/24 false exclusions, 0/6 missed controls. 0/70 gold rows with an exclusion miss it. `bench_questions.py`: 0/96 false exclusions on the Jira-only and info_not_found benchmark questions, and the ticket header shows the asked field for 16/16 metadata questions, and no question gets a not_applied notice.
 
 **Latest benchmark** (`benchmark_results_3.json`: 5 prompts, spaCy engine, 2026-11-06)
 
@@ -156,15 +158,15 @@ This benchmark predates the 2026-11-17 parser fixes and database rebuild, and co
 **Open issues**
 1. The answer is not checked. Gemini could name an excluded customer or cite a ticket it never retrieved. Plan: every ticket key in the answer must come from the tool's results, and running the entity linker on the answer must find no excluded value.
 2. Done 2026-11-20: plural levels ("sev1s", "P0s") are recognized.
-3. Over-exclusion when the negated entity only modifies another word: "Without kvcache logs…" excludes kv_cache, "weren't resolved quickly" excludes resolved, and "can't access the dashboard" excludes dashboards. Since 2026-11-20 a common-word component needs a clear cue; other fields and other components do not. Plan: exclude only on clear cues, and otherwise tell the user what was not excluded.
-4. "No customers other than BrightCart" means only BrightCart, but it is parsed as exclude BrightCart.
+3. Done 2026-11-20: weak cues exclude only a directly negated entity, and the rest is reported in `not_applied`. Remaining risk: the follower rule is a word list. A record noun missing from FOLLOWERS ("no BrightCart tasks") blocks a real exclusion, with a notice.
+4. Done 2026-11-20: "No customers other than BrightCart" means only BrightCart.
 5. spaCy engine: 3 gold misses and severe probe failures (it reversed "but not in us-east" into an include, and returned 0 wanted tickets in two cases). Its 68/71 score is likely optimistic because the placeholders were tuned on the same set. Still to decide: drop it or keep it.
-6. The gold set may be tuned to the rules engine. The 30 strictness-probe prompts still need to be added to the probe split.
+6. The gold set may be tuned to the rules engine. The 30 strictness-probe prompts and 9 more controls were added to the probe split on 2026-11-20 (p17-p55). They were written knowing the parser's weak spots, so they are regression rows, not an error rate.
 7. "Ink & Byte Studios" can't be linked because the name regex has no `&`. The data contains a junk customer value ("Polylingo Inc. (sampled) and other self-serve tenants").
 8. Cosmetic: the cleaned query for "customers who aren't BrightCart" keeps a stray "who are".
 9. Benchmarks use 5 prompts per run, so latency differences are noise, and they are stale (see above).
 10. The embedding model reads about the first 256 tokens, while ticket text is up to 4,000 chars. Chunking is not done yet.
 11. Confluence and Slack sources are planned but not started. They need customers detected from the text. Jira has list-valued fields since 2026-11-20.
 12. Stale doc: `.claude/skills/.../features/parse-prompt.md` says the `guardrail.py` CLI uses `engine="auto"`. It now defaults to `rules`.
-13. Known gap: weak cues (not, no, n't, without) no longer exclude a common-word component such as billing or logs. A future notice should say it couldn't apply the exclusion and suggest "exclude billing".
-14. Known gap: excluding a root component such as webhooks does not exclude qualified names such as webhook_delivery or webhook_proxy (near-duplicate group D, kept separate). A future notice should list the related components.
+13. Weak cues (not, no, n't, without) do not exclude a common-word component such as billing or logs. Since 2026-11-20 the user sees "Not excluding billing. Say 'exclude billing' if you meant that."
+14. Excluding a root component such as webhooks does not exclude qualified names such as webhook_delivery (group D, kept separate). Since 2026-11-20 the user sees the related components that are still included.

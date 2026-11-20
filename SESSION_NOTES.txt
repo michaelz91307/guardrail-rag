@@ -343,3 +343,62 @@ New open issues:
 - spaCy is still unmeasured (Windows Application Control).
 - Still open from section 11: answer check, tighter negation for non-component fields
   ("weren't resolved quickly"), probe prompts in the gold set.
+
+14. TIGHTER NEGATION AND VISIBLE EXCLUSIONS (2026-11-20)
+Evidence: verify-artifacts/2026-11-20-negation/ (REPORT.md; PLAN.md and proposed-rows.jsonl hold the
+  approved plan and gold labels).
+Rerun all checks: sh verify-artifacts/2026-11-20-negation/run_checks.sh <label>
+Commits: f6ebdff failing tests and 39 gold rows; c1c3be8 implementation. The docs commit follows.
+What changed and why:
+- Weak cues (not, n't, no, never, don't, doesn't, without, nothing) exclude a mention only when the
+  negation applies to it directly. Only connectors may sit between the cue and the mention (inclusion
+  verbs after do/don't, as before). The word after the mention must end the phrase or be a connector,
+  terminator or record noun (FOLLOWERS: tickets, issues, bugs, requests, cases, problems, outages,
+  ones, plan, tier, ...). A common-word component reads as a plain word. "without" moved from the
+  strong to the weak cues. Strong cues (exclude, except, other than, leave out, skip, omit, ...) are
+  unchanged.
+  Why: a false exclusion is silent and removes tickets the user asked about. "weren't resolved
+  quickly" removed 6 of 78 wanted NimbleDocs tickets; "without kvcache logs" removed 1 of 83.
+- A mention a weak cue reaches but cannot apply to is dropped from the includes too ("weren't
+  resolved quickly" gives no status filter either way).
+- "non-X" excludes X. "No customers other than X", "nothing but X" and "ignore everything except X"
+  mean only X. "not just for X" puts no filter on X (unless "but" follows, as in "not only A but
+  also B").
+- GuardrailResult.not_applied: weak_cue ("Not excluding billing. Say 'exclude billing' if you meant
+  that."), unmatched (a capitalized name after a cue that links to nothing), related (an excluded
+  component's longer names, e.g. webhooks -> callback_webhook, webhook_delivery and 18 more), and
+  not_just. agent.py prints "[GUARDRAIL] Excluding: ..." and one "[GUARDRAIL] Not applied: ..." line
+  per notice before the answer. The Exclusions/Inclusions dict lines stay for the verify skill.
+- test_queries.jsonl: 39 probe rows p17-p55 (the 30 strictness-probe prompts, 7 new controls
+  including "show sev1 incidents, not BrightCart issues", 2 "only X" rows).
+Before / after (rules engine; before = b8606a8, after = c1c3be8):
+  check                                   before                   after
+  runeval, original 76 rows               76/76                    76/76
+  runeval, all 115 rows                   109/115 exact,           115/115 exact,
+                                          111/115 include-exact    115/115 include-exact
+  runeval leaks / TF-IDF top-10           0 / 0                    0 / 0 (700 checked)
+  strictness probe false exclusions       3/24                     0/24
+  missed controls: probe (p41-p46)        0/6                      0/6
+  missed controls: new (p47-p52, p55)     2/7 (p49, p50)           0/7
+  missed: all 70 gold rows that exclude   2/70                     0/70
+  db_impact "resolved quickly"            6 of 78 removed          0 removed
+  db_impact "kvcache logs ... sev1s"      1 of 83 removed          0 removed
+  bench_questions false exclusions        0/96                     0/96
+  not_applied notices on bench questions  (no field)               0
+  not_applied notices on gold rows        (no field)               5 (2 related, 2 weak_cue, 1 not_just)
+  unit tests                              34 OK                    45 OK, 3 skipped
+  real-data tests, doctor                 OK, 6 PASS               OK, 6 PASS
+  guardrail time per prompt               4.3 ms                   3.9 ms
+Live agent runs (live/): "Show sev1 incidents excluding the webhooks component and Zorblax Systems,
+  without billing" printed "Excluding: component webhooks" plus three notices (billing, Zorblax
+  Systems, related webhooks names), 0 leaks. "BrightCart can't access the dashboard, show their
+  tickets" printed "Excluding: nothing", 0 leaks.
+Caveat: the 39 new rows were written knowing the parser's weak spots. 115/115 shows these cases are
+  handled, not an error rate on new prompts.
+New open issues:
+- FOLLOWERS is a word list. A record noun missing from it ("no BrightCart tasks", "not BrightCart
+  escalations") blocks a real exclusion. The user sees a weak_cue notice, so it is not silent.
+- unmatched notices fire only on capitalized words, so "excluding zorblax" says nothing.
+- spaCy: still unmeasured. Only the process()-level parts (non-, only X, not just, notices for the
+  common-word drop) reach it.
+- Still open: answer check in agent.py (section 11, item 1).

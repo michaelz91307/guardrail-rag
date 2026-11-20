@@ -5,7 +5,7 @@
 | `schema.py` | Deterministic metadata schema (native JSON fields → normalized values, no regex/LLM) |
 | `ingest.py` | Loads Jira tickets into ChromaDB (`jira_tickets_v2`) and writes `vocab.json` |
 | `guardrail.py` | Entity linking → negation scope (spaCy or rules) → ChromaDB `where` filter + cleaned query |
-| `test_queries.jsonl` | 76 hand-labelled prompts (29 dev / 31 held-out / 16 probe) |
+| `test_queries.jsonl` | 115 hand-labelled prompts (29 dev / 31 held-out / 55 probe) |
 | `runeval.py` | Parser accuracy, filter-leak test, TF-IDF retrieval smoke test |
 | `agent.py` | Gemini ticket agent with `guardrail.py` preprocessing and enforced retrieval filters |
 | `chromadb_guide.txt` | Explanation of the ChromaDB data flow, metadata, filters, and project example |
@@ -47,7 +47,7 @@ tool passes the preprocessed filter to ChromaDB and that excluded customer recor
 are absent from retrieval. Synthetic tests use deterministic embeddings or a
 mocked collection, so they do not invoke Gemini or touch the persistent `chroma_db`.
 
-To also run all 76 labeled prompts against the persistent `jira_tickets_v2`
+To also run all 115 labeled prompts against the persistent `jira_tickets_v2`
 collection (read-only), opt in from PowerShell:
 ```powershell
 $env:RUN_CHROMADB_REAL_DATA = "1"
@@ -68,7 +68,7 @@ r = g.process("Show P0 incidents in us-east, excluding BrightCart and NimbleDocs
 col.query(query_texts=[r.clean_query], where=r.where, n_results=10)
 ```
 
-The rules engine passes all 76 current prompts; the spaCy engine scored 68/71 on 2026-11-17, so
+The rules engine passes all 115 current prompts; the spaCy engine scored 68/71 on 2026-11-17, so
 specify `engine="rules"` to reproduce the reported rules evaluation. Both were run on the
 full Jira corpus (6,120 files, 6,119 unique tickets after one duplicate ID).
 

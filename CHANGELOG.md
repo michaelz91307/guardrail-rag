@@ -1,5 +1,21 @@
 # Change Log
 
+## 2026-11-20: Tighter negation and visible exclusions
+
+Notes: `SESSION_NOTES.txt` section 14. Report: `verify-artifacts/2026-11-20-negation/REPORT.md`.
+
+- `guardrail.py`: weak cues (not, n't, no, never, without, nothing) exclude only an entity they apply
+  to directly. "kvcache logs" and "resolved quickly" are no longer excluded. "non-X" excludes X.
+  "No customers other than X" means only X. "not just for X" puts no filter on X. A new
+  `not_applied` list reports weak-cue exclusions not applied, negated names that matched nothing,
+  and related components left in.
+- `agent.py`: prints `[GUARDRAIL] Excluding: ...` and `[GUARDRAIL] Not applied: ...` before the answer.
+- `test_queries.jsonl`: 39 probe rows (p17-p55). `test_guardrail.py` and `test_agent.py`: new tests.
+
+Verification: rules runeval 115/115 (the original 76 unchanged); strictness probe 3/24 -> 0/24 false
+exclusions; 0 missed controls (was 2); 0/96 benchmark false exclusions and no notices; 45 unit
+tests and the real-data tests pass; doctor passes.
+
 ## 2026-11-20: Schema v3 (list fields, header fields) and rebuild
 
 Notes: `SESSION_NOTES.txt` section 13. Report: `verify-artifacts/2026-11-20-schema-v3/REPORT.md`.
