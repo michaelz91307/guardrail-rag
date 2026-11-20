@@ -236,7 +236,7 @@ Plan (not started):
 12. PLURAL LEVELS AND NON-CUSTOMER STOP-LIST (2026-11-20)
 Evidence: verify-artifacts/2026-11-20-plural-stoplist/ (*-before.txt and *-after.txt for each check,
   bench_questions.py, redwood_impact.py).
-Commits: eabb7cb failing tests; FIX_COMMIT fix plus these notes.
+Commits: eabb7cb failing tests; d8e3070 fix plus these notes; this hash was filled in by the next commit.
 What changed (guardrail.py):
 - LEVEL_PATTERNS accept a trailing "s": "sev1s", "P0s", "priority-2s". Before, the \b after the
   digit failed on the "s", so a plural level linked nothing and set no filter.
