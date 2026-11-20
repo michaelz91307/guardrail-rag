@@ -2,7 +2,7 @@
 runeval.py - Sprint 2 unit evaluation of the guardrail.
 
   A. Parser accuracy  : predicted exclude/include sets vs. hand-labelled gold (test_queries.jsonl)
-  B. Filter leak test : apply the generated `where` to all 6,120 ticket records and count
+  B. Filter leak test : apply the generated `where` to all 6,119 ticket records and count
                         records that still carry an excluded value (normalized schema vs.
                         a raw-string filter on the original field values)
   C. Retrieval smoke  : TF-IDF top-10 (lexical stand-in for the vector store) with and
@@ -14,8 +14,8 @@ import argparse
 import collections
 import json
 
-from guardrail import Guardrail
-from schema import canon_customer, load_tickets, to_record, build_vocab
+from guardrail import LIST_FIELDS, Guardrail
+from schema import canon_customer, load_tickets, to_record
 
 
 # ---------------- minimal evaluator of ChromaDB `where` semantics ----------------
@@ -29,19 +29,17 @@ def match(md, where):
     (k, cond), = where.items()
     (op, v), = cond.items()
     x = md.get(k)
+    if op in ("$contains", "$not_contains"):
+        return (v in x) == (op == "$contains")
     return {"$eq": x == v, "$ne": x != v, "$in": x in (v if isinstance(v, list) else []),
             "$nin": x not in (v if isinstance(v, list) else [])}[op]
 
 
 def violates(md, exclude):
     for fld, vals in exclude.items():
-        for v in vals:
-            if fld == "region" and md.get(f"region__{v.replace('-', '_')}"):
-                return True
-            if fld == "component" and md.get(f"comp__{v}"):
-                return True
-            if md.get(fld) == v:
-                return True
+        stored = md[LIST_FIELDS[fld]] if fld in LIST_FIELDS else [md.get(fld)]
+        if any(v in stored for v in vals):
+            return True
     return False
 
 

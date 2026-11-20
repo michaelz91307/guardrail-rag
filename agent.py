@@ -23,19 +23,18 @@ SYSTEM_PROMPT = (
 GUARDRAIL_ENGINES = ("rules", "spacy")
 
 
+HEADER_FIELDS = [("status", "status"), ("severity", "severity"), ("priority", "priority"),
+                 ("customer", "customer"), ("assignee", "assignee"), ("reporter", "reporter"),
+                 ("environment", "environment"), ("created", "created_at"),
+                 ("updated", "updated_at"), ("sla due", "sla_due_at")]
+
+
 def format_ticket(document, metadata):
-    components = sorted(
-        key.removeprefix("comp__")
-        for key, value in metadata.items()
-        if key.startswith("comp__") and value is True
-    )
-    header = (
-        f"[{metadata.get('ticket_key', 'unknown')} | "
-        f"severity: {metadata.get('severity', 'unknown')} | "
-        f"customer: {metadata.get('customer', 'unknown')} | "
-        f"components: {', '.join(components) or 'none'}]"
-    )
-    return f"{header}\n{document}"
+    fields = [f"{label}: {metadata.get(key, 'unknown')}" for label, key in HEADER_FIELDS]
+    fields[0] = fields[0].replace("_", " ")   # "in_progress" -> "in progress"
+    components = [c for c in metadata.get("components", []) if c != "unknown"]
+    fields.append(f"components: {', '.join(components) or 'none'}")
+    return f"[{metadata.get('ticket_key', 'unknown')} | {' | '.join(fields)}]\n{document}"
 
 
 def build_retrieval_tool(collection, where, retrieval_query=None):
@@ -47,8 +46,9 @@ def build_retrieval_tool(collection, where, retrieval_query=None):
     def retrieve_jira_tickets(search_query: str) -> str:
         """Search Jira tickets while enforcing preprocessed metadata constraints.
 
-        Each result starts with a header giving the ticket key, severity,
-        customer, and components.
+        Each result starts with a header giving the ticket key, status, severity,
+        priority, customer, assignee, reporter, environment, created and updated
+        dates, SLA due date, and components.
 
         Args:
             search_query: Semantic search text. The first call may use the

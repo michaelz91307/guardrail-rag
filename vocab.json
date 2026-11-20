@@ -1,104 +1,7924 @@
 {
  "components": [
+  "aad",
+  "aad_join",
+  "accept_queue",
+  "access",
+  "access_control",
+  "access_management",
+  "access_ops",
+  "access_provisioner",
+  "access_provisioning",
+  "access_requests",
+  "access_requests_portal",
+  "account_management",
+  "account_mgmt",
+  "accounting",
+  "accounting_ledger",
+  "accounting_reconciler",
+  "accounting_system",
+  "accounting_tags",
+  "accounts",
   "accounts_payable",
+  "adapter_proxy",
+  "admin_api",
+  "admin_console",
+  "admin_tools",
+  "admission_controller",
+  "agent",
+  "agent_heartbeat",
+  "aggregation_service",
+  "alb",
+  "alert_eval",
   "alerting",
+  "alerting_evaluator",
+  "alerts",
   "allocator",
+  "allocator_sidecar",
+  "analytics",
+  "analytics_aggregation",
+  "analytics_aggregator",
+  "analytics_backend",
+  "analytics_cluster",
+  "analytics_console",
+  "analytics_engine",
+  "analytics_gateway",
+  "analytics_indexer",
+  "analytics_ingest",
+  "analytics_pipeline",
+  "analytics_portal",
+  "analytics_runner",
+  "analytics_service",
+  "ann_index",
+  "ann_service",
+  "annotation_indexer",
+  "annotations",
+  "ap",
+  "ap_accounting",
+  "ap_accounts",
+  "ap_automation",
+  "ap_controller",
+  "ap_edi_integration",
+  "ap_ingestion",
+  "ap_integration",
+  "ap_invoice_processing",
+  "ap_ledger",
+  "ap_parser",
+  "ap_portal",
   "api_gateway",
+  "api_proxy",
+  "api_sdk",
+  "applied_ml_evals",
+  "approval_engine",
+  "approval_microservice",
+  "approval_queue",
+  "approval_service",
+  "apt",
+  "archive_service",
+  "archive_storage",
+  "artifact_cache",
+  "artifact_cdn",
+  "artifact_delivery",
+  "artifact_distribution",
+  "artifact_downloader",
+  "artifact_downloads",
+  "artifact_fetch",
+  "artifact_fetcher",
+  "artifact_registry",
+  "artifact_service",
+  "artifact_signing",
+  "artifact_storage",
+  "asset_inventory",
   "asset_management",
+  "asset_ops",
+  "asset_provisioning",
+  "asset_recovery",
+  "asset_tracking",
+  "assetdb",
+  "assets",
+  "async_queue",
+  "audio_driver",
+  "audit",
+  "audit_automation",
+  "audit_collector",
+  "audit_delivery",
   "audit_export",
+  "audit_ingest",
+  "audit_log_exporter",
+  "audit_log_service",
+  "audit_logger",
   "audit_logs",
+  "audit_pipeline",
+  "audit_processor",
+  "audit_proxy",
+  "audit_serialization",
   "audit_service",
+  "audit_store",
+  "audit_stream",
+  "audit_tooling",
+  "auditing",
   "auth",
+  "auth_assertion_parser",
+  "auth_broker",
+  "auth_cache",
+  "auth_gateway",
+  "auth_keystore",
+  "auth_provisioner",
   "auth_proxy",
+  "auth_service",
+  "auth_session_cache",
+  "auth_syncer",
+  "authentication",
+  "authenticator",
+  "authn",
+  "authoring_service",
+  "authz",
+  "authz_cache",
+  "authz_service",
   "automation",
+  "automation_bots",
+  "automation_scripts",
+  "automation_workflows",
+  "autopilot",
+  "autoroute_job",
   "autoscaler",
+  "autoscaling",
+  "av",
+  "aws",
+  "aws_account_management",
+  "aws_accounts",
+  "aws_bridge",
+  "aws_iam",
+  "aws_org",
+  "aws_role_mapper",
+  "aws_roles",
+  "aws_sts",
+  "azure_ad",
+  "backend",
+  "backend_ingest",
+  "badge_access",
+  "badge_provisioning",
+  "balancer",
+  "bank_integration",
+  "banking",
+  "banking_integration",
+  "banking_interfaces",
+  "banking_ops",
+  "bastion",
+  "bastion_access_service",
+  "bastion_proxy",
+  "bastion_service",
+  "bastionless_access",
+  "batch_ingest",
+  "batch_processor",
+  "batch_queue",
+  "batch_scheduler",
+  "batch_workers",
+  "batcher",
+  "batching_service",
+  "battery_firmware",
+  "bcd",
+  "benchmark_fleet",
+  "benchmark_lab",
+  "benchmark_results_service",
+  "benchmarking",
+  "benefits",
   "billing",
+  "billing_accounting",
+  "billing_accumulator",
+  "billing_aggregator",
+  "billing_analytics",
+  "billing_engine",
+  "billing_exports",
+  "billing_metering",
+  "billing_parser",
+  "billing_processor",
+  "billing_runner",
+  "billing_system",
+  "billing_tag_mapper",
+  "bios",
+  "bitlocker",
+  "bootloader",
+  "bootstrap_runner",
+  "bootstrap_scripts",
+  "bootstrapper",
+  "bot_integration",
+  "branch_edge",
+  "branch_firewall",
+  "bridge_proxy",
+  "build",
+  "build_agent",
+  "building_access",
+  "burst_admission_controller",
   "cache",
+  "cache_layer",
+  "cache_manager",
+  "cache_service",
+  "caching",
+  "calendar_integration",
+  "callback_webhook",
+  "canary_controller",
+  "canary_coordinator",
+  "canary_evaluator",
+  "canary_orchestrator",
+  "canary_service",
+  "capacity_management",
+  "capacity_planning",
+  "catalog_sync_service",
+  "cdn",
+  "cdn_integration",
+  "cdn_signed_urls",
+  "cellular_modem",
+  "cert_manager",
+  "cert_rotation",
+  "cert_service",
+  "certificate_authority",
+  "certificate_management",
+  "certificate_rotation",
+  "certificates",
+  "certs",
+  "change_management",
+  "checklist_progress_service",
+  "ci",
+  "ci_agent",
+  "ci_cd",
+  "ci_deploy",
+  "ci_infra",
+  "ci_injector",
+  "ci_integration",
+  "ci_ml",
+  "ci_orchestrator",
+  "ci_pipeline",
+  "ci_platform",
+  "ci_router",
   "ci_runner",
+  "ci_runner_controller",
+  "ci_runner_images",
+  "ci_runner_service",
+  "ci_scheduler",
+  "ci_workflow",
+  "circuit_breaker",
+  "cli",
+  "cli_auth",
+  "cli_broker",
+  "cli_gateway",
+  "cli_provisioner",
+  "cli_proxy",
+  "cli_runner",
+  "cli_tokens",
+  "client_agent",
+  "client_config",
   "client_sdk",
+  "cloud",
+  "cloud_access",
+  "cloud_account_access",
+  "cloud_account_management",
+  "cloud_account_provisioner",
+  "cloud_account_provisioning",
+  "cloud_accounts",
+  "cloud_accounts_and_networking",
+  "cloud_admin",
+  "cloud_authz",
+  "cloud_aws",
+  "cloud_bridge",
+  "cloud_connector",
+  "cloud_control_plane",
+  "cloud_credentials",
+  "cloud_gcp",
+  "cloud_iam",
+  "cloud_infra",
+  "cloud_integrations",
+  "cloud_onboarding",
+  "cloud_ops",
+  "cloud_provisioner",
+  "cloud_provisioning",
+  "cloud_syncer",
+  "coalescer",
+  "cohort_controller",
+  "cohort_reconciler",
+  "comms",
+  "compiler",
+  "compiler_routing",
+  "compiler_selection",
   "compliance",
+  "compliance_reporting",
+  "compute_infra",
+  "config",
+  "config_management",
+  "config_manager",
+  "config_migrations",
+  "config_service",
+  "config_store",
   "confluence",
+  "confluence_admin",
+  "confluence_export",
+  "confluence_seed",
+  "confluence_seeding",
+  "confluence_space",
+  "confluence_sync",
+  "confluence_templates",
+  "connection_manager",
+  "connection_pool",
+  "connection_proxy",
+  "conntrack",
   "console",
+  "console_api",
+  "console_backend",
+  "console_frontend",
+  "console_rbac",
+  "console_ui",
+  "container_registry",
   "continuous_batcher",
+  "continuous_coalescer",
   "control_plane",
+  "control_plane_auth",
+  "control_plane_db",
+  "controller",
+  "coordinator",
+  "corporate_wifi",
+  "cost_attribution",
+  "cost_model_api",
+  "cost_model_service",
+  "credential_broker",
+  "credential_orchestration",
+  "crm_ops",
+  "cron_jobs",
+  "cross_account",
+  "cross_account_access",
+  "cross_account_bridge",
+  "cross_account_provisioning",
+  "cross_account_proxy",
+  "cross_cloud",
+  "cross_cloud_provisioner",
+  "crosscloud_broker",
+  "cryptography",
+  "csv_parser",
+  "csv_service",
+  "currency_conversion",
+  "currency_converter_service",
+  "currency_engine",
+  "currency_exchange",
+  "currency_service",
+  "customer_portal",
+  "customer_sdk",
+  "customer_sidecar",
+  "customer_success",
+  "dashboard_embed",
+  "dashboard_engine",
+  "dashboard_export",
+  "dashboard_exporter",
+  "dashboard_renderer",
+  "dashboard_service",
+  "dashboard_ui",
+  "dashboards",
+  "data_access",
+  "data_export",
+  "data_governance",
+  "data_importer",
+  "data_ingest_pipeline",
+  "data_ops",
+  "data_pipeline",
+  "data_plane",
+  "data_platform",
+  "data_protection",
+  "data_redaction",
+  "data_retention",
+  "data_warehouse",
+  "datastore",
+  "db_migrations",
+  "dd_agent",
+  "decoder",
   "dedicated",
+  "dedicated_agent",
+  "dedicated_allocator",
   "dedicated_autoscaler",
+  "dedicated_autoscaling",
   "dedicated_capacity",
+  "dedicated_cluster",
+  "dedicated_control_plane",
+  "dedicated_controller",
+  "dedicated_fallback",
+  "dedicated_fleet",
+  "dedicated_gpu_pool",
+  "dedicated_manager",
+  "dedicated_onboarding",
   "dedicated_pool",
+  "dedicated_pool_autoscaler",
+  "dedicated_pool_controller",
+  "dedicated_pool_manager",
+  "dedicated_pool_orchestration",
+  "dedicated_pool_router",
+  "dedicated_provisioner",
+  "dedicated_provisioning",
+  "dedicated_proxy",
+  "dedicated_reservations",
+  "dedicated_router",
+  "dedicated_routing",
+  "dedicated_runtime",
+  "dedicated_scheduler",
+  "dedicated_vpc",
+  "dedup_service",
+  "dedupe_cache",
+  "deduplication",
+  "delivery",
+  "delivery_engine",
+  "delivery_manifest",
+  "delivery_scheduler",
+  "delivery_service",
+  "demo_tenant",
+  "deploy_pipeline",
+  "deploy_runner",
+  "deployer",
+  "deployment_orchestrator",
+  "deployment_runner",
+  "deployment_tooling",
+  "depot",
+  "depot_firmware",
+  "depot_imaging",
+  "depot_lab",
+  "depot_management",
+  "depot_ops",
+  "depot_repair",
+  "depot_scripts",
+  "depot_tools",
+  "desk_allocation",
+  "desk_setup",
+  "desktop_imaging",
+  "dev_platform",
+  "dev_portal",
+  "developer_experience",
+  "developer_portal",
+  "device_asset",
+  "device_enrollment",
+  "device_fleet",
+  "device_health_attestation",
+  "device_imaging",
+  "device_inventory",
+  "device_logistics",
+  "device_management",
+  "device_onboarding",
+  "device_ops",
+  "device_procurement",
+  "device_provisioning",
+  "device_trust",
+  "device_trust_service",
+  "devices",
+  "devtools",
+  "dhcp",
+  "dhcp_dns",
+  "dhcp_server",
+  "diagnostics",
+  "direct_connect",
+  "directory_service",
+  "directory_sync",
+  "discount_engine",
+  "disk",
+  "disk_encryption",
   "dns",
+  "dns_cache",
+  "dns_forwarder",
+  "dns_resolver",
+  "dns_routing",
+  "dock",
+  "dock_firmware",
+  "docker",
+  "docking",
+  "docking_hardware",
+  "docking_station",
   "docs",
+  "docs_console",
+  "docs_governance",
+  "docs_site",
+  "documentation",
+  "driver_agent",
+  "driver_deployment",
+  "driver_management",
+  "driver_manager",
+  "driver_packager",
+  "driver_signing",
+  "driver_store",
+  "drivers",
+  "e2e_tests",
+  "ec_firmware",
+  "edge",
+  "edge_adapter",
+  "edge_alb",
+  "edge_auth",
+  "edge_cache",
+  "edge_cdn",
+  "edge_collector",
+  "edge_firewall",
+  "edge_gateway",
+  "edge_ingress",
+  "edge_lb",
+  "edge_load_balancer",
+  "edge_nat",
+  "edge_network",
+  "edge_nginx",
+  "edge_pop_routing",
+  "edge_probe",
   "edge_proxy",
+  "edge_rate_limiter",
+  "edge_router",
+  "edge_sidecar",
+  "edge_terminator",
+  "egress",
+  "egress_appliance",
+  "egress_firewall",
+  "egress_gateway",
+  "egress_lb",
+  "egress_nat",
+  "egress_network",
+  "egress_networking",
   "egress_proxy",
+  "egress_router",
+  "egress_routing",
+  "eks",
+  "electron_app",
+  "electron_portal",
+  "email",
+  "email_deliverability",
+  "email_delivery",
+  "email_gateway",
+  "email_infrastructure",
+  "email_protection",
+  "email_service",
+  "embed",
+  "embed_cache",
+  "embed_ingest",
+  "embed_proxy",
+  "embed_service",
+  "embedded_dashboard",
+  "embedding_cache",
+  "embedding_pipeline",
+  "embedding_uploader",
+  "embeddings",
+  "embeddings_api",
+  "embeddings_encoder",
+  "embeddings_index",
+  "embeddings_indexer",
+  "embeddings_ingest",
+  "embeddings_ingest_proxy",
   "embeddings_service",
+  "embeddings_store",
+  "embeddings_upload",
+  "encryption",
+  "endpoint_agent",
+  "endpoint_config",
+  "endpoint_enrollment",
+  "endpoint_management",
+  "endpoint_mdm",
+  "endpoint_provisioning",
+  "endpoint_support",
+  "endpoint_team",
+  "endpoint_windows",
+  "endpoints",
+  "engagement_tools",
+  "engineering",
+  "enrichment_adapter",
+  "enrichment_service",
+  "enrollment_agent",
+  "entitlements",
+  "env_bootstrap",
+  "env_provisioner",
+  "envoy_proxy",
+  "ephemeral_provisioner",
   "ephemeral_proxy",
+  "ephemeral_scheduler",
+  "ephemeral_worker_pool",
+  "ephemeral_workers",
+  "equipment",
+  "erp_integration",
+  "etl",
+  "etl_service",
+  "eval_harness",
+  "evals_scoring",
+  "event_ingestion",
+  "event_pipeline",
+  "eventing",
+  "events",
+  "eventstream",
+  "expense_platform",
+  "expense_reimbursements",
+  "expense_system",
+  "expenses",
+  "export",
+  "export_service",
+  "export_worker",
+  "exporter",
+  "exporter_worker",
+  "expression_compiler",
   "facilities",
+  "failover_controller",
+  "fallback",
+  "fallback_routing",
+  "feature_flag_console",
+  "feature_flagging",
+  "feature_flags",
+  "federation_gateway",
+  "field_mapping",
+  "file_service",
+  "file_share",
+  "file_upload_service",
+  "finalizer",
   "finance",
+  "finance_data_pipeline",
+  "finance_integration",
+  "finance_ledger",
+  "finance_ops",
+  "finance_payments",
+  "finance_reporting",
+  "finance_system",
+  "finance_tools",
+  "financial_reporting",
+  "firehose_adapter",
+  "firewall",
+  "firmware",
+  "firmware_service",
+  "fleet",
+  "fleet_agent",
+  "fleet_capacity",
+  "fleet_management",
+  "fleet_manager",
+  "fleet_provisioning",
+  "fleet_readiness_service",
+  "fleet_telemetry",
+  "forensics",
+  "forwarder",
+  "frontend",
+  "function_calling",
+  "function_calls",
+  "function_executor",
+  "function_proxy",
+  "gateway",
+  "gateway_proxy",
+  "gcp",
+  "gcp_accounts",
+  "gcp_aws_bridge",
+  "gcp_connector",
+  "gcp_iam",
+  "gcp_identity",
+  "gcp_identity_broker",
+  "gcp_networking",
+  "gcp_org",
+  "gcp_org_connector",
+  "gcp_organization",
+  "gcp_projects",
+  "gcp_wif",
+  "gcp_workload_identity",
+  "general_ledger",
+  "geo_routing",
+  "git",
+  "github_access",
+  "github_app",
+  "github_integration",
+  "gitlab",
+  "gitlab_runners",
+  "gitops",
+  "gke",
+  "gke_auth",
+  "gke_provisioner",
+  "gke_provisioning",
+  "gke_workload_identity",
+  "gl",
+  "gl_integration",
+  "gl_reconciliation",
+  "go_microservice",
+  "golden_image",
+  "golden_image_pipeline",
+  "google_drive",
+  "google_workspace",
+  "gpo",
+  "gpu_allocations",
+  "gpu_allocator",
+  "gpu_cluster",
+  "gpu_driver",
+  "gpu_fabric",
+  "gpu_fleet",
+  "gpu_fleet_and_capacity",
+  "gpu_fleet_provisioning",
+  "gpu_infra",
+  "gpu_lab",
+  "gpu_manager",
+  "gpu_orchestration",
+  "gpu_pool",
+  "gpu_provisioner",
+  "gpu_provisioning",
+  "gpu_scheduler",
+  "grafana",
+  "graphics_driver",
+  "graphql_batcher",
+  "grc",
+  "group_sync",
+  "growth_experiments",
+  "growth_ops",
+  "grpc_proxy",
+  "grpc_web",
+  "hardware",
+  "hardware_asset_management",
+  "hardware_diagnostics",
+  "hardware_dock",
+  "hardware_inventory",
+  "hardware_logistics",
+  "hardware_ops",
+  "hardware_procurement",
+  "hardware_provisioning",
+  "hardware_repair",
+  "health_probes",
+  "healthcheck_service",
+  "healthchecker",
+  "healthchecks",
+  "heartbeat_coordinator",
+  "heatmap",
+  "hec",
+  "hec_connector",
+  "helm",
+  "helm_charts",
+  "help_center",
+  "helpdesk",
+  "home_directory_encryption",
+  "hosted_api",
+  "hourly_accumulator",
+  "hourly_aggregator",
+  "hourly_metering",
+  "hourly_smoothing",
+  "hr",
+  "hr_coordination",
+  "hr_integration",
   "hr_onboarding",
+  "hr_onboarding_offboarding",
+  "hr_ops",
+  "hr_sync",
+  "hr_systems",
+  "hris_integration",
+  "hsm",
+  "hsm_integration",
+  "http2",
+  "http2_multiplexer",
+  "http2_proxy",
+  "http3_proxy",
+  "http3_stack",
+  "http_client",
+  "http_ingress",
+  "http_proxy",
+  "http_stack",
+  "hubspot",
+  "hubspot_integration",
+  "hyperv",
+  "i18n",
   "iam",
+  "iam_provisioner",
+  "iam_rbac",
+  "iam_sync",
+  "iam_sync_service",
+  "id_management",
+  "idempotency",
+  "idempotency_service",
   "identity",
+  "identity_access",
+  "identity_bridge",
+  "identity_broker",
+  "identity_cache",
+  "identity_management",
+  "identity_mapper",
+  "identity_monitoring",
+  "identity_provider",
+  "identity_provisioner",
+  "identity_provisioning",
   "identity_proxy",
+  "identity_scim",
+  "identity_service",
+  "identity_sync",
+  "identity_team",
+  "idm",
+  "idp",
+  "idp_integration",
+  "idp_mapper",
+  "idp_proxy",
+  "idp_sync",
+  "image_puller",
   "imaging",
+  "imaging_service",
+  "incident_bot",
+  "incident_process",
+  "incident_response",
+  "index_replication",
+  "index_storage",
+  "indexer",
+  "indexing",
+  "inference_service",
+  "inflight_queue",
+  "infra",
+  "infra_automation",
+  "infra_deployments",
+  "infra_fleet",
+  "infra_logs",
+  "infra_ops",
+  "infra_platform",
+  "infra_procurement",
+  "infra_provisioner",
+  "infra_provisioning",
+  "infra_storage",
+  "infra_terraform",
+  "infra_tools",
+  "infrastructure",
+  "infrastructure_gpu",
+  "ingest",
+  "ingest_aggregation",
+  "ingest_backfill",
+  "ingest_connectors",
+  "ingest_coordinator",
+  "ingest_gateway",
+  "ingest_mapper",
   "ingest_orchestrator",
+  "ingest_pipeline",
+  "ingest_playbook",
+  "ingest_proxy",
+  "ingest_retention",
+  "ingest_router",
+  "ingest_service",
+  "ingest_transform",
+  "ingest_worker",
+  "ingestion",
+  "ingestion_gateway",
+  "ingestion_pipeline",
+  "ingestion_queue",
+  "ingestion_rollup",
+  "ingestion_service",
   "ingress",
+  "ingress_balancer",
+  "ingress_compressor",
+  "ingress_controller",
+  "ingress_egress",
+  "ingress_gateway",
+  "ingress_haproxy",
+  "ingress_keepalive",
+  "ingress_lb",
+  "ingress_load_balancer",
+  "ingress_mesh",
+  "ingress_multiplexer",
+  "ingress_nginx",
+  "ingress_prioritizer",
+  "ingress_priority",
+  "ingress_priority_shedder",
   "ingress_proxy",
+  "ingress_rate_controller",
+  "ingress_rate_limiter",
+  "ingress_reaper",
+  "ingress_scheduler",
+  "ingress_sidecar",
+  "initramfs",
+  "installer",
+  "integration",
+  "integrations_datadog",
+  "internal_alerting",
+  "internal_console",
+  "internal_dns",
+  "internal_k8s",
+  "internal_reports",
+  "internal_support",
+  "internal_tools",
   "intune",
+  "intune_agent",
+  "intune_checkin",
+  "inventory",
+  "inventory_management",
+  "invite_provisioner",
+  "invoice_aggregation",
+  "invoice_generation",
+  "invoice_generator",
+  "invoice_ingest",
+  "invoice_ingestion",
+  "invoice_parser",
+  "invoice_service",
+  "invoices",
   "invoicing",
+  "ipsec",
+  "it",
+  "it_asset_management",
+  "it_assets",
+  "it_hardware",
+  "it_helpdesk",
+  "it_identity",
+  "it_onboarding",
+  "it_ops",
+  "it_provisioning",
+  "it_service_desk",
+  "it_setup",
+  "it_sso",
+  "it_support",
+  "itops",
+  "jenkins",
+  "jenkins_integration",
+  "jira",
+  "jira_admin",
+  "jira_automation",
+  "jira_integration",
+  "jira_lifecycle",
+  "jira_permissions",
+  "jira_perms",
+  "jira_projects",
+  "jira_provisioning",
+  "jira_templates",
+  "jira_webhooks",
+  "jira_workflow_bot",
+  "jit_access",
+  "jit_elevation",
+  "jit_provisioner",
+  "jit_provisioning",
+  "jita_service",
+  "json_decoder",
+  "json_postprocess",
+  "jwks_cache",
+  "k8s",
+  "k8s_access",
+  "k8s_agent",
+  "k8s_autoscaler",
+  "k8s_cluster_access",
+  "k8s_dashboard",
+  "k8s_gateway",
+  "k8s_operator",
+  "k8s_provisioner",
+  "k8s_rbac",
+  "k8s_scheduler",
+  "k8s_sidecar",
+  "kafka",
+  "kafka_archiver",
+  "kafka_bridge",
+  "kafka_connect",
+  "kafka_ingest",
+  "keepalive",
+  "keepalive_manager",
+  "keepalive_pool",
+  "keepalive_proxy",
+  "kernel",
+  "kernel_driver",
+  "kernel_initramfs",
+  "kernel_selection",
+  "kernel_selector",
+  "key_management",
+  "keystore",
+  "kinesis_consumer",
+  "kinesis_ingest",
   "kms",
+  "kms_integration",
+  "kube_admission",
+  "kube_ops",
+  "kubelet",
+  "kubernetes",
+  "kubernetes_apiserver",
+  "kubernetes_dashboard",
+  "kubernetes_hostnetwork",
+  "kubernetes_integration",
+  "kubernetes_node_join",
   "kv_cache",
+  "kv_prefix_cache",
+  "kv_router",
+  "kv_shard_manager",
+  "kv_store",
+  "kvcache_service",
+  "kvs",
+  "lambda_forwarder",
+  "laptop_ops",
+  "lb",
+  "lb_proxy",
+  "ldap_connector",
+  "ledger",
+  "ledger_integration",
+  "ledger_service",
+  "ledger_sync",
   "legal",
+  "legal_comms",
+  "legal_compliance",
+  "license_activation",
+  "license_broker_service",
+  "license_management",
+  "licensing",
+  "lifecycle_email",
+  "linux",
+  "linux_imaging",
+  "llm_proxy",
   "load_balancer",
+  "localization",
+  "logging",
+  "logging_forwarder",
+  "logging_pipeline",
+  "logistics",
+  "logs",
+  "long_poll_fallback",
+  "luks",
+  "mac_imaging",
+  "mac_ops",
+  "macos",
+  "macos_agent",
+  "macos_client",
+  "macos_support",
+  "macro_service",
+  "macros",
+  "mail_filtering",
+  "mail_gateway",
+  "manifest_generator",
+  "manifest_service",
+  "marketing_ops",
+  "marketing_site",
+  "marketplace",
+  "marketplace_aws",
+  "marketplace_sync",
+  "mdm",
+  "mecm",
+  "meraki",
+  "message_broker",
+  "metadata_store",
+  "meter_aggregator",
   "metering",
+  "metering_postback_processor",
+  "metering_postback_reconciler",
+  "metering_postback_service",
+  "metering_service",
+  "metering_system",
+  "metrics",
+  "metrics_ingest",
+  "metrics_pipeline",
+  "metrics_rollup",
+  "metrics_sidecar",
+  "metrics_store",
+  "migrations",
+  "ml_platform",
+  "mobile_app",
+  "mobile_ops",
+  "mobile_sdk",
+  "model_artifacts",
+  "model_catalog",
+  "model_compat_layer",
+  "model_eval_pipeline",
+  "model_hub",
+  "model_insights",
+  "model_insights_console",
+  "model_inspector",
+  "model_kernel_selection",
+  "model_loader",
+  "model_manager",
+  "model_observability_api",
+  "model_pull",
+  "model_puller",
+  "model_registry",
+  "model_rollout",
+  "model_router",
+  "model_routing",
+  "model_store",
   "monitoring",
+  "mtls",
+  "mtu",
+  "multiplexer",
+  "nac",
+  "nat_gateway",
+  "nccl",
+  "net_policy",
+  "net_suite",
+  "network_access_control",
+  "network_config",
+  "network_infra",
+  "network_infrastructure",
+  "network_io",
+  "network_ops",
+  "network_proxy",
+  "network_stack",
+  "network_team",
   "networking",
+  "networking_proxy",
+  "networkmanager",
+  "nginx_proxy",
+  "nginx_sidecar",
+  "nlb",
+  "node_agent",
+  "node_manager",
+  "node_provisioner",
+  "node_sidecar",
+  "node_validation_agent",
+  "notebooks_service",
+  "notification_service",
+  "notifications",
+  "ntp",
+  "nvlink_monitor",
+  "nvlink_monitoring",
+  "nvme",
+  "nvme_driver",
+  "nvme_io",
+  "nvme_persistence",
+  "nvme_snapshotter",
+  "nvme_storage",
+  "nvme_subsystem",
+  "object_storage",
+  "obs_ingest",
   "observability",
+  "observability_console",
+  "observability_ingestion",
+  "observability_pack",
+  "observability_perf",
+  "ocr_parser",
+  "ocr_pipeline",
+  "ocr_service",
+  "ocsp",
+  "office_infrastructure",
+  "office_it",
+  "office_network",
+  "office_networking",
+  "office_ops",
+  "office_wifi",
+  "oidc",
   "okta",
+  "okta_api",
+  "okta_bridge",
+  "okta_claims",
+  "okta_connector",
+  "okta_events_consumer",
+  "okta_iam",
+  "okta_idp",
+  "okta_integration",
+  "okta_lifecycle",
+  "okta_oauth",
+  "okta_provisioner",
+  "okta_provisioning",
+  "okta_proxy",
+  "okta_scim",
+  "okta_sso",
+  "okta_sync",
+  "on_prem_agent",
+  "onboarding",
+  "onboarding_automation",
+  "onboarding_offboarding",
+  "onboarding_ops",
+  "onboarding_runbook",
+  "onboarding_scripts",
+  "onboarding_service",
+  "oncall",
+  "oncall_notifications",
+  "oncall_ops",
+  "oncall_runbook",
+  "oncall_runner",
+  "oncall_tooling",
+  "oncall_tools",
+  "onedrive",
+  "onprem_adc",
+  "onprem_packaging",
+  "openai_compat",
+  "ops",
+  "ops_broker",
+  "ops_runbooks",
+  "ops_tooling",
+  "optimization_config",
+  "optimize",
+  "optimize_suggestions",
+  "optimize_suggestions_service",
+  "optimize_tooling",
   "optimizer",
+  "optimizer_config",
+  "optimizer_service",
+  "orchestration",
   "orchestrator",
+  "org_guardrails",
+  "org_iam",
+  "org_management",
+  "org_migration_service",
+  "org_policy",
+  "org_service",
+  "orphaned_stream_reclaimer",
+  "os_image",
+  "os_provisioning",
+  "os_updates",
+  "otlp_ingest",
+  "pagerduty",
+  "parser",
+  "parser_service",
+  "partition_manager",
+  "partitioning",
+  "partner_portals",
   "payments",
+  "payments_api",
+  "payments_connector",
+  "payments_engine",
+  "payments_ledger",
+  "payments_processor",
+  "payroll",
+  "payroll_integration",
+  "payrun_scheduler",
+  "payrun_service",
+  "pci_driver",
+  "people_ops",
+  "peplink",
+  "perf_canary",
+  "platform",
+  "platform_analytics",
+  "platform_control_plane",
+  "platform_services",
+  "platform_telemetry",
+  "platform_tools",
+  "playback_harness",
+  "playbooks",
+  "po_allocations",
+  "po_normalization",
+  "policy_engine",
+  "policy_evaluator",
+  "policy_indexer",
+  "post_repair_qa",
+  "postback",
+  "postback_aggregator",
+  "postback_collector",
+  "postback_handler",
+  "postback_ingest",
+  "postback_ingester",
+  "postback_ingestion",
+  "postback_ingestor",
+  "postback_processor",
+  "postback_queue",
   "postback_reconciler",
+  "postback_service",
+  "postback_worker",
+  "postgres",
+  "postinst_scripts",
+  "power",
+  "power_management",
+  "prediction_service",
+  "prefetch",
+  "prefetch_cache",
+  "prefetch_kvcache",
+  "prefetch_service",
+  "prefetch_worker",
+  "prefetcher",
+  "prefix_cache",
+  "preflight_validator",
+  "presigned_artifact_service",
+  "presigned_downloads",
+  "presigned_url_generator",
+  "presigned_urls",
+  "prewarm",
+  "prewarm_queue",
+  "prewarm_scheduler",
+  "prewarm_service",
+  "pricing",
+  "pricing_engine",
+  "pricing_packaging",
+  "pricing_service",
+  "printer_service",
+  "printers",
+  "priority_scheduler",
+  "priv_deploy_provisioner",
   "privacy",
+  "privacy_eng",
+  "privacy_tools",
+  "private_agent",
+  "private_auth",
+  "private_connector",
+  "private_control_plane",
   "private_deploy",
+  "private_deploy_networking",
+  "private_deployment",
+  "private_fallback",
+  "private_gateway",
+  "private_idp",
+  "private_idp_proxy",
+  "private_ingress",
+  "private_installer",
+  "private_networking",
+  "private_proxy",
   "private_vpc",
+  "privilege_management",
   "procurement",
+  "procurement_automation",
+  "prod_db",
+  "prod_ingestion",
+  "prod_log_access",
+  "prod_log_store",
+  "prod_logs",
+  "prod_telemetry",
+  "product_analytics",
+  "profile_service",
+  "prometheus",
+  "prometheus_alerting",
+  "promo_credit",
+  "proto_transport",
+  "provisioner",
   "provisioning",
+  "provisioning_agent",
+  "provisioning_api",
+  "provisioning_automation",
+  "provisioning_lab",
+  "provisioning_orchestrator",
+  "provisioning_service",
   "proxy",
+  "proxy_compat",
+  "proxy_detection",
+  "proxy_handling",
+  "proxy_handoff",
+  "proxy_layer",
+  "proxy_multiplexer",
+  "proxy_pool",
+  "proxy_router",
+  "pseudonymization",
+  "psql",
+  "pubsub_connector",
+  "pubsub_export",
+  "purchasing",
+  "pxe",
+  "quantization",
+  "quantization_profiles",
+  "query_aggregator",
+  "query_cache",
+  "query_engine",
+  "query_indexer",
+  "query_ingest",
+  "query_normalization",
+  "query_optimizer",
+  "query_orchestrator",
+  "query_parser",
+  "query_planner",
+  "query_router",
+  "query_sampling",
+  "query_service",
+  "queue_manager",
+  "quickstart_templates",
+  "quickstarts",
+  "quota",
+  "quota_and_throttling",
+  "quota_enforcement",
+  "quota_enforcer",
+  "quota_engine",
+  "quota_management",
+  "quota_manager",
+  "quota_service",
+  "quotas_rate_limits",
+  "radius",
+  "radius_auth",
+  "rate_cache",
+  "rate_calc",
+  "rate_engine",
+  "rate_limit_service",
   "rate_limiter",
+  "rate_limiter_sidecar",
+  "rate_limiting",
+  "rate_limits",
+  "rate_mapper",
+  "rate_selector",
+  "rate_service",
   "rbac",
+  "rbac_authz",
+  "rbac_cache",
+  "rbac_engine",
+  "rbac_mapper",
+  "rbac_parser",
+  "rbac_permissions",
+  "rbac_policy",
+  "rbac_service",
+  "rbac_sync",
+  "rbac_syncer",
+  "receiving",
+  "reconciler",
+  "reconciliation",
+  "reconciliation_runner",
+  "redaction",
+  "redaction_engine",
+  "redaction_service",
+  "redis",
+  "redwood_helm_charts",
+  "redwood_optimize",
+  "redwood_private_installer",
+  "regional_networking",
+  "regional_proxy",
+  "regional_router",
+  "regional_routing",
+  "registry",
+  "release_artifacts",
+  "release_coordinator",
+  "release_engineering",
+  "release_management",
+  "release_orchestrator",
+  "release_pipeline",
+  "release_runner",
+  "release_signing",
+  "repair_ops",
+  "replay_service",
+  "reporting",
+  "reporting_etl",
+  "reporting_pipeline",
+  "reports",
+  "repos",
+  "request_accumulator",
+  "request_context",
+  "request_logs_store",
+  "request_sequencer",
+  "rerank",
+  "rerank_endpoint",
+  "rerank_service",
   "reranker",
+  "reranker_service",
+  "reranking_service",
+  "research_platform",
+  "reservations",
+  "reserved_capacity",
+  "residency_enforcement",
+  "residency_routing",
+  "residency_service",
+  "resource_allocator",
+  "resource_manager",
+  "restore_tooling",
   "retention",
+  "retention_controls",
+  "retention_engine",
+  "retention_indexer",
+  "retention_policy",
+  "retention_policy_service",
+  "retention_service",
+  "retention_worker",
+  "retry_policy",
+  "reverse_proxy",
+  "revops",
+  "revops_reporting",
+  "revrec_billing",
+  "role_cache",
+  "rolling_aggregator",
+  "rollout_controller",
+  "rollout_coordinator",
+  "rollout_manager",
+  "rollout_orchestrator",
+  "rollout_service",
+  "rollouts",
+  "rollup_job",
+  "rollup_service",
+  "route_cache",
+  "route_manager",
+  "route_mapper",
+  "route_metadata",
+  "route_table",
   "routing",
+  "routing_cache",
+  "routing_coalescer",
+  "routing_control_plane",
+  "routing_controller",
+  "routing_coordinator",
+  "routing_evaluator",
+  "routing_indexer",
+  "routing_layer",
+  "routing_mesh",
+  "routing_orchestrator",
+  "routing_policy",
+  "routing_proxy",
+  "routing_reconciler",
+  "routing_service",
+  "routing_ui",
+  "rtr_management",
+  "rule_compiler",
+  "rule_engine",
+  "rule_evaluator",
+  "rule_propagation_service",
+  "rulebank",
+  "runbook_impersonation",
+  "runbook_portal",
+  "runbook_provisioner",
+  "runbook_proxy",
+  "runbook_runner",
+  "runbook_service",
+  "runbook_ui",
+  "runbooks",
+  "runner_agent",
+  "runner_controller",
+  "runner_management",
+  "runner_manager",
+  "runner_orchestration",
+  "runner_provisioner",
+  "runner_proxy",
+  "runner_service",
+  "runners",
+  "runtime_optimizer",
+  "runtime_proxy",
+  "s3",
+  "s3_adapter",
   "s3_archive",
+  "s3_archiver",
+  "s3_artifact_fetcher",
+  "s3_artifacts",
+  "s3_bridge",
+  "s3_connector",
+  "s3_delivery",
+  "s3_exporter",
+  "s3_exports",
+  "s3_handoff",
+  "s3_ingest",
+  "s3_proxy",
+  "s3_storage",
+  "saas_onboarding",
+  "sales_enablement",
+  "saml",
+  "saml_assertion",
+  "saml_parser",
+  "saml_proxy",
+  "sampling",
+  "sandboxing",
+  "scanning_ocr",
+  "sccm",
+  "sccm_taskseq",
+  "scep",
+  "scheduled_jobs",
+  "scheduled_reports",
+  "scheduled_workers",
   "scheduler",
+  "scheduler_autoscaler",
+  "scheduler_placer",
+  "scheduling",
+  "schema_validation",
+  "schema_validator",
   "scim",
+  "scim_connector",
+  "scim_provisioning",
+  "scim_service",
+  "scim_synchronizer",
+  "scripting_macros",
+  "scripts",
+  "sd_wan",
   "sdk",
+  "sdk_client_ts",
   "sdk_go",
+  "sdk_ios",
   "sdk_js",
+  "sdk_middleware",
+  "sdk_node",
+  "sdk_proxy_sidecar",
   "sdk_python",
   "sdk_typescript",
+  "sdn_controller",
+  "secret_sync",
+  "secrets",
+  "secrets_explorer",
+  "secrets_kms",
+  "secrets_management",
+  "secrets_manager",
+  "secrets_operator",
+  "secrets_ops",
+  "secrets_portal",
+  "secrets_service",
+  "secrets_vault",
   "security",
+  "security_compliance",
+  "security_evidence",
+  "security_monitoring",
+  "security_observability",
+  "security_ops",
+  "security_policy",
+  "security_review",
+  "security_soc",
+  "seed_provisioner",
+  "sendgrid",
+  "sensor_agent",
+  "serialization",
+  "service_accounts",
+  "service_authenticator",
+  "service_broker",
+  "service_discovery",
+  "service_impersonation",
+  "service_mesh",
+  "service_portal",
+  "service_provisioner",
+  "service_proxy",
+  "service_worker",
+  "serving_node",
   "serving_runtime",
+  "session_affinity",
+  "session_coordinator",
+  "session_manager",
+  "session_proxy",
+  "session_router",
+  "session_service",
+  "session_sidecar",
+  "session_store",
+  "settlements_scheduler",
+  "sftp",
+  "sftp_archive",
+  "sftp_bridge",
+  "sftp_connector",
+  "sftp_delivery",
+  "sftp_export",
+  "sftp_exporter",
+  "sftp_forwarder",
+  "sftp_gateway",
+  "sftp_handoff",
+  "sftp_ingest",
+  "shadow_traffic",
+  "shard_router",
+  "shared_proxy",
   "shipping",
   "sidecar",
+  "sidecar_agent",
+  "sidecar_batcher",
+  "sidecar_checkpointer",
+  "sidecar_logging",
+  "sidecar_prefetch",
+  "sidecar_proxy",
+  "sidecar_snapshotter",
+  "sidecar_telemetry",
+  "siem",
+  "siem_adapter",
+  "siem_bridge",
   "siem_connector",
+  "siem_delivery",
+  "siem_export",
+  "siem_exporter",
+  "siem_forwarder",
+  "siem_ingest",
+  "siem_integration",
+  "siem_mapper",
+  "siem_mapping",
+  "siem_onboarding",
+  "signal_router",
+  "signature_service",
+  "signed_manifest",
+  "signed_url",
+  "signed_url_callbacks",
+  "signed_url_service",
+  "signing",
+  "signing_service",
+  "sla_config",
+  "sla_config_service",
+  "sla_engine",
+  "sla_orchestration",
+  "sla_orchestrator",
+  "sla_reporting",
+  "sla_service",
   "slack",
+  "slack_admin",
+  "slack_app",
+  "slack_automation",
+  "slack_bot",
+  "slack_bot_provisioner",
+  "slack_bridge",
+  "slack_integration",
+  "slack_provisioner",
+  "slack_provisioning",
+  "slo",
+  "slo_evaluator",
+  "slo_reporter",
+  "slo_tooling",
+  "slo_toolkit",
+  "smart_router",
+  "smb",
+  "smsts_sccm_task_sequence",
+  "snapshot_scheduler",
+  "snapshotter",
+  "sqs_handoff",
   "sre",
+  "sre_tools",
+  "sse",
+  "sse_gateway",
+  "sse_handler",
+  "sse_proxy",
+  "sse_resume",
+  "sse_runtime",
+  "sse_service",
+  "sse_streamer",
+  "sse_streaming",
+  "ssh",
+  "ssh_agent",
+  "ssh_bastion",
+  "ssh_cert_rotation",
+  "ssh_cert_service",
+  "ssh_gateway",
+  "ssh_provisioner",
   "sso",
+  "sso_agent",
+  "sso_bridge",
+  "sso_connector",
+  "sso_gateway",
+  "sso_proxy",
+  "sso_saml",
+  "sso_scim",
+  "ssourl_fetcher",
+  "staging",
+  "staging_provisioner",
+  "status_page",
   "storage",
+  "storage_delivery",
+  "storage_driver",
+  "storage_io",
+  "storage_proxy",
+  "storage_service",
+  "storage_shard_router",
+  "storage_snapshotter",
+  "storage_transform",
+  "stream_handler",
+  "stream_proxy",
   "streaming",
+  "streaming_api",
+  "streaming_client",
+  "streaming_decoder",
+  "streaming_export",
+  "streaming_gateway",
+  "streaming_ingest",
+  "streaming_layer",
+  "streaming_multiplexer",
+  "streaming_protocol",
+  "streaming_resume",
+  "streaming_router",
+  "streaming_runtime",
+  "streaming_sdk",
+  "streaming_service",
+  "streaming_subsystem",
+  "streaming_websocket",
+  "structured_output",
+  "structured_output_parser",
+  "structured_parser",
+  "sts_broker",
+  "sts_provisioner",
+  "support",
+  "support_console",
+  "support_frontend",
+  "support_insights",
+  "support_ops",
+  "support_orchestrator",
+  "support_portal",
+  "support_process",
+  "support_tooling",
+  "support_tools",
+  "support_ui",
+  "svc_provisioner",
+  "svc_token_rotator",
+  "switching",
+  "sync_service",
+  "syncer_job",
+  "syslog_forwarder",
+  "syslog_proxy",
+  "systemd",
+  "tag_normalization",
+  "tag_normalizer",
+  "tag_service",
+  "tagging",
+  "tasksequence",
+  "tax",
+  "tax_compliance",
+  "tax_engine",
   "telemetry",
+  "telemetry_adapter",
+  "telemetry_agent",
+  "telemetry_analytics",
+  "telemetry_gateway",
+  "telemetry_ingestion",
+  "telemetry_pipeline",
+  "template_compiler",
+  "template_evaluator",
+  "template_importer",
+  "template_indexer",
+  "template_registry",
+  "template_service",
+  "template_store",
+  "templates",
+  "templating_engine",
+  "templating_service",
+  "tenant_config",
+  "tenant_migration",
+  "tenant_profiles",
+  "tenant_resolution",
+  "tenant_routing",
+  "tenant_service",
+  "terraform",
+  "terraform_modules",
+  "terraform_runner",
+  "threadpool",
+  "throttler",
+  "time_series_aggregation",
+  "time_series_indexer",
+  "time_series_ingest",
+  "time_series_query",
+  "time_sync",
+  "timeseries_store",
+  "timezone_service",
+  "timezone_utils",
   "tls",
+  "tls_proxy",
+  "tls_rotation",
+  "tls_termination",
+  "tls_terminator",
+  "token_exchange",
+  "token_introspection",
+  "token_metering",
+  "token_service",
+  "token_store",
+  "token_translator",
+  "tokenizer",
+  "tokenizer_service",
+  "tool_calling",
+  "tool_invoke_metering",
+  "tool_proxy",
+  "tool_validation_service",
+  "toolcall_proxy",
+  "tooling",
+  "tooling_api",
+  "tooling_backend",
+  "tpm",
+  "trace_exporter",
+  "trace_indexer",
+  "trace_ingest",
+  "trace_linker",
+  "trace_linking",
   "tracehook",
+  "tracehook_proxy",
   "tracing",
+  "tracing_hooks",
+  "tracing_service",
+  "traffic_director",
+  "traffic_router",
+  "transform_service",
+  "transit_gateway",
+  "treasury",
+  "ts_orchestrator",
+  "ts_sdk",
+  "ubuntu",
+  "udev",
+  "uefi",
+  "ui",
+  "ui_bulk_upload",
+  "upgrade_rollback",
+  "upload_service",
+  "usage_aggregation",
+  "usage_aggregator",
+  "usage_analytics",
+  "usage_api",
+  "usage_attribution",
+  "usage_collector",
+  "usage_export",
+  "usage_indexer",
+  "usage_ingest",
+  "usage_metering",
+  "usage_pipeline",
+  "usage_postback",
+  "usage_postback_processor",
+  "usage_processor",
+  "usage_rollups",
+  "usb_c_dock",
+  "usb_controller",
+  "usb_dock",
+  "usb_drivers",
+  "usb_stack",
+  "user_provisioning",
+  "validation_gates",
+  "validation_service",
+  "validator_service",
+  "vault",
+  "vault_csi_driver",
+  "vault_escrow",
+  "vault_integration",
+  "vault_sync",
+  "vault_transit",
+  "vector_index",
+  "vendor_coordination",
+  "vendor_integrations",
+  "vendor_keys",
+  "vendor_ledger",
+  "vendor_management",
+  "vendor_masterdata",
+  "vendor_mgmt",
+  "vendor_onboarding",
+  "vendor_ops",
+  "vendor_portal",
+  "vendor_relations",
+  "vendor_supplies",
+  "vpc",
+  "vpc_egress",
+  "vpc_endpoint",
+  "vpc_networking",
+  "vpc_peering",
+  "vpc_proxy",
+  "vpc_routing",
   "vpce",
+  "vpcflowlogs",
   "vpn",
+  "vpn_agent",
+  "vpn_client",
+  "vpn_gateway",
+  "vpn_peering",
+  "waf",
+  "watchdog",
+  "wdac",
+  "web_frontend",
+  "web_infra",
+  "webhook_adapter",
+  "webhook_bridge",
+  "webhook_callbacks",
+  "webhook_delivery",
+  "webhook_dispatcher",
+  "webhook_export",
+  "webhook_forwarder",
+  "webhook_gateway",
+  "webhook_handler",
+  "webhook_ingest",
+  "webhook_ingress",
+  "webhook_orchestrator",
   "webhook_proxy",
-  "wifi"
+  "webhook_relay",
+  "webhook_router",
+  "webhook_service",
+  "webhook_subscriber",
+  "webhook_worker",
+  "webhooks",
+  "websocket",
+  "websocket_gateway",
+  "websocket_handler",
+  "websocket_proxy",
+  "wifi",
+  "wifi_auth",
+  "wifi_controller",
+  "wifi_driver",
+  "wifi_infra",
+  "wifi_infrastructure",
+  "wifi_network",
+  "windows",
+  "windows_client",
+  "windows_hello",
+  "windows_networking",
+  "windows_provisioning",
+  "windows_update",
+  "wireguard",
+  "wireguard_agent",
+  "wireguard_client",
+  "wireless",
+  "wireless_controller",
+  "workload_identity",
+  "workload_identity_federation",
+  "workplace",
+  "workplace_it",
+  "workspace",
+  "workspace_admin",
+  "workspace_ops",
+  "workstation_provisioning",
+  "ws_proxy",
+  "wsl",
+  "zero_trust_agent"
  ],
- "customers": {
-  "redwoodinference": [
-   "Redwood Inference",
-   "Redwood Inference (Demo Tenant)"
+ "component_forms": {
+  "aad": [
+   "aad"
   ],
+  "aad_join": [
+   "aad_join"
+  ],
+  "accept_queue": [
+   "accept_queue"
+  ],
+  "access": [
+   "access"
+  ],
+  "access_control": [
+   "access_control",
+   "access_controls"
+  ],
+  "access_management": [
+   "access_management"
+  ],
+  "access_ops": [
+   "access_ops"
+  ],
+  "access_provisioner": [
+   "access_provisioner"
+  ],
+  "access_provisioning": [
+   "access_provisioning"
+  ],
+  "access_requests": [
+   "access_requests"
+  ],
+  "access_requests_portal": [
+   "access_requests_portal"
+  ],
+  "account_management": [
+   "account_management"
+  ],
+  "account_mgmt": [
+   "account_mgmt"
+  ],
+  "accounting": [
+   "accounting"
+  ],
+  "accounting_ledger": [
+   "accounting_ledger"
+  ],
+  "accounting_reconciler": [
+   "accounting_reconciler"
+  ],
+  "accounting_system": [
+   "accounting_system"
+  ],
+  "accounting_tags": [
+   "accounting_tags"
+  ],
+  "accounts": [
+   "accounts"
+  ],
+  "accounts_payable": [
+   "accounts_payable"
+  ],
+  "adapter_proxy": [
+   "adapter_proxy"
+  ],
+  "admin_api": [
+   "admin_api"
+  ],
+  "admin_console": [
+   "admin_console"
+  ],
+  "admin_tools": [
+   "admin_tools"
+  ],
+  "admission_controller": [
+   "admission_controller"
+  ],
+  "agent": [
+   "agent",
+   "agents"
+  ],
+  "agent_heartbeat": [
+   "agent_heartbeat"
+  ],
+  "aggregation_service": [
+   "aggregation_service"
+  ],
+  "alb": [
+   "alb"
+  ],
+  "alert_eval": [
+   "alert_eval"
+  ],
+  "alerting": [
+   "alerting"
+  ],
+  "alerting_evaluator": [
+   "alerting_evaluator"
+  ],
+  "alerts": [
+   "alerts"
+  ],
+  "allocator": [
+   "allocator"
+  ],
+  "allocator_sidecar": [
+   "allocator_sidecar"
+  ],
+  "analytics": [
+   "analytics"
+  ],
+  "analytics_aggregation": [
+   "analytics_aggregation"
+  ],
+  "analytics_aggregator": [
+   "analytics_aggregator"
+  ],
+  "analytics_backend": [
+   "analytics_backend"
+  ],
+  "analytics_cluster": [
+   "analytics_cluster"
+  ],
+  "analytics_console": [
+   "analytics_console"
+  ],
+  "analytics_engine": [
+   "analytics_engine"
+  ],
+  "analytics_gateway": [
+   "analytics_gateway"
+  ],
+  "analytics_indexer": [
+   "analytics_indexer"
+  ],
+  "analytics_ingest": [
+   "analytics_ingest"
+  ],
+  "analytics_pipeline": [
+   "analytics_pipeline"
+  ],
+  "analytics_portal": [
+   "analytics_portal"
+  ],
+  "analytics_runner": [
+   "analytics_runner"
+  ],
+  "analytics_service": [
+   "analytics_service"
+  ],
+  "ann_index": [
+   "ann_index"
+  ],
+  "ann_service": [
+   "ann_service"
+  ],
+  "annotation_indexer": [
+   "annotation_indexer"
+  ],
+  "annotations": [
+   "annotations"
+  ],
+  "ap": [
+   "ap"
+  ],
+  "ap_accounting": [
+   "ap_accounting"
+  ],
+  "ap_accounts": [
+   "ap_accounts"
+  ],
+  "ap_automation": [
+   "ap_automation"
+  ],
+  "ap_controller": [
+   "ap_controller"
+  ],
+  "ap_edi_integration": [
+   "ap_edi_integration"
+  ],
+  "ap_ingestion": [
+   "ap_ingestion"
+  ],
+  "ap_integration": [
+   "ap_integration"
+  ],
+  "ap_invoice_processing": [
+   "ap_invoice_processing"
+  ],
+  "ap_ledger": [
+   "ap_ledger"
+  ],
+  "ap_parser": [
+   "ap_parser"
+  ],
+  "ap_portal": [
+   "ap_portal"
+  ],
+  "api_gateway": [
+   "api_gateway"
+  ],
+  "api_proxy": [
+   "api_proxy"
+  ],
+  "api_sdk": [
+   "api_sdk"
+  ],
+  "applied_ml_evals": [
+   "applied_ml_evals"
+  ],
+  "approval_engine": [
+   "approval_engine"
+  ],
+  "approval_microservice": [
+   "approval_microservice"
+  ],
+  "approval_queue": [
+   "approval_queue"
+  ],
+  "approval_service": [
+   "approval_service",
+   "approvals_service"
+  ],
+  "apt": [
+   "apt"
+  ],
+  "archive_service": [
+   "archive_service"
+  ],
+  "archive_storage": [
+   "archive_storage"
+  ],
+  "artifact_cache": [
+   "artifact_cache"
+  ],
+  "artifact_cdn": [
+   "artifact_cdn"
+  ],
+  "artifact_delivery": [
+   "artifact_delivery"
+  ],
+  "artifact_distribution": [
+   "artifact_distribution"
+  ],
+  "artifact_downloader": [
+   "artifact_downloader"
+  ],
+  "artifact_downloads": [
+   "artifact_download",
+   "artifact_downloads"
+  ],
+  "artifact_fetch": [
+   "artifact_fetch"
+  ],
+  "artifact_fetcher": [
+   "artifact_fetcher"
+  ],
+  "artifact_registry": [
+   "artifact_registry"
+  ],
+  "artifact_service": [
+   "artifact_service"
+  ],
+  "artifact_signing": [
+   "artifact_signing"
+  ],
+  "artifact_storage": [
+   "artifact_storage",
+   "artifact_store",
+   "artifacts_storage"
+  ],
+  "asset_inventory": [
+   "asset_inventory"
+  ],
+  "asset_management": [
+   "asset_management"
+  ],
+  "asset_ops": [
+   "asset_ops"
+  ],
+  "asset_provisioning": [
+   "asset_provisioning"
+  ],
+  "asset_recovery": [
+   "asset_recovery"
+  ],
+  "asset_tracking": [
+   "asset_tracking"
+  ],
+  "assetdb": [
+   "asset_db",
+   "assetdb"
+  ],
+  "assets": [
+   "assets"
+  ],
+  "async_queue": [
+   "async_queue"
+  ],
+  "audio_driver": [
+   "audio_driver"
+  ],
+  "audit": [
+   "audit"
+  ],
+  "audit_automation": [
+   "audit_automation"
+  ],
+  "audit_collector": [
+   "audit_collector"
+  ],
+  "audit_delivery": [
+   "audit_delivery"
+  ],
+  "audit_export": [
+   "audit_export",
+   "audit_exporter",
+   "audit_exports"
+  ],
+  "audit_ingest": [
+   "audit_ingest"
+  ],
+  "audit_log_exporter": [
+   "audit_log_exporter"
+  ],
+  "audit_log_service": [
+   "audit_log_service"
+  ],
+  "audit_logger": [
+   "audit_logger"
+  ],
+  "audit_logs": [
+   "audit_log",
+   "audit_logging",
+   "audit_logs"
+  ],
+  "audit_pipeline": [
+   "audit_pipeline"
+  ],
+  "audit_processor": [
+   "audit_processor"
+  ],
+  "audit_proxy": [
+   "audit_proxy"
+  ],
+  "audit_serialization": [
+   "audit_serialization"
+  ],
+  "audit_service": [
+   "audit_service"
+  ],
+  "audit_store": [
+   "audit_store"
+  ],
+  "audit_stream": [
+   "audit_stream",
+   "audit_streams"
+  ],
+  "audit_tooling": [
+   "audit_tooling"
+  ],
+  "auditing": [
+   "auditing"
+  ],
+  "auth": [
+   "auth"
+  ],
+  "auth_assertion_parser": [
+   "auth_assertion_parser"
+  ],
+  "auth_broker": [
+   "auth_broker"
+  ],
+  "auth_cache": [
+   "auth_cache"
+  ],
+  "auth_gateway": [
+   "auth_gateway"
+  ],
+  "auth_keystore": [
+   "auth_keystore"
+  ],
+  "auth_provisioner": [
+   "auth_provisioner"
+  ],
+  "auth_proxy": [
+   "auth_proxy"
+  ],
+  "auth_service": [
+   "auth_service"
+  ],
+  "auth_session_cache": [
+   "auth_session_cache"
+  ],
+  "auth_syncer": [
+   "auth_syncer"
+  ],
+  "authentication": [
+   "authentication"
+  ],
+  "authenticator": [
+   "authenticator"
+  ],
+  "authn": [
+   "authn"
+  ],
+  "authoring_service": [
+   "authoring_service"
+  ],
+  "authz": [
+   "authz"
+  ],
+  "authz_cache": [
+   "authz_cache"
+  ],
+  "authz_service": [
+   "authz_service"
+  ],
+  "automation": [
+   "automation"
+  ],
+  "automation_bots": [
+   "automation_bot",
+   "automation_bots"
+  ],
+  "automation_scripts": [
+   "automation_scripts"
+  ],
+  "automation_workflows": [
+   "automation_workflows"
+  ],
+  "autopilot": [
+   "autopilot"
+  ],
+  "autoroute_job": [
+   "autoroute_job"
+  ],
+  "autoscaler": [
+   "autoscaler"
+  ],
+  "autoscaling": [
+   "autoscaling"
+  ],
+  "av": [
+   "av"
+  ],
+  "aws": [
+   "aws"
+  ],
+  "aws_account_management": [
+   "aws_account_management"
+  ],
+  "aws_accounts": [
+   "aws_accounts"
+  ],
+  "aws_bridge": [
+   "aws_bridge"
+  ],
+  "aws_iam": [
+   "aws_iam"
+  ],
+  "aws_org": [
+   "aws_org"
+  ],
+  "aws_role_mapper": [
+   "aws_role_mapper"
+  ],
+  "aws_roles": [
+   "aws_roles"
+  ],
+  "aws_sts": [
+   "aws_sts"
+  ],
+  "azure_ad": [
+   "azure_ad"
+  ],
+  "backend": [
+   "backend"
+  ],
+  "backend_ingest": [
+   "backend_ingest"
+  ],
+  "badge_access": [
+   "badge_access"
+  ],
+  "badge_provisioning": [
+   "badge_provisioning"
+  ],
+  "balancer": [
+   "balancer"
+  ],
+  "bank_integration": [
+   "bank_integration"
+  ],
+  "banking": [
+   "banking"
+  ],
+  "banking_integration": [
+   "banking_integration"
+  ],
+  "banking_interfaces": [
+   "banking_interfaces"
+  ],
+  "banking_ops": [
+   "banking_ops"
+  ],
+  "bastion": [
+   "bastion"
+  ],
+  "bastion_access_service": [
+   "bastion_access_service"
+  ],
+  "bastion_proxy": [
+   "bastion_proxy"
+  ],
+  "bastion_service": [
+   "bastion_service"
+  ],
+  "bastionless_access": [
+   "bastionless_access"
+  ],
+  "batch_ingest": [
+   "batch_ingest"
+  ],
+  "batch_processor": [
+   "batch_processor"
+  ],
+  "batch_queue": [
+   "batch_queue"
+  ],
+  "batch_scheduler": [
+   "batch_scheduler"
+  ],
+  "batch_workers": [
+   "batch_workers"
+  ],
+  "batcher": [
+   "batcher"
+  ],
+  "batching_service": [
+   "batching_service"
+  ],
+  "battery_firmware": [
+   "battery_firmware"
+  ],
+  "bcd": [
+   "bcd"
+  ],
+  "benchmark_fleet": [
+   "benchmark_fleet"
+  ],
+  "benchmark_lab": [
+   "benchmark_lab"
+  ],
+  "benchmark_results_service": [
+   "benchmark_results_service"
+  ],
+  "benchmarking": [
+   "benchmarking"
+  ],
+  "benefits": [
+   "benefits"
+  ],
+  "billing": [
+   "billing"
+  ],
+  "billing_accounting": [
+   "billing_accounting"
+  ],
+  "billing_accumulator": [
+   "billing_accumulator"
+  ],
+  "billing_aggregator": [
+   "billing_aggregator"
+  ],
+  "billing_analytics": [
+   "billing_analytics"
+  ],
+  "billing_engine": [
+   "billing_engine"
+  ],
+  "billing_exports": [
+   "billing_exports"
+  ],
+  "billing_metering": [
+   "billing_metering"
+  ],
+  "billing_parser": [
+   "billing_parser"
+  ],
+  "billing_processor": [
+   "billing_processor"
+  ],
+  "billing_runner": [
+   "billing_runner"
+  ],
+  "billing_system": [
+   "billing_system"
+  ],
+  "billing_tag_mapper": [
+   "billing_tag_mapper"
+  ],
+  "bios": [
+   "bios"
+  ],
+  "bitlocker": [
+   "bitlocker"
+  ],
+  "bootloader": [
+   "bootloader"
+  ],
+  "bootstrap_runner": [
+   "bootstrap_runner"
+  ],
+  "bootstrap_scripts": [
+   "bootstrap_scripts"
+  ],
+  "bootstrapper": [
+   "bootstrapper"
+  ],
+  "bot_integration": [
+   "bot_integration"
+  ],
+  "branch_edge": [
+   "branch_edge"
+  ],
+  "branch_firewall": [
+   "branch_firewall"
+  ],
+  "bridge_proxy": [
+   "bridge_proxy"
+  ],
+  "build": [
+   "build"
+  ],
+  "build_agent": [
+   "build_agent"
+  ],
+  "building_access": [
+   "building_access"
+  ],
+  "burst_admission_controller": [
+   "burst_admission_controller"
+  ],
+  "cache": [
+   "cache"
+  ],
+  "cache_layer": [
+   "cache_layer"
+  ],
+  "cache_manager": [
+   "cache_manager"
+  ],
+  "cache_service": [
+   "cache_service"
+  ],
+  "caching": [
+   "caching"
+  ],
+  "calendar_integration": [
+   "calendar_integration"
+  ],
+  "callback_webhook": [
+   "callback_webhook"
+  ],
+  "canary_controller": [
+   "canary_controller"
+  ],
+  "canary_coordinator": [
+   "canary_coordinator"
+  ],
+  "canary_evaluator": [
+   "canary_evaluator"
+  ],
+  "canary_orchestrator": [
+   "canary_orchestrator"
+  ],
+  "canary_service": [
+   "canary_service"
+  ],
+  "capacity_management": [
+   "capacity_management"
+  ],
+  "capacity_planning": [
+   "capacity_planning"
+  ],
+  "catalog_sync_service": [
+   "catalog_sync_service"
+  ],
+  "cdn": [
+   "cdn"
+  ],
+  "cdn_integration": [
+   "cdn_integration"
+  ],
+  "cdn_signed_urls": [
+   "cdn_signed_urls"
+  ],
+  "cellular_modem": [
+   "cellular_modem"
+  ],
+  "cert_manager": [
+   "cert_manager"
+  ],
+  "cert_rotation": [
+   "cert_rotation"
+  ],
+  "cert_service": [
+   "cert_service"
+  ],
+  "certificate_authority": [
+   "certificate_authority"
+  ],
+  "certificate_management": [
+   "certificate_management"
+  ],
+  "certificate_rotation": [
+   "certificate_rotation"
+  ],
+  "certificates": [
+   "certificates"
+  ],
+  "certs": [
+   "certs"
+  ],
+  "change_management": [
+   "change_management"
+  ],
+  "checklist_progress_service": [
+   "checklist_progress_service"
+  ],
+  "ci": [
+   "ci"
+  ],
+  "ci_agent": [
+   "ci_agent"
+  ],
+  "ci_cd": [
+   "ci_cd"
+  ],
+  "ci_deploy": [
+   "ci_deploy"
+  ],
+  "ci_infra": [
+   "ci_infra"
+  ],
+  "ci_injector": [
+   "ci_injector"
+  ],
+  "ci_integration": [
+   "ci_integration",
+   "ci_integrations"
+  ],
+  "ci_ml": [
+   "ci_ml",
+   "ml_ci"
+  ],
+  "ci_orchestrator": [
+   "ci_orchestrator"
+  ],
+  "ci_pipeline": [
+   "ci_pipeline",
+   "ci_pipelines"
+  ],
+  "ci_platform": [
+   "ci_platform"
+  ],
+  "ci_router": [
+   "ci_router"
+  ],
+  "ci_runner": [
+   "ci_runner",
+   "ci_runners"
+  ],
+  "ci_runner_controller": [
+   "ci_runner_controller"
+  ],
+  "ci_runner_images": [
+   "ci_runner_images"
+  ],
+  "ci_runner_service": [
+   "ci_runner_service"
+  ],
+  "ci_scheduler": [
+   "ci_scheduler"
+  ],
+  "ci_workflow": [
+   "ci_workflow"
+  ],
+  "circuit_breaker": [
+   "circuit_breaker"
+  ],
+  "cli": [
+   "cli"
+  ],
+  "cli_auth": [
+   "cli_auth"
+  ],
+  "cli_broker": [
+   "cli_broker"
+  ],
+  "cli_gateway": [
+   "cli_gateway"
+  ],
+  "cli_provisioner": [
+   "cli_provisioner"
+  ],
+  "cli_proxy": [
+   "cli_proxy"
+  ],
+  "cli_runner": [
+   "cli_runner"
+  ],
+  "cli_tokens": [
+   "cli_tokens"
+  ],
+  "client_agent": [
+   "client_agent"
+  ],
+  "client_config": [
+   "client_config"
+  ],
+  "client_sdk": [
+   "client_sdk",
+   "sdk_client"
+  ],
+  "cloud": [
+   "cloud"
+  ],
+  "cloud_access": [
+   "cloud_access"
+  ],
+  "cloud_account_access": [
+   "cloud_account_access"
+  ],
+  "cloud_account_management": [
+   "cloud_account_management"
+  ],
+  "cloud_account_provisioner": [
+   "cloud_account_provisioner"
+  ],
+  "cloud_account_provisioning": [
+   "cloud_account_provisioning"
+  ],
+  "cloud_accounts": [
+   "cloud_account",
+   "cloud_accounts"
+  ],
+  "cloud_accounts_and_networking": [
+   "cloud_accounts_and_networking"
+  ],
+  "cloud_admin": [
+   "cloud_admin"
+  ],
+  "cloud_authz": [
+   "cloud_authz"
+  ],
+  "cloud_aws": [
+   "cloud_aws"
+  ],
+  "cloud_bridge": [
+   "cloud_bridge"
+  ],
+  "cloud_connector": [
+   "cloud_connector"
+  ],
+  "cloud_control_plane": [
+   "cloud_control_plane"
+  ],
+  "cloud_credentials": [
+   "cloud_credentials"
+  ],
+  "cloud_gcp": [
+   "cloud_gcp"
+  ],
+  "cloud_iam": [
+   "cloud_iam"
+  ],
+  "cloud_infra": [
+   "cloud_infra"
+  ],
+  "cloud_integrations": [
+   "cloud_integrations"
+  ],
+  "cloud_onboarding": [
+   "cloud_onboarding"
+  ],
+  "cloud_ops": [
+   "cloud_ops"
+  ],
+  "cloud_provisioner": [
+   "cloud_provisioner"
+  ],
+  "cloud_provisioning": [
+   "cloud_provisioning"
+  ],
+  "cloud_syncer": [
+   "cloud_syncer"
+  ],
+  "coalescer": [
+   "coalescer"
+  ],
+  "cohort_controller": [
+   "cohort_controller"
+  ],
+  "cohort_reconciler": [
+   "cohort_reconciler"
+  ],
+  "comms": [
+   "comms"
+  ],
+  "compiler": [
+   "compiler"
+  ],
+  "compiler_routing": [
+   "compiler_routing"
+  ],
+  "compiler_selection": [
+   "compiler_selection"
+  ],
+  "compliance": [
+   "compliance"
+  ],
+  "compliance_reporting": [
+   "compliance_reporting"
+  ],
+  "compute_infra": [
+   "compute_infra"
+  ],
+  "config": [
+   "config"
+  ],
+  "config_management": [
+   "config_management"
+  ],
+  "config_manager": [
+   "config_manager"
+  ],
+  "config_migrations": [
+   "config_migrations"
+  ],
+  "config_service": [
+   "config_service"
+  ],
+  "config_store": [
+   "config_store"
+  ],
+  "confluence": [
+   "confluence"
+  ],
+  "confluence_admin": [
+   "confluence_admin"
+  ],
+  "confluence_export": [
+   "confluence_export"
+  ],
+  "confluence_seed": [
+   "confluence_seed"
+  ],
+  "confluence_seeding": [
+   "confluence_seeding"
+  ],
+  "confluence_space": [
+   "confluence_space"
+  ],
+  "confluence_sync": [
+   "confluence_sync"
+  ],
+  "confluence_templates": [
+   "confluence_templates"
+  ],
+  "connection_manager": [
+   "connection_manager"
+  ],
+  "connection_pool": [
+   "connection_pool"
+  ],
+  "connection_proxy": [
+   "connection_proxy"
+  ],
+  "conntrack": [
+   "conntrack"
+  ],
+  "console": [
+   "console"
+  ],
+  "console_api": [
+   "console_api"
+  ],
+  "console_backend": [
+   "console_backend"
+  ],
+  "console_frontend": [
+   "console_frontend"
+  ],
+  "console_rbac": [
+   "console_rbac"
+  ],
+  "console_ui": [
+   "console_ui"
+  ],
+  "container_registry": [
+   "container_registry"
+  ],
+  "continuous_batcher": [
+   "continuous_batcher"
+  ],
+  "continuous_coalescer": [
+   "continuous_coalescer"
+  ],
+  "control_plane": [
+   "control_plane"
+  ],
+  "control_plane_auth": [
+   "control_plane_auth"
+  ],
+  "control_plane_db": [
+   "control_plane_db"
+  ],
+  "controller": [
+   "controller"
+  ],
+  "coordinator": [
+   "coordinator"
+  ],
+  "corporate_wifi": [
+   "corporate_wifi"
+  ],
+  "cost_attribution": [
+   "cost_attribution"
+  ],
+  "cost_model_api": [
+   "cost_model_api"
+  ],
+  "cost_model_service": [
+   "cost_model_service"
+  ],
+  "credential_broker": [
+   "credential_broker"
+  ],
+  "credential_orchestration": [
+   "credential_orchestration"
+  ],
+  "crm_ops": [
+   "crm_ops"
+  ],
+  "cron_jobs": [
+   "cron_jobs"
+  ],
+  "cross_account": [
+   "cross_account"
+  ],
+  "cross_account_access": [
+   "cross_account_access"
+  ],
+  "cross_account_bridge": [
+   "cross_account_bridge"
+  ],
+  "cross_account_provisioning": [
+   "cross_account_provisioning"
+  ],
+  "cross_account_proxy": [
+   "cross_account_proxy"
+  ],
+  "cross_cloud": [
+   "cross_cloud"
+  ],
+  "cross_cloud_provisioner": [
+   "cross_cloud_provisioner"
+  ],
+  "crosscloud_broker": [
+   "cross_cloud_broker",
+   "crosscloud_broker"
+  ],
+  "cryptography": [
+   "cryptography"
+  ],
+  "csv_parser": [
+   "csv_parser"
+  ],
+  "csv_service": [
+   "csv_service"
+  ],
+  "currency_conversion": [
+   "currency_conversion"
+  ],
+  "currency_converter_service": [
+   "currency_converter_service"
+  ],
+  "currency_engine": [
+   "currency_engine"
+  ],
+  "currency_exchange": [
+   "currency_exchange"
+  ],
+  "currency_service": [
+   "currency_service"
+  ],
+  "customer_portal": [
+   "customer_portal"
+  ],
+  "customer_sdk": [
+   "customer_sdk"
+  ],
+  "customer_sidecar": [
+   "customer_sidecar"
+  ],
+  "customer_success": [
+   "customer_success"
+  ],
+  "dashboard_embed": [
+   "dashboard_embed"
+  ],
+  "dashboard_engine": [
+   "dashboard_engine"
+  ],
+  "dashboard_export": [
+   "dashboard_export"
+  ],
+  "dashboard_exporter": [
+   "dashboard_exporter"
+  ],
+  "dashboard_renderer": [
+   "dashboard_renderer"
+  ],
+  "dashboard_service": [
+   "dashboard_service"
+  ],
+  "dashboard_ui": [
+   "dashboard_ui"
+  ],
+  "dashboards": [
+   "dashboard",
+   "dashboards"
+  ],
+  "data_access": [
+   "data_access"
+  ],
+  "data_export": [
+   "data_export"
+  ],
+  "data_governance": [
+   "data_governance"
+  ],
+  "data_importer": [
+   "data_importer"
+  ],
+  "data_ingest_pipeline": [
+   "data_ingest_pipeline"
+  ],
+  "data_ops": [
+   "data_ops"
+  ],
+  "data_pipeline": [
+   "data_pipeline"
+  ],
+  "data_plane": [
+   "data_plane"
+  ],
+  "data_platform": [
+   "data_platform"
+  ],
+  "data_protection": [
+   "data_protection"
+  ],
+  "data_redaction": [
+   "data_redaction"
+  ],
+  "data_retention": [
+   "data_retention"
+  ],
+  "data_warehouse": [
+   "data_warehouse"
+  ],
+  "datastore": [
+   "datastore"
+  ],
+  "db_migrations": [
+   "db_migrations"
+  ],
+  "dd_agent": [
+   "dd_agent"
+  ],
+  "decoder": [
+   "decoder"
+  ],
+  "dedicated": [
+   "dedicated"
+  ],
+  "dedicated_agent": [
+   "dedicated_agent"
+  ],
+  "dedicated_allocator": [
+   "dedicated_allocator"
+  ],
+  "dedicated_autoscaler": [
+   "dedicated_autoscaler"
+  ],
+  "dedicated_autoscaling": [
+   "dedicated_autoscaling"
+  ],
+  "dedicated_capacity": [
+   "dedicated_capacity"
+  ],
+  "dedicated_cluster": [
+   "dedicated_cluster"
+  ],
+  "dedicated_control_plane": [
+   "dedicated_control_plane"
+  ],
+  "dedicated_controller": [
+   "dedicated_controller"
+  ],
+  "dedicated_fallback": [
+   "dedicated_fallback"
+  ],
+  "dedicated_fleet": [
+   "dedicated_fleet"
+  ],
+  "dedicated_gpu_pool": [
+   "dedicated_gpu_pool",
+   "dedicated_gpu_pools",
+   "dedicated_pool_gpu"
+  ],
+  "dedicated_manager": [
+   "dedicated_manager"
+  ],
+  "dedicated_onboarding": [
+   "dedicated_onboarding"
+  ],
+  "dedicated_pool": [
+   "dedicated_pool",
+   "dedicated_pools"
+  ],
+  "dedicated_pool_autoscaler": [
+   "dedicated_pool_autoscaler"
+  ],
+  "dedicated_pool_controller": [
+   "dedicated_pool_controller"
+  ],
+  "dedicated_pool_manager": [
+   "dedicated_pool_manager"
+  ],
+  "dedicated_pool_orchestration": [
+   "dedicated_pool_orchestration"
+  ],
+  "dedicated_pool_router": [
+   "dedicated_pool_router"
+  ],
+  "dedicated_provisioner": [
+   "dedicated_provisioner"
+  ],
+  "dedicated_provisioning": [
+   "dedicated_provisioning"
+  ],
+  "dedicated_proxy": [
+   "dedicated_proxy"
+  ],
+  "dedicated_reservations": [
+   "dedicated_reservation",
+   "dedicated_reservations"
+  ],
+  "dedicated_router": [
+   "dedicated_router"
+  ],
+  "dedicated_routing": [
+   "dedicated_routing"
+  ],
+  "dedicated_runtime": [
+   "dedicated_runtime"
+  ],
+  "dedicated_scheduler": [
+   "dedicated_scheduler"
+  ],
+  "dedicated_vpc": [
+   "dedicated_vpc"
+  ],
+  "dedup_service": [
+   "dedup_service"
+  ],
+  "dedupe_cache": [
+   "dedupe_cache"
+  ],
+  "deduplication": [
+   "deduplication"
+  ],
+  "delivery": [
+   "delivery"
+  ],
+  "delivery_engine": [
+   "delivery_engine"
+  ],
+  "delivery_manifest": [
+   "delivery_manifest"
+  ],
+  "delivery_scheduler": [
+   "delivery_scheduler"
+  ],
+  "delivery_service": [
+   "delivery_service"
+  ],
+  "demo_tenant": [
+   "demo_tenant"
+  ],
+  "deploy_pipeline": [
+   "deploy_pipeline"
+  ],
+  "deploy_runner": [
+   "deploy_runner"
+  ],
+  "deployer": [
+   "deployer"
+  ],
+  "deployment_orchestrator": [
+   "deployment_orchestrator"
+  ],
+  "deployment_runner": [
+   "deployment_runner"
+  ],
+  "deployment_tooling": [
+   "deployment_tooling"
+  ],
+  "depot": [
+   "depot"
+  ],
+  "depot_firmware": [
+   "depot_firmware"
+  ],
+  "depot_imaging": [
+   "depot_imaging"
+  ],
+  "depot_lab": [
+   "depot_lab"
+  ],
+  "depot_management": [
+   "depot_management"
+  ],
+  "depot_ops": [
+   "depot_ops"
+  ],
+  "depot_repair": [
+   "depot_repair",
+   "depot_repairs"
+  ],
+  "depot_scripts": [
+   "depot_scripts"
+  ],
+  "depot_tools": [
+   "depot_tools"
+  ],
+  "desk_allocation": [
+   "desk_allocation"
+  ],
+  "desk_setup": [
+   "desk_setup"
+  ],
+  "desktop_imaging": [
+   "desktop_imaging"
+  ],
+  "dev_platform": [
+   "dev_platform"
+  ],
+  "dev_portal": [
+   "dev_portal"
+  ],
+  "developer_experience": [
+   "developer_experience"
+  ],
+  "developer_portal": [
+   "developer_portal"
+  ],
+  "device_asset": [
+   "device_asset"
+  ],
+  "device_enrollment": [
+   "device_enrollment"
+  ],
+  "device_fleet": [
+   "device_fleet"
+  ],
+  "device_health_attestation": [
+   "device_health_attestation"
+  ],
+  "device_imaging": [
+   "device_imaging"
+  ],
+  "device_inventory": [
+   "device_inventory"
+  ],
+  "device_logistics": [
+   "device_logistics"
+  ],
+  "device_management": [
+   "device_management"
+  ],
+  "device_onboarding": [
+   "device_onboarding"
+  ],
+  "device_ops": [
+   "device_ops"
+  ],
+  "device_procurement": [
+   "device_procurement"
+  ],
+  "device_provisioning": [
+   "device_provisioning"
+  ],
+  "device_trust": [
+   "device_trust"
+  ],
+  "device_trust_service": [
+   "device_trust_service"
+  ],
+  "devices": [
+   "devices"
+  ],
+  "devtools": [
+   "devtools"
+  ],
+  "dhcp": [
+   "dhcp"
+  ],
+  "dhcp_dns": [
+   "dhcp_dns"
+  ],
+  "dhcp_server": [
+   "dhcp_server"
+  ],
+  "diagnostics": [
+   "diagnostics"
+  ],
+  "direct_connect": [
+   "direct_connect"
+  ],
+  "directory_service": [
+   "directory_service"
+  ],
+  "directory_sync": [
+   "directory_sync"
+  ],
+  "discount_engine": [
+   "discount_engine"
+  ],
+  "disk": [
+   "disk"
+  ],
+  "disk_encryption": [
+   "disk_encryption"
+  ],
+  "dns": [
+   "dns"
+  ],
+  "dns_cache": [
+   "dns_cache"
+  ],
+  "dns_forwarder": [
+   "dns_forwarder"
+  ],
+  "dns_resolver": [
+   "dns_resolver"
+  ],
+  "dns_routing": [
+   "dns_routing"
+  ],
+  "dock": [
+   "dock"
+  ],
+  "dock_firmware": [
+   "dock_firmware"
+  ],
+  "docker": [
+   "docker"
+  ],
+  "docking": [
+   "docking"
+  ],
+  "docking_hardware": [
+   "docking_hardware"
+  ],
+  "docking_station": [
+   "docking_station",
+   "docking_stations"
+  ],
+  "docs": [
+   "docs"
+  ],
+  "docs_console": [
+   "docs_console"
+  ],
+  "docs_governance": [
+   "docs_governance"
+  ],
+  "docs_site": [
+   "docs_site"
+  ],
+  "documentation": [
+   "documentation"
+  ],
+  "driver_agent": [
+   "driver_agent"
+  ],
+  "driver_deployment": [
+   "driver_deployment"
+  ],
+  "driver_management": [
+   "driver_management"
+  ],
+  "driver_manager": [
+   "driver_manager"
+  ],
+  "driver_packager": [
+   "driver_packager"
+  ],
+  "driver_signing": [
+   "driver_signing"
+  ],
+  "driver_store": [
+   "driver_store",
+   "driverstore"
+  ],
+  "drivers": [
+   "driver",
+   "drivers"
+  ],
+  "e2e_tests": [
+   "e2e_tests"
+  ],
+  "ec_firmware": [
+   "ec_firmware"
+  ],
+  "edge": [
+   "edge"
+  ],
+  "edge_adapter": [
+   "edge_adapter"
+  ],
+  "edge_alb": [
+   "edge_alb"
+  ],
+  "edge_auth": [
+   "edge_auth"
+  ],
+  "edge_cache": [
+   "edge_cache"
+  ],
+  "edge_cdn": [
+   "cdn_edge",
+   "edge_cdn"
+  ],
+  "edge_collector": [
+   "edge_collector",
+   "edge_collectors"
+  ],
+  "edge_firewall": [
+   "edge_firewall"
+  ],
+  "edge_gateway": [
+   "edge_gateway"
+  ],
+  "edge_ingress": [
+   "edge_ingress",
+   "ingress_edge"
+  ],
+  "edge_lb": [
+   "edge_lb"
+  ],
+  "edge_load_balancer": [
+   "edge_load_balancer",
+   "edge_loadbalancer"
+  ],
+  "edge_nat": [
+   "edge_nat"
+  ],
+  "edge_network": [
+   "edge_network",
+   "network_edge"
+  ],
+  "edge_nginx": [
+   "edge_nginx"
+  ],
+  "edge_pop_routing": [
+   "edge_pop_routing"
+  ],
+  "edge_probe": [
+   "edge_probe"
+  ],
+  "edge_proxy": [
+   "edge_proxy"
+  ],
+  "edge_rate_limiter": [
+   "edge_rate_limiter"
+  ],
+  "edge_router": [
+   "edge_router"
+  ],
+  "edge_sidecar": [
+   "edge_sidecar"
+  ],
+  "edge_terminator": [
+   "edge_terminator"
+  ],
+  "egress": [
+   "egress"
+  ],
+  "egress_appliance": [
+   "egress_appliance"
+  ],
+  "egress_firewall": [
+   "egress_firewall"
+  ],
+  "egress_gateway": [
+   "egress_gateway"
+  ],
+  "egress_lb": [
+   "egress_lb"
+  ],
+  "egress_nat": [
+   "egress_nat"
+  ],
+  "egress_network": [
+   "egress_network",
+   "network_egress"
+  ],
+  "egress_networking": [
+   "egress_networking"
+  ],
+  "egress_proxy": [
+   "egress_proxy"
+  ],
+  "egress_router": [
+   "egress_router"
+  ],
+  "egress_routing": [
+   "egress_routing"
+  ],
+  "eks": [
+   "eks"
+  ],
+  "electron_app": [
+   "electron_app"
+  ],
+  "electron_portal": [
+   "electron_portal"
+  ],
+  "email": [
+   "email"
+  ],
+  "email_deliverability": [
+   "email_deliverability"
+  ],
+  "email_delivery": [
+   "email_delivery"
+  ],
+  "email_gateway": [
+   "email_gateway"
+  ],
+  "email_infrastructure": [
+   "email_infrastructure"
+  ],
+  "email_protection": [
+   "email_protection"
+  ],
+  "email_service": [
+   "email_service"
+  ],
+  "embed": [
+   "embed"
+  ],
+  "embed_cache": [
+   "embed_cache"
+  ],
+  "embed_ingest": [
+   "embed_ingest"
+  ],
+  "embed_proxy": [
+   "embed_proxy"
+  ],
+  "embed_service": [
+   "embed_service"
+  ],
+  "embedded_dashboard": [
+   "embedded_dashboard"
+  ],
+  "embedding_cache": [
+   "embedding_cache"
+  ],
+  "embedding_pipeline": [
+   "embedding_pipeline",
+   "embeddings_pipeline"
+  ],
+  "embedding_uploader": [
+   "embedding_uploader"
+  ],
+  "embeddings": [
+   "embeddings"
+  ],
+  "embeddings_api": [
+   "embeddings_api"
+  ],
+  "embeddings_encoder": [
+   "embeddings_encoder"
+  ],
+  "embeddings_index": [
+   "embeddings_index"
+  ],
+  "embeddings_indexer": [
+   "embeddings_indexer"
+  ],
+  "embeddings_ingest": [
+   "embedding_ingest",
+   "embeddings_ingest"
+  ],
+  "embeddings_ingest_proxy": [
+   "embeddings_ingest_proxy"
+  ],
+  "embeddings_service": [
+   "embedding_service",
+   "embeddings_service"
+  ],
+  "embeddings_store": [
+   "embeddings_store"
+  ],
+  "embeddings_upload": [
+   "embeddings_upload"
+  ],
+  "encryption": [
+   "encryption"
+  ],
+  "endpoint_agent": [
+   "endpoint_agent"
+  ],
+  "endpoint_config": [
+   "endpoint_config"
+  ],
+  "endpoint_enrollment": [
+   "endpoint_enrollment"
+  ],
+  "endpoint_management": [
+   "endpoint_management"
+  ],
+  "endpoint_mdm": [
+   "endpoint_mdm"
+  ],
+  "endpoint_provisioning": [
+   "endpoint_provisioning"
+  ],
+  "endpoint_support": [
+   "endpoint_support"
+  ],
+  "endpoint_team": [
+   "endpoint_team"
+  ],
+  "endpoint_windows": [
+   "endpoint_windows",
+   "windows_endpoint"
+  ],
+  "endpoints": [
+   "endpoints"
+  ],
+  "engagement_tools": [
+   "engagement_tools"
+  ],
+  "engineering": [
+   "engineering"
+  ],
+  "enrichment_adapter": [
+   "enrichment_adapter"
+  ],
+  "enrichment_service": [
+   "enrichment_service"
+  ],
+  "enrollment_agent": [
+   "enrollment_agent"
+  ],
+  "entitlements": [
+   "entitlements"
+  ],
+  "env_bootstrap": [
+   "env_bootstrap"
+  ],
+  "env_provisioner": [
+   "env_provisioner"
+  ],
+  "envoy_proxy": [
+   "envoy_proxy"
+  ],
+  "ephemeral_provisioner": [
+   "ephemeral_provisioner"
+  ],
+  "ephemeral_proxy": [
+   "ephemeral_proxy",
+   "proxy_ephemeral"
+  ],
+  "ephemeral_scheduler": [
+   "ephemeral_scheduler"
+  ],
+  "ephemeral_worker_pool": [
+   "ephemeral_worker_pool"
+  ],
+  "ephemeral_workers": [
+   "ephemeral_workers"
+  ],
+  "equipment": [
+   "equipment"
+  ],
+  "erp_integration": [
+   "erp_integration"
+  ],
+  "etl": [
+   "etl"
+  ],
+  "etl_service": [
+   "etl_service"
+  ],
+  "eval_harness": [
+   "eval_harness"
+  ],
+  "evals_scoring": [
+   "evals_scoring"
+  ],
+  "event_ingestion": [
+   "event_ingestion"
+  ],
+  "event_pipeline": [
+   "event_pipeline"
+  ],
+  "eventing": [
+   "eventing"
+  ],
+  "events": [
+   "events"
+  ],
+  "eventstream": [
+   "eventstream"
+  ],
+  "expense_platform": [
+   "expense_platform"
+  ],
+  "expense_reimbursements": [
+   "expense_reimbursements"
+  ],
+  "expense_system": [
+   "expense_system",
+   "expenses_system"
+  ],
+  "expenses": [
+   "expenses"
+  ],
+  "export": [
+   "export",
+   "exports"
+  ],
+  "export_service": [
+   "export_service"
+  ],
+  "export_worker": [
+   "export_worker"
+  ],
+  "exporter": [
+   "exporter"
+  ],
+  "exporter_worker": [
+   "exporter_worker"
+  ],
+  "expression_compiler": [
+   "expression_compiler"
+  ],
+  "facilities": [
+   "facilities"
+  ],
+  "failover_controller": [
+   "failover_controller"
+  ],
+  "fallback": [
+   "fallback"
+  ],
+  "fallback_routing": [
+   "fallback_routing"
+  ],
+  "feature_flag_console": [
+   "feature_flag_console"
+  ],
+  "feature_flagging": [
+   "feature_flagging"
+  ],
+  "feature_flags": [
+   "feature_flags"
+  ],
+  "federation_gateway": [
+   "federation_gateway"
+  ],
+  "field_mapping": [
+   "field_mapping"
+  ],
+  "file_service": [
+   "file_service"
+  ],
+  "file_share": [
+   "file_share"
+  ],
+  "file_upload_service": [
+   "file_upload_service"
+  ],
+  "finalizer": [
+   "finalizer"
+  ],
+  "finance": [
+   "finance"
+  ],
+  "finance_data_pipeline": [
+   "finance_data_pipeline"
+  ],
+  "finance_integration": [
+   "finance_integration",
+   "finance_integrations"
+  ],
+  "finance_ledger": [
+   "finance_ledger"
+  ],
+  "finance_ops": [
+   "finance_ops"
+  ],
+  "finance_payments": [
+   "finance_payments"
+  ],
+  "finance_reporting": [
+   "finance_reporting"
+  ],
+  "finance_system": [
+   "finance_system"
+  ],
+  "finance_tools": [
+   "finance_tools"
+  ],
+  "financial_reporting": [
+   "financial_reporting"
+  ],
+  "firehose_adapter": [
+   "firehose_adapter"
+  ],
+  "firewall": [
+   "firewall"
+  ],
+  "firmware": [
+   "firmware"
+  ],
+  "firmware_service": [
+   "firmware_service"
+  ],
+  "fleet": [
+   "fleet"
+  ],
+  "fleet_agent": [
+   "fleet_agent"
+  ],
+  "fleet_capacity": [
+   "fleet_capacity"
+  ],
+  "fleet_management": [
+   "fleet_management"
+  ],
+  "fleet_manager": [
+   "fleet_manager"
+  ],
+  "fleet_provisioning": [
+   "fleet_provisioning"
+  ],
+  "fleet_readiness_service": [
+   "fleet_readiness_service"
+  ],
+  "fleet_telemetry": [
+   "fleet_telemetry"
+  ],
+  "forensics": [
+   "forensics"
+  ],
+  "forwarder": [
+   "forwarder"
+  ],
+  "frontend": [
+   "frontend"
+  ],
+  "function_calling": [
+   "function_calling"
+  ],
+  "function_calls": [
+   "function_calls"
+  ],
+  "function_executor": [
+   "function_executor"
+  ],
+  "function_proxy": [
+   "function_proxy"
+  ],
+  "gateway": [
+   "gateway"
+  ],
+  "gateway_proxy": [
+   "gateway_proxy"
+  ],
+  "gcp": [
+   "gcp"
+  ],
+  "gcp_accounts": [
+   "gcp_accounts"
+  ],
+  "gcp_aws_bridge": [
+   "gcp_aws_bridge"
+  ],
+  "gcp_connector": [
+   "gcp_connector"
+  ],
+  "gcp_iam": [
+   "gcp_iam"
+  ],
+  "gcp_identity": [
+   "gcp_identity"
+  ],
+  "gcp_identity_broker": [
+   "gcp_identity_broker"
+  ],
+  "gcp_networking": [
+   "gcp_networking"
+  ],
+  "gcp_org": [
+   "gcp_org"
+  ],
+  "gcp_org_connector": [
+   "gcp_org_connector"
+  ],
+  "gcp_organization": [
+   "gcp_organization"
+  ],
+  "gcp_projects": [
+   "gcp_projects"
+  ],
+  "gcp_wif": [
+   "gcp_wif"
+  ],
+  "gcp_workload_identity": [
+   "gcp_workload_identity"
+  ],
+  "general_ledger": [
+   "general_ledger"
+  ],
+  "geo_routing": [
+   "geo_routing"
+  ],
+  "git": [
+   "git"
+  ],
+  "github_access": [
+   "github_access"
+  ],
+  "github_app": [
+   "github_app"
+  ],
+  "github_integration": [
+   "github_integration"
+  ],
+  "gitlab": [
+   "gitlab"
+  ],
+  "gitlab_runners": [
+   "gitlab_runners"
+  ],
+  "gitops": [
+   "gitops"
+  ],
+  "gke": [
+   "gke"
+  ],
+  "gke_auth": [
+   "gke_auth"
+  ],
+  "gke_provisioner": [
+   "gke_provisioner"
+  ],
+  "gke_provisioning": [
+   "gke_provisioning"
+  ],
+  "gke_workload_identity": [
+   "gke_workload_identity"
+  ],
+  "gl": [
+   "gl"
+  ],
+  "gl_integration": [
+   "gl_integration"
+  ],
+  "gl_reconciliation": [
+   "gl_reconciliation"
+  ],
+  "go_microservice": [
+   "go_microservice"
+  ],
+  "golden_image": [
+   "golden_image"
+  ],
+  "golden_image_pipeline": [
+   "golden_image_pipeline"
+  ],
+  "google_drive": [
+   "google_drive"
+  ],
+  "google_workspace": [
+   "google_workspace"
+  ],
+  "gpo": [
+   "gpo"
+  ],
+  "gpu_allocations": [
+   "gpu_allocations"
+  ],
+  "gpu_allocator": [
+   "gpu_allocator"
+  ],
+  "gpu_cluster": [
+   "gpu_cluster"
+  ],
+  "gpu_driver": [
+   "gpu_driver"
+  ],
+  "gpu_fabric": [
+   "gpu_fabric"
+  ],
+  "gpu_fleet": [
+   "gpu_fleet"
+  ],
+  "gpu_fleet_and_capacity": [
+   "gpu_fleet_and_capacity"
+  ],
+  "gpu_fleet_provisioning": [
+   "gpu_fleet_provisioning"
+  ],
+  "gpu_infra": [
+   "gpu_infra",
+   "infra_gpu"
+  ],
+  "gpu_lab": [
+   "gpu_lab"
+  ],
+  "gpu_manager": [
+   "gpu_manager"
+  ],
+  "gpu_orchestration": [
+   "gpu_orchestration"
+  ],
+  "gpu_pool": [
+   "gpu_pool"
+  ],
+  "gpu_provisioner": [
+   "gpu_provisioner"
+  ],
+  "gpu_provisioning": [
+   "gpu_provisioning"
+  ],
+  "gpu_scheduler": [
+   "gpu_scheduler"
+  ],
+  "grafana": [
+   "grafana"
+  ],
+  "graphics_driver": [
+   "graphics_driver"
+  ],
+  "graphql_batcher": [
+   "graphql_batcher"
+  ],
+  "grc": [
+   "grc"
+  ],
+  "group_sync": [
+   "group_sync"
+  ],
+  "growth_experiments": [
+   "growth_experiments"
+  ],
+  "growth_ops": [
+   "growth_ops"
+  ],
+  "grpc_proxy": [
+   "grpc_proxy"
+  ],
+  "grpc_web": [
+   "grpc_web"
+  ],
+  "hardware": [
+   "hardware"
+  ],
+  "hardware_asset_management": [
+   "hardware_asset_management"
+  ],
+  "hardware_diagnostics": [
+   "hardware_diagnostics"
+  ],
+  "hardware_dock": [
+   "hardware_dock"
+  ],
+  "hardware_inventory": [
+   "hardware_inventory"
+  ],
+  "hardware_logistics": [
+   "hardware_logistics"
+  ],
+  "hardware_ops": [
+   "hardware_ops"
+  ],
+  "hardware_procurement": [
+   "hardware_procurement"
+  ],
+  "hardware_provisioning": [
+   "hardware_provisioning"
+  ],
+  "hardware_repair": [
+   "hardware_repair"
+  ],
+  "health_probes": [
+   "health_probes"
+  ],
+  "healthcheck_service": [
+   "healthcheck_service"
+  ],
+  "healthchecker": [
+   "health_checker",
+   "healthchecker"
+  ],
+  "healthchecks": [
+   "healthcheck",
+   "healthchecks"
+  ],
+  "heartbeat_coordinator": [
+   "heartbeat_coordinator"
+  ],
+  "heatmap": [
+   "heatmap"
+  ],
+  "hec": [
+   "hec"
+  ],
+  "hec_connector": [
+   "hec_connector"
+  ],
+  "helm": [
+   "helm"
+  ],
+  "helm_charts": [
+   "helm_charts"
+  ],
+  "help_center": [
+   "help_center"
+  ],
+  "helpdesk": [
+   "helpdesk"
+  ],
+  "home_directory_encryption": [
+   "home_directory_encryption"
+  ],
+  "hosted_api": [
+   "hosted_api"
+  ],
+  "hourly_accumulator": [
+   "hourly_accumulator"
+  ],
+  "hourly_aggregator": [
+   "hourly_aggregator"
+  ],
+  "hourly_metering": [
+   "hourly_metering"
+  ],
+  "hourly_smoothing": [
+   "hourly_smoothing"
+  ],
+  "hr": [
+   "hr"
+  ],
+  "hr_coordination": [
+   "hr_coordination"
+  ],
+  "hr_integration": [
+   "hr_integration"
+  ],
+  "hr_onboarding": [
+   "hr_onboarding"
+  ],
+  "hr_onboarding_offboarding": [
+   "hr_onboarding_offboarding"
+  ],
+  "hr_ops": [
+   "hr_ops"
+  ],
+  "hr_sync": [
+   "hr_sync"
+  ],
+  "hr_systems": [
+   "hr_systems"
+  ],
+  "hris_integration": [
+   "hris_integration"
+  ],
+  "hsm": [
+   "hsm"
+  ],
+  "hsm_integration": [
+   "hsm_integration"
+  ],
+  "http2": [
+   "http2"
+  ],
+  "http2_multiplexer": [
+   "http2_multiplexer"
+  ],
+  "http2_proxy": [
+   "http2_proxy"
+  ],
+  "http3_proxy": [
+   "http3_proxy"
+  ],
+  "http3_stack": [
+   "http3_stack"
+  ],
+  "http_client": [
+   "http_client"
+  ],
+  "http_ingress": [
+   "http_ingress"
+  ],
+  "http_proxy": [
+   "http_proxy"
+  ],
+  "http_stack": [
+   "http_stack"
+  ],
+  "hubspot": [
+   "hubspot"
+  ],
+  "hubspot_integration": [
+   "hubspot_integration"
+  ],
+  "hyperv": [
+   "hyperv"
+  ],
+  "i18n": [
+   "i18n"
+  ],
+  "iam": [
+   "iam"
+  ],
+  "iam_provisioner": [
+   "iam_provisioner"
+  ],
+  "iam_rbac": [
+   "iam_rbac"
+  ],
+  "iam_sync": [
+   "iam_sync"
+  ],
+  "iam_sync_service": [
+   "iam_sync_service"
+  ],
+  "id_management": [
+   "id_management"
+  ],
+  "idempotency": [
+   "idempotency"
+  ],
+  "idempotency_service": [
+   "idempotency_service"
+  ],
+  "identity": [
+   "identity"
+  ],
+  "identity_access": [
+   "identity_access"
+  ],
+  "identity_bridge": [
+   "identity_bridge"
+  ],
+  "identity_broker": [
+   "identity_broker"
+  ],
+  "identity_cache": [
+   "identity_cache"
+  ],
+  "identity_management": [
+   "identity_management"
+  ],
+  "identity_mapper": [
+   "identity_mapper"
+  ],
+  "identity_monitoring": [
+   "identity_monitoring"
+  ],
+  "identity_provider": [
+   "identity_provider"
+  ],
+  "identity_provisioner": [
+   "identity_provisioner"
+  ],
+  "identity_provisioning": [
+   "identity_provisioning"
+  ],
+  "identity_proxy": [
+   "identity_proxy"
+  ],
+  "identity_scim": [
+   "identity_scim"
+  ],
+  "identity_service": [
+   "identity_service"
+  ],
+  "identity_sync": [
+   "identity_sync"
+  ],
+  "identity_team": [
+   "identity_team"
+  ],
+  "idm": [
+   "idm"
+  ],
+  "idp": [
+   "idp"
+  ],
+  "idp_integration": [
+   "idp_integration"
+  ],
+  "idp_mapper": [
+   "idp_mapper"
+  ],
+  "idp_proxy": [
+   "idp_proxy"
+  ],
+  "idp_sync": [
+   "idp_sync"
+  ],
+  "image_puller": [
+   "image_puller"
+  ],
+  "imaging": [
+   "imaging"
+  ],
+  "imaging_service": [
+   "imaging_service"
+  ],
+  "incident_bot": [
+   "incident_bot"
+  ],
+  "incident_process": [
+   "incident_process"
+  ],
+  "incident_response": [
+   "incident_response"
+  ],
+  "index_replication": [
+   "index_replication"
+  ],
+  "index_storage": [
+   "index_storage"
+  ],
+  "indexer": [
+   "indexer"
+  ],
+  "indexing": [
+   "indexing"
+  ],
+  "inference_service": [
+   "inference_service"
+  ],
+  "inflight_queue": [
+   "inflight_queue"
+  ],
+  "infra": [
+   "infra"
+  ],
+  "infra_automation": [
+   "infra_automation"
+  ],
+  "infra_deployments": [
+   "infra_deployments"
+  ],
+  "infra_fleet": [
+   "infra_fleet"
+  ],
+  "infra_logs": [
+   "infra_logs"
+  ],
+  "infra_ops": [
+   "infra_ops"
+  ],
+  "infra_platform": [
+   "infra_platform"
+  ],
+  "infra_procurement": [
+   "infra_procurement"
+  ],
+  "infra_provisioner": [
+   "infra_provisioner"
+  ],
+  "infra_provisioning": [
+   "infra_provisioning"
+  ],
+  "infra_storage": [
+   "infra_storage"
+  ],
+  "infra_terraform": [
+   "infra_terraform"
+  ],
+  "infra_tools": [
+   "infra_tools"
+  ],
+  "infrastructure": [
+   "infrastructure"
+  ],
+  "infrastructure_gpu": [
+   "infrastructure_gpu"
+  ],
+  "ingest": [
+   "ingest"
+  ],
+  "ingest_aggregation": [
+   "ingest_aggregation"
+  ],
+  "ingest_backfill": [
+   "ingest_backfill"
+  ],
+  "ingest_connectors": [
+   "ingest_connectors"
+  ],
+  "ingest_coordinator": [
+   "ingest_coordinator"
+  ],
+  "ingest_gateway": [
+   "ingest_gateway"
+  ],
+  "ingest_mapper": [
+   "ingest_mapper"
+  ],
+  "ingest_orchestrator": [
+   "ingest_orchestrator"
+  ],
+  "ingest_pipeline": [
+   "ingest_pipeline"
+  ],
+  "ingest_playbook": [
+   "ingest_playbook"
+  ],
+  "ingest_proxy": [
+   "ingest_proxy"
+  ],
+  "ingest_retention": [
+   "ingest_retention"
+  ],
+  "ingest_router": [
+   "ingest_router"
+  ],
+  "ingest_service": [
+   "ingest_service"
+  ],
+  "ingest_transform": [
+   "ingest_transform"
+  ],
+  "ingest_worker": [
+   "ingest_worker"
+  ],
+  "ingestion": [
+   "ingestion"
+  ],
+  "ingestion_gateway": [
+   "ingestion_gateway"
+  ],
+  "ingestion_pipeline": [
+   "ingestion_pipeline"
+  ],
+  "ingestion_queue": [
+   "ingestion_queue"
+  ],
+  "ingestion_rollup": [
+   "ingestion_rollup"
+  ],
+  "ingestion_service": [
+   "ingestion_service"
+  ],
+  "ingress": [
+   "ingress"
+  ],
+  "ingress_balancer": [
+   "ingress_balancer"
+  ],
+  "ingress_compressor": [
+   "ingress_compressor"
+  ],
+  "ingress_controller": [
+   "ingress_controller"
+  ],
+  "ingress_egress": [
+   "ingress_egress"
+  ],
+  "ingress_gateway": [
+   "ingress_gateway"
+  ],
+  "ingress_haproxy": [
+   "ingress_haproxy"
+  ],
+  "ingress_keepalive": [
+   "ingress_keepalive"
+  ],
+  "ingress_lb": [
+   "ingress_lb"
+  ],
+  "ingress_load_balancer": [
+   "ingress_load_balancer",
+   "ingress_loadbalancer"
+  ],
+  "ingress_mesh": [
+   "ingress_mesh"
+  ],
+  "ingress_multiplexer": [
+   "ingress_multiplexer"
+  ],
+  "ingress_nginx": [
+   "ingress_nginx"
+  ],
+  "ingress_prioritizer": [
+   "ingress_prioritizer"
+  ],
+  "ingress_priority": [
+   "ingress_priority"
+  ],
+  "ingress_priority_shedder": [
+   "ingress_priority_shedder"
+  ],
+  "ingress_proxy": [
+   "ingress_proxy",
+   "proxy_ingress"
+  ],
+  "ingress_rate_controller": [
+   "ingress_rate_controller"
+  ],
+  "ingress_rate_limiter": [
+   "ingress_rate_limiter"
+  ],
+  "ingress_reaper": [
+   "ingress_reaper"
+  ],
+  "ingress_scheduler": [
+   "ingress_scheduler"
+  ],
+  "ingress_sidecar": [
+   "ingress_sidecar"
+  ],
+  "initramfs": [
+   "initramfs"
+  ],
+  "installer": [
+   "installer"
+  ],
+  "integration": [
+   "integration",
+   "integrations"
+  ],
+  "integrations_datadog": [
+   "integrations_datadog"
+  ],
+  "internal_alerting": [
+   "internal_alerting"
+  ],
+  "internal_console": [
+   "internal_console"
+  ],
+  "internal_dns": [
+   "internal_dns"
+  ],
+  "internal_k8s": [
+   "internal_k8s"
+  ],
+  "internal_reports": [
+   "internal_reports"
+  ],
+  "internal_support": [
+   "internal_support"
+  ],
+  "internal_tools": [
+   "internal_tools"
+  ],
+  "intune": [
+   "intune"
+  ],
+  "intune_agent": [
+   "intune_agent"
+  ],
+  "intune_checkin": [
+   "intune_checkin"
+  ],
+  "inventory": [
+   "inventory"
+  ],
+  "inventory_management": [
+   "inventory_management"
+  ],
+  "invite_provisioner": [
+   "invite_provisioner"
+  ],
+  "invoice_aggregation": [
+   "invoice_aggregation"
+  ],
+  "invoice_generation": [
+   "invoice_generation"
+  ],
+  "invoice_generator": [
+   "invoice_generator"
+  ],
+  "invoice_ingest": [
+   "invoice_ingest"
+  ],
+  "invoice_ingestion": [
+   "invoice_ingestion"
+  ],
+  "invoice_parser": [
+   "invoice_parser",
+   "invoice_parsers"
+  ],
+  "invoice_service": [
+   "invoice_service"
+  ],
+  "invoices": [
+   "invoices"
+  ],
+  "invoicing": [
+   "invoicing"
+  ],
+  "ipsec": [
+   "ipsec"
+  ],
+  "it": [
+   "it"
+  ],
+  "it_asset_management": [
+   "it_asset_management"
+  ],
+  "it_assets": [
+   "it_assets"
+  ],
+  "it_hardware": [
+   "it_hardware"
+  ],
+  "it_helpdesk": [
+   "it_helpdesk"
+  ],
+  "it_identity": [
+   "it_identity"
+  ],
+  "it_onboarding": [
+   "it_onboarding"
+  ],
+  "it_ops": [
+   "it_ops"
+  ],
+  "it_provisioning": [
+   "it_provisioning"
+  ],
+  "it_service_desk": [
+   "it_service_desk"
+  ],
+  "it_setup": [
+   "it_setup"
+  ],
+  "it_sso": [
+   "it_sso"
+  ],
+  "it_support": [
+   "it_support"
+  ],
+  "itops": [
+   "itops"
+  ],
+  "jenkins": [
+   "jenkins"
+  ],
+  "jenkins_integration": [
+   "jenkins_integration"
+  ],
+  "jira": [
+   "jira"
+  ],
+  "jira_admin": [
+   "jira_admin"
+  ],
+  "jira_automation": [
+   "jira_automation"
+  ],
+  "jira_integration": [
+   "jira_integration"
+  ],
+  "jira_lifecycle": [
+   "jira_lifecycle"
+  ],
+  "jira_permissions": [
+   "jira_permissions"
+  ],
+  "jira_perms": [
+   "jira_perm",
+   "jira_perms"
+  ],
+  "jira_projects": [
+   "jira_projects"
+  ],
+  "jira_provisioning": [
+   "jira_provisioning"
+  ],
+  "jira_templates": [
+   "jira_templates"
+  ],
+  "jira_webhooks": [
+   "jira_webhooks"
+  ],
+  "jira_workflow_bot": [
+   "jira_workflow_bot"
+  ],
+  "jit_access": [
+   "jit_access"
+  ],
+  "jit_elevation": [
+   "jit_elevation"
+  ],
+  "jit_provisioner": [
+   "jit_provisioner"
+  ],
+  "jit_provisioning": [
+   "jit_provisioning"
+  ],
+  "jita_service": [
+   "jita_service"
+  ],
+  "json_decoder": [
+   "json_decoder"
+  ],
+  "json_postprocess": [
+   "json_postprocess"
+  ],
+  "jwks_cache": [
+   "jwks_cache"
+  ],
+  "k8s": [
+   "k8s"
+  ],
+  "k8s_access": [
+   "k8s_access"
+  ],
+  "k8s_agent": [
+   "k8s_agent"
+  ],
+  "k8s_autoscaler": [
+   "k8s_autoscaler"
+  ],
+  "k8s_cluster_access": [
+   "k8s_cluster_access"
+  ],
+  "k8s_dashboard": [
+   "k8s_dashboard"
+  ],
+  "k8s_gateway": [
+   "k8s_gateway"
+  ],
+  "k8s_operator": [
+   "k8s_operator"
+  ],
+  "k8s_provisioner": [
+   "k8s_provisioner"
+  ],
+  "k8s_rbac": [
+   "k8s_rbac"
+  ],
+  "k8s_scheduler": [
+   "k8s_scheduler"
+  ],
+  "k8s_sidecar": [
+   "k8s_sidecar"
+  ],
+  "kafka": [
+   "kafka"
+  ],
+  "kafka_archiver": [
+   "kafka_archiver"
+  ],
+  "kafka_bridge": [
+   "kafka_bridge"
+  ],
+  "kafka_connect": [
+   "kafka_connect"
+  ],
+  "kafka_ingest": [
+   "kafka_ingest"
+  ],
+  "keepalive": [
+   "keepalive"
+  ],
+  "keepalive_manager": [
+   "keepalive_manager"
+  ],
+  "keepalive_pool": [
+   "keepalive_pool"
+  ],
+  "keepalive_proxy": [
+   "keepalive_proxy",
+   "proxy_keepalive"
+  ],
+  "kernel": [
+   "kernel",
+   "kernels"
+  ],
+  "kernel_driver": [
+   "kernel_driver",
+   "kernel_drivers"
+  ],
+  "kernel_initramfs": [
+   "kernel_initramfs"
+  ],
+  "kernel_selection": [
+   "kernel_selection"
+  ],
+  "kernel_selector": [
+   "kernel_selector"
+  ],
+  "key_management": [
+   "key_management"
+  ],
+  "keystore": [
+   "keystore"
+  ],
+  "kinesis_consumer": [
+   "kinesis_consumer"
+  ],
+  "kinesis_ingest": [
+   "kinesis_ingest"
+  ],
+  "kms": [
+   "kms"
+  ],
+  "kms_integration": [
+   "kms_integration"
+  ],
+  "kube_admission": [
+   "kube_admission"
+  ],
+  "kube_ops": [
+   "kube_ops"
+  ],
+  "kubelet": [
+   "kubelet"
+  ],
+  "kubernetes": [
+   "kubernetes"
+  ],
+  "kubernetes_apiserver": [
+   "kubernetes_apiserver"
+  ],
+  "kubernetes_dashboard": [
+   "kubernetes_dashboard"
+  ],
+  "kubernetes_hostnetwork": [
+   "kubernetes_hostnetwork"
+  ],
+  "kubernetes_integration": [
+   "kubernetes_integration"
+  ],
+  "kubernetes_node_join": [
+   "kubernetes_node_join"
+  ],
+  "kv_cache": [
+   "cache_kv",
+   "kv_cache",
+   "kvcache"
+  ],
+  "kv_prefix_cache": [
+   "kv_prefix_cache",
+   "prefix_kv_cache"
+  ],
+  "kv_router": [
+   "kv_router"
+  ],
+  "kv_shard_manager": [
+   "kv_shard_manager"
+  ],
+  "kv_store": [
+   "kv_store",
+   "kvstore"
+  ],
+  "kvcache_service": [
+   "kvcache_service"
+  ],
+  "kvs": [
+   "kvs"
+  ],
+  "lambda_forwarder": [
+   "lambda_forwarder"
+  ],
+  "laptop_ops": [
+   "laptop_ops"
+  ],
+  "lb": [
+   "lb"
+  ],
+  "lb_proxy": [
+   "lb_proxy"
+  ],
+  "ldap_connector": [
+   "ldap_connector"
+  ],
+  "ledger": [
+   "ledger"
+  ],
+  "ledger_integration": [
+   "ledger_integration"
+  ],
+  "ledger_service": [
+   "ledger_service"
+  ],
+  "ledger_sync": [
+   "ledger_sync"
+  ],
+  "legal": [
+   "legal"
+  ],
+  "legal_comms": [
+   "legal_comms"
+  ],
+  "legal_compliance": [
+   "legal_compliance"
+  ],
+  "license_activation": [
+   "license_activation"
+  ],
+  "license_broker_service": [
+   "license_broker_service"
+  ],
+  "license_management": [
+   "license_management"
+  ],
+  "licensing": [
+   "licensing"
+  ],
+  "lifecycle_email": [
+   "lifecycle_email"
+  ],
+  "linux": [
+   "linux"
+  ],
+  "linux_imaging": [
+   "linux_imaging"
+  ],
+  "llm_proxy": [
+   "llm_proxy"
+  ],
+  "load_balancer": [
+   "load_balancer"
+  ],
+  "localization": [
+   "localization"
+  ],
+  "logging": [
+   "logging"
+  ],
+  "logging_forwarder": [
+   "logging_forwarder"
+  ],
+  "logging_pipeline": [
+   "logging_pipeline"
+  ],
+  "logistics": [
+   "logistics"
+  ],
+  "logs": [
+   "logs"
+  ],
+  "long_poll_fallback": [
+   "long_poll_fallback"
+  ],
+  "luks": [
+   "luks"
+  ],
+  "mac_imaging": [
+   "mac_imaging"
+  ],
+  "mac_ops": [
+   "mac_ops"
+  ],
+  "macos": [
+   "macos"
+  ],
+  "macos_agent": [
+   "macos_agent"
+  ],
+  "macos_client": [
+   "macos_client"
+  ],
+  "macos_support": [
+   "macos_support"
+  ],
+  "macro_service": [
+   "macro_service",
+   "macros_service"
+  ],
+  "macros": [
+   "macros"
+  ],
+  "mail_filtering": [
+   "mail_filtering"
+  ],
+  "mail_gateway": [
+   "mail_gateway"
+  ],
+  "manifest_generator": [
+   "manifest_generator"
+  ],
+  "manifest_service": [
+   "manifest_service"
+  ],
+  "marketing_ops": [
+   "marketing_ops"
+  ],
+  "marketing_site": [
+   "marketing_site"
+  ],
+  "marketplace": [
+   "marketplace"
+  ],
+  "marketplace_aws": [
+   "marketplace_aws"
+  ],
+  "marketplace_sync": [
+   "marketplace_sync"
+  ],
+  "mdm": [
+   "mdm"
+  ],
+  "mecm": [
+   "mecm"
+  ],
+  "meraki": [
+   "meraki"
+  ],
+  "message_broker": [
+   "message_broker"
+  ],
+  "metadata_store": [
+   "metadata_store"
+  ],
+  "meter_aggregator": [
+   "meter_aggregator"
+  ],
+  "metering": [
+   "metering"
+  ],
+  "metering_postback_processor": [
+   "metering_postback_processor"
+  ],
+  "metering_postback_reconciler": [
+   "metering_postback_reconciler"
+  ],
+  "metering_postback_service": [
+   "metering_postback_service"
+  ],
+  "metering_service": [
+   "metering_service"
+  ],
+  "metering_system": [
+   "metering_system"
+  ],
+  "metrics": [
+   "metrics"
+  ],
+  "metrics_ingest": [
+   "metrics_ingest"
+  ],
+  "metrics_pipeline": [
+   "metrics_pipeline"
+  ],
+  "metrics_rollup": [
+   "metrics_rollup"
+  ],
+  "metrics_sidecar": [
+   "metrics_sidecar",
+   "sidecar_metrics"
+  ],
+  "metrics_store": [
+   "metrics_store"
+  ],
+  "migrations": [
+   "migrations"
+  ],
+  "ml_platform": [
+   "ml_platform"
+  ],
+  "mobile_app": [
+   "mobile_app"
+  ],
+  "mobile_ops": [
+   "mobile_ops"
+  ],
+  "mobile_sdk": [
+   "mobile_sdk",
+   "sdk_mobile"
+  ],
+  "model_artifacts": [
+   "model_artifacts"
+  ],
+  "model_catalog": [
+   "model_catalog"
+  ],
+  "model_compat_layer": [
+   "model_compat_layer"
+  ],
+  "model_eval_pipeline": [
+   "model_eval_pipeline"
+  ],
+  "model_hub": [
+   "model_hub",
+   "modelhub"
+  ],
+  "model_insights": [
+   "model_insights"
+  ],
+  "model_insights_console": [
+   "model_insights_console"
+  ],
+  "model_inspector": [
+   "model_inspector"
+  ],
+  "model_kernel_selection": [
+   "model_kernel_selection"
+  ],
+  "model_loader": [
+   "model_loader"
+  ],
+  "model_manager": [
+   "model_manager"
+  ],
+  "model_observability_api": [
+   "model_observability_api"
+  ],
+  "model_pull": [
+   "model_pull"
+  ],
+  "model_puller": [
+   "model_puller"
+  ],
+  "model_registry": [
+   "model_registry"
+  ],
+  "model_rollout": [
+   "model_rollout"
+  ],
+  "model_router": [
+   "model_router"
+  ],
+  "model_routing": [
+   "model_routing"
+  ],
+  "model_store": [
+   "model_store"
+  ],
+  "monitoring": [
+   "monitoring"
+  ],
+  "mtls": [
+   "mtls"
+  ],
+  "mtu": [
+   "mtu"
+  ],
+  "multiplexer": [
+   "multiplexer"
+  ],
+  "nac": [
+   "nac"
+  ],
+  "nat_gateway": [
+   "nat_gateway"
+  ],
+  "nccl": [
+   "nccl"
+  ],
+  "net_policy": [
+   "net_policy"
+  ],
+  "net_suite": [
+   "net_suite"
+  ],
+  "network_access_control": [
+   "network_access_control"
+  ],
+  "network_config": [
+   "network_config"
+  ],
+  "network_infra": [
+   "network_infra"
+  ],
+  "network_infrastructure": [
+   "network_infrastructure"
+  ],
+  "network_io": [
+   "network_io"
+  ],
+  "network_ops": [
+   "network_ops"
+  ],
+  "network_proxy": [
+   "network_proxy"
+  ],
+  "network_stack": [
+   "network_stack"
+  ],
+  "network_team": [
+   "network_team"
+  ],
+  "networking": [
+   "network",
+   "networking"
+  ],
+  "networking_proxy": [
+   "networking_proxy"
+  ],
+  "networkmanager": [
+   "network_manager",
+   "networkmanager"
+  ],
+  "nginx_proxy": [
+   "nginx_proxy"
+  ],
+  "nginx_sidecar": [
+   "nginx_sidecar"
+  ],
+  "nlb": [
+   "nlb"
+  ],
+  "node_agent": [
+   "node_agent"
+  ],
+  "node_manager": [
+   "node_manager"
+  ],
+  "node_provisioner": [
+   "node_provisioner"
+  ],
+  "node_sidecar": [
+   "node_sidecar"
+  ],
+  "node_validation_agent": [
+   "node_validation_agent"
+  ],
+  "notebooks_service": [
+   "notebooks_service"
+  ],
+  "notification_service": [
+   "notification_service"
+  ],
+  "notifications": [
+   "notifications"
+  ],
+  "ntp": [
+   "ntp"
+  ],
+  "nvlink_monitor": [
+   "nvlink_monitor"
+  ],
+  "nvlink_monitoring": [
+   "nvlink_monitoring"
+  ],
+  "nvme": [
+   "nvme"
+  ],
+  "nvme_driver": [
+   "nvme_driver"
+  ],
+  "nvme_io": [
+   "nvme_io"
+  ],
+  "nvme_persistence": [
+   "nvme_persistence"
+  ],
+  "nvme_snapshotter": [
+   "nvme_snapshotter"
+  ],
+  "nvme_storage": [
+   "nvme_storage",
+   "storage_nvme"
+  ],
+  "nvme_subsystem": [
+   "nvme_subsystem"
+  ],
+  "object_storage": [
+   "object_storage",
+   "object_store"
+  ],
+  "obs_ingest": [
+   "obs_ingest"
+  ],
+  "observability": [
+   "observability"
+  ],
+  "observability_console": [
+   "observability_console"
+  ],
+  "observability_ingestion": [
+   "observability_ingestion"
+  ],
+  "observability_pack": [
+   "observability_pack"
+  ],
+  "observability_perf": [
+   "observability_perf"
+  ],
+  "ocr_parser": [
+   "ocr_parser"
+  ],
+  "ocr_pipeline": [
+   "ocr_pipeline"
+  ],
+  "ocr_service": [
+   "ocr_service"
+  ],
+  "ocsp": [
+   "ocsp"
+  ],
+  "office_infrastructure": [
+   "office_infrastructure"
+  ],
+  "office_it": [
+   "office_it"
+  ],
+  "office_network": [
+   "office_network"
+  ],
+  "office_networking": [
+   "office_networking"
+  ],
+  "office_ops": [
+   "office_ops"
+  ],
+  "office_wifi": [
+   "office_wifi"
+  ],
+  "oidc": [
+   "oidc"
+  ],
+  "okta": [
+   "okta"
+  ],
+  "okta_api": [
+   "okta_api"
+  ],
+  "okta_bridge": [
+   "okta_bridge"
+  ],
+  "okta_claims": [
+   "okta_claims"
+  ],
+  "okta_connector": [
+   "okta_connector"
+  ],
+  "okta_events_consumer": [
+   "okta_events_consumer"
+  ],
+  "okta_iam": [
+   "okta_iam"
+  ],
+  "okta_idp": [
+   "okta_idp"
+  ],
+  "okta_integration": [
+   "okta_integration"
+  ],
+  "okta_lifecycle": [
+   "okta_lifecycle"
+  ],
+  "okta_oauth": [
+   "okta_oauth"
+  ],
+  "okta_provisioner": [
+   "okta_provisioner"
+  ],
+  "okta_provisioning": [
+   "okta_provisioning"
+  ],
+  "okta_proxy": [
+   "okta_proxy"
+  ],
+  "okta_scim": [
+   "okta_scim"
+  ],
+  "okta_sso": [
+   "okta_sso"
+  ],
+  "okta_sync": [
+   "okta_sync"
+  ],
+  "on_prem_agent": [
+   "on_prem_agent"
+  ],
+  "onboarding": [
+   "onboarding"
+  ],
+  "onboarding_automation": [
+   "onboarding_automation"
+  ],
+  "onboarding_offboarding": [
+   "onboarding_offboarding"
+  ],
+  "onboarding_ops": [
+   "onboarding_ops"
+  ],
+  "onboarding_runbook": [
+   "onboarding_runbook"
+  ],
+  "onboarding_scripts": [
+   "onboarding_scripts"
+  ],
+  "onboarding_service": [
+   "onboarding_service"
+  ],
+  "oncall": [
+   "oncall"
+  ],
+  "oncall_notifications": [
+   "oncall_notifications"
+  ],
+  "oncall_ops": [
+   "oncall_ops"
+  ],
+  "oncall_runbook": [
+   "oncall_runbook",
+   "oncall_runbooks"
+  ],
+  "oncall_runner": [
+   "oncall_runner"
+  ],
+  "oncall_tooling": [
+   "oncall_tooling"
+  ],
+  "oncall_tools": [
+   "oncall_tool",
+   "oncall_tools"
+  ],
+  "onedrive": [
+   "onedrive"
+  ],
+  "onprem_adc": [
+   "onprem_adc"
+  ],
+  "onprem_packaging": [
+   "onprem_packaging"
+  ],
+  "openai_compat": [
+   "openai_compat"
+  ],
+  "ops": [
+   "ops"
+  ],
+  "ops_broker": [
+   "ops_broker"
+  ],
+  "ops_runbooks": [
+   "ops_runbooks"
+  ],
+  "ops_tooling": [
+   "ops_tooling"
+  ],
+  "optimization_config": [
+   "optimization_config"
+  ],
+  "optimize": [
+   "optimize"
+  ],
+  "optimize_suggestions": [
+   "optimize_suggestions"
+  ],
+  "optimize_suggestions_service": [
+   "optimize_suggestions_service"
+  ],
+  "optimize_tooling": [
+   "optimize_tooling"
+  ],
+  "optimizer": [
+   "optimizer",
+   "optimizers"
+  ],
+  "optimizer_config": [
+   "optimizer_config"
+  ],
+  "optimizer_service": [
+   "optimizer_service"
+  ],
+  "orchestration": [
+   "orchestration"
+  ],
+  "orchestrator": [
+   "orchestrator"
+  ],
+  "org_guardrails": [
+   "org_guardrails"
+  ],
+  "org_iam": [
+   "org_iam"
+  ],
+  "org_management": [
+   "org_management"
+  ],
+  "org_migration_service": [
+   "org_migration_service"
+  ],
+  "org_policy": [
+   "org_policy"
+  ],
+  "org_service": [
+   "org_service"
+  ],
+  "orphaned_stream_reclaimer": [
+   "orphaned_stream_reclaimer"
+  ],
+  "os_image": [
+   "os_image"
+  ],
+  "os_provisioning": [
+   "os_provisioning"
+  ],
+  "os_updates": [
+   "os_updates"
+  ],
+  "otlp_ingest": [
+   "otlp_ingest"
+  ],
+  "pagerduty": [
+   "pagerduty"
+  ],
+  "parser": [
+   "parser"
+  ],
+  "parser_service": [
+   "parser_service"
+  ],
+  "partition_manager": [
+   "partition_manager"
+  ],
+  "partitioning": [
+   "partitioning"
+  ],
+  "partner_portals": [
+   "partner_portals"
+  ],
+  "payments": [
+   "payments"
+  ],
+  "payments_api": [
+   "payments_api"
+  ],
+  "payments_connector": [
+   "payments_connector"
+  ],
+  "payments_engine": [
+   "payments_engine"
+  ],
+  "payments_ledger": [
+   "payments_ledger"
+  ],
+  "payments_processor": [
+   "payments_processor"
+  ],
+  "payroll": [
+   "payroll"
+  ],
+  "payroll_integration": [
+   "payroll_integration"
+  ],
+  "payrun_scheduler": [
+   "payrun_scheduler"
+  ],
+  "payrun_service": [
+   "payrun_service"
+  ],
+  "pci_driver": [
+   "pci_driver"
+  ],
+  "people_ops": [
+   "people_ops"
+  ],
+  "peplink": [
+   "peplink"
+  ],
+  "perf_canary": [
+   "perf_canary"
+  ],
+  "platform": [
+   "platform"
+  ],
+  "platform_analytics": [
+   "platform_analytics"
+  ],
+  "platform_control_plane": [
+   "platform_control_plane"
+  ],
+  "platform_services": [
+   "platform_services"
+  ],
+  "platform_telemetry": [
+   "platform_telemetry",
+   "telemetry_platform"
+  ],
+  "platform_tools": [
+   "platform_tools"
+  ],
+  "playback_harness": [
+   "playback_harness"
+  ],
+  "playbooks": [
+   "playbooks"
+  ],
+  "po_allocations": [
+   "po_allocations"
+  ],
+  "po_normalization": [
+   "po_normalization"
+  ],
+  "policy_engine": [
+   "policy_engine"
+  ],
+  "policy_evaluator": [
+   "policy_evaluator"
+  ],
+  "policy_indexer": [
+   "policy_indexer"
+  ],
+  "post_repair_qa": [
+   "post_repair_qa"
+  ],
+  "postback": [
+   "postback",
+   "postbacks"
+  ],
+  "postback_aggregator": [
+   "postback_aggregator"
+  ],
+  "postback_collector": [
+   "postback_collector"
+  ],
+  "postback_handler": [
+   "postback_handler"
+  ],
+  "postback_ingest": [
+   "postback_ingest"
+  ],
+  "postback_ingester": [
+   "postback_ingester"
+  ],
+  "postback_ingestion": [
+   "postback_ingestion"
+  ],
+  "postback_ingestor": [
+   "postback_ingestor"
+  ],
+  "postback_processor": [
+   "postback_processor"
+  ],
+  "postback_queue": [
+   "postback_queue"
+  ],
+  "postback_reconciler": [
+   "postback_reconciler"
+  ],
+  "postback_service": [
+   "postback_service"
+  ],
+  "postback_worker": [
+   "postback_worker"
+  ],
+  "postgres": [
+   "postgres"
+  ],
+  "postinst_scripts": [
+   "postinst_scripts"
+  ],
+  "power": [
+   "power"
+  ],
+  "power_management": [
+   "power_management"
+  ],
+  "prediction_service": [
+   "prediction_service"
+  ],
+  "prefetch": [
+   "prefetch"
+  ],
+  "prefetch_cache": [
+   "prefetch_cache"
+  ],
+  "prefetch_kvcache": [
+   "prefetch_kv_cache",
+   "prefetch_kvcache"
+  ],
+  "prefetch_service": [
+   "prefetch_service"
+  ],
+  "prefetch_worker": [
+   "prefetch_worker"
+  ],
+  "prefetcher": [
+   "prefetcher"
+  ],
+  "prefix_cache": [
+   "prefix_cache"
+  ],
+  "preflight_validator": [
+   "preflight_validator"
+  ],
+  "presigned_artifact_service": [
+   "presigned_artifact_service"
+  ],
+  "presigned_downloads": [
+   "presigned_downloads"
+  ],
+  "presigned_url_generator": [
+   "presigned_url_generator"
+  ],
+  "presigned_urls": [
+   "presigned_url",
+   "presigned_urls"
+  ],
+  "prewarm": [
+   "prewarm"
+  ],
+  "prewarm_queue": [
+   "prewarm_queue"
+  ],
+  "prewarm_scheduler": [
+   "prewarm_scheduler"
+  ],
+  "prewarm_service": [
+   "prewarm_service"
+  ],
+  "pricing": [
+   "pricing"
+  ],
+  "pricing_engine": [
+   "pricing_engine"
+  ],
+  "pricing_packaging": [
+   "pricing_packaging"
+  ],
+  "pricing_service": [
+   "pricing_service"
+  ],
+  "printer_service": [
+   "printer_service"
+  ],
+  "printers": [
+   "printers"
+  ],
+  "priority_scheduler": [
+   "priority_scheduler"
+  ],
+  "priv_deploy_provisioner": [
+   "priv_deploy_provisioner"
+  ],
+  "privacy": [
+   "privacy"
+  ],
+  "privacy_eng": [
+   "privacy_eng"
+  ],
+  "privacy_tools": [
+   "privacy_tools"
+  ],
+  "private_agent": [
+   "private_agent"
+  ],
+  "private_auth": [
+   "private_auth"
+  ],
+  "private_connector": [
+   "private_connector"
+  ],
+  "private_control_plane": [
+   "private_control_plane",
+   "private_controlplane"
+  ],
+  "private_deploy": [
+   "private_deploy",
+   "private_deployments"
+  ],
+  "private_deploy_networking": [
+   "private_deploy_networking"
+  ],
+  "private_deployment": [
+   "private_deployment"
+  ],
+  "private_fallback": [
+   "private_fallback"
+  ],
+  "private_gateway": [
+   "private_gateway"
+  ],
+  "private_idp": [
+   "private_idp"
+  ],
+  "private_idp_proxy": [
+   "private_idp_proxy"
+  ],
+  "private_ingress": [
+   "private_ingress"
+  ],
+  "private_installer": [
+   "private_installer"
+  ],
+  "private_networking": [
+   "private_networking"
+  ],
+  "private_proxy": [
+   "private_proxy"
+  ],
+  "private_vpc": [
+   "private_vpc"
+  ],
+  "privilege_management": [
+   "privilege_management"
+  ],
+  "procurement": [
+   "procurement"
+  ],
+  "procurement_automation": [
+   "procurement_automation"
+  ],
+  "prod_db": [
+   "prod_db"
+  ],
+  "prod_ingestion": [
+   "prod_ingestion"
+  ],
+  "prod_log_access": [
+   "prod_log_access"
+  ],
+  "prod_log_store": [
+   "prod_log_store"
+  ],
+  "prod_logs": [
+   "prod_logs"
+  ],
+  "prod_telemetry": [
+   "prod_telemetry"
+  ],
+  "product_analytics": [
+   "product_analytics"
+  ],
+  "profile_service": [
+   "profile_service"
+  ],
+  "prometheus": [
+   "prometheus"
+  ],
+  "prometheus_alerting": [
+   "prometheus_alerting"
+  ],
+  "promo_credit": [
+   "promo_credit"
+  ],
+  "proto_transport": [
+   "proto_transport"
+  ],
+  "provisioner": [
+   "provisioner"
+  ],
+  "provisioning": [
+   "provisioning"
+  ],
+  "provisioning_agent": [
+   "provisioning_agent"
+  ],
+  "provisioning_api": [
+   "provisioning_api"
+  ],
+  "provisioning_automation": [
+   "provisioning_automation"
+  ],
+  "provisioning_lab": [
+   "provisioning_lab"
+  ],
+  "provisioning_orchestrator": [
+   "provisioning_orchestrator"
+  ],
+  "provisioning_service": [
+   "provisioning_service"
+  ],
+  "proxy": [
+   "proxy"
+  ],
+  "proxy_compat": [
+   "proxy_compat"
+  ],
+  "proxy_detection": [
+   "proxy_detection"
+  ],
+  "proxy_handling": [
+   "proxy_handling"
+  ],
+  "proxy_handoff": [
+   "proxy_handoff"
+  ],
+  "proxy_layer": [
+   "proxy_layer"
+  ],
+  "proxy_multiplexer": [
+   "proxy_multiplexer"
+  ],
+  "proxy_pool": [
+   "proxy_pool"
+  ],
+  "proxy_router": [
+   "proxy_router",
+   "router_proxy"
+  ],
+  "pseudonymization": [
+   "pseudonymization"
+  ],
+  "psql": [
+   "psql"
+  ],
+  "pubsub_connector": [
+   "pubsub_connector"
+  ],
+  "pubsub_export": [
+   "pubsub_export"
+  ],
+  "purchasing": [
+   "purchasing"
+  ],
+  "pxe": [
+   "pxe"
+  ],
+  "quantization": [
+   "quantization"
+  ],
+  "quantization_profiles": [
+   "quantization_profiles"
+  ],
+  "query_aggregator": [
+   "query_aggregator"
+  ],
+  "query_cache": [
+   "query_cache"
+  ],
+  "query_engine": [
+   "query_engine"
+  ],
+  "query_indexer": [
+   "query_indexer"
+  ],
+  "query_ingest": [
+   "query_ingest"
+  ],
+  "query_normalization": [
+   "query_normalization"
+  ],
+  "query_optimizer": [
+   "query_optimizer"
+  ],
+  "query_orchestrator": [
+   "query_orchestrator"
+  ],
+  "query_parser": [
+   "query_parser"
+  ],
+  "query_planner": [
+   "query_planner"
+  ],
+  "query_router": [
+   "query_router"
+  ],
+  "query_sampling": [
+   "query_sampling"
+  ],
+  "query_service": [
+   "query_service"
+  ],
+  "queue_manager": [
+   "queue_manager"
+  ],
+  "quickstart_templates": [
+   "quickstart_templates",
+   "quickstarts_templates"
+  ],
+  "quickstarts": [
+   "quickstarts"
+  ],
+  "quota": [
+   "quota",
+   "quotas"
+  ],
+  "quota_and_throttling": [
+   "quota_and_throttling"
+  ],
+  "quota_enforcement": [
+   "quota_enforcement"
+  ],
+  "quota_enforcer": [
+   "quota_enforcer"
+  ],
+  "quota_engine": [
+   "quota_engine"
+  ],
+  "quota_management": [
+   "quota_management"
+  ],
+  "quota_manager": [
+   "quota_manager"
+  ],
+  "quota_service": [
+   "quota_service"
+  ],
+  "quotas_rate_limits": [
+   "quotas_rate_limits"
+  ],
+  "radius": [
+   "radius"
+  ],
+  "radius_auth": [
+   "radius_auth"
+  ],
+  "rate_cache": [
+   "rate_cache"
+  ],
+  "rate_calc": [
+   "rate_calc"
+  ],
+  "rate_engine": [
+   "rate_engine"
+  ],
+  "rate_limit_service": [
+   "rate_limit_service"
+  ],
+  "rate_limiter": [
+   "rate_limiter"
+  ],
+  "rate_limiter_sidecar": [
+   "rate_limiter_sidecar",
+   "sidecar_rate_limiter"
+  ],
+  "rate_limiting": [
+   "rate_limiting"
+  ],
+  "rate_limits": [
+   "rate_limits"
+  ],
+  "rate_mapper": [
+   "rate_mapper"
+  ],
+  "rate_selector": [
+   "rate_selector"
+  ],
+  "rate_service": [
+   "rate_service"
+  ],
+  "rbac": [
+   "rbac"
+  ],
+  "rbac_authz": [
+   "rbac_authz"
+  ],
+  "rbac_cache": [
+   "rbac_cache"
+  ],
+  "rbac_engine": [
+   "rbac_engine"
+  ],
+  "rbac_mapper": [
+   "rbac_mapper"
+  ],
+  "rbac_parser": [
+   "rbac_parser"
+  ],
+  "rbac_permissions": [
+   "rbac_permissions"
+  ],
+  "rbac_policy": [
+   "rbac_policy"
+  ],
+  "rbac_service": [
+   "rbac_service"
+  ],
+  "rbac_sync": [
+   "rbac_sync"
+  ],
+  "rbac_syncer": [
+   "rbac_syncer"
+  ],
+  "receiving": [
+   "receiving"
+  ],
+  "reconciler": [
+   "reconciler"
+  ],
+  "reconciliation": [
+   "reconciliation"
+  ],
+  "reconciliation_runner": [
+   "reconciliation_runner"
+  ],
+  "redaction": [
+   "redaction"
+  ],
+  "redaction_engine": [
+   "redaction_engine"
+  ],
+  "redaction_service": [
+   "redaction_service"
+  ],
+  "redis": [
+   "redis"
+  ],
+  "redwood_helm_charts": [
+   "redwood_helm_charts"
+  ],
+  "redwood_optimize": [
+   "redwood_optimize"
+  ],
+  "redwood_private_installer": [
+   "redwood_private_installer"
+  ],
+  "regional_networking": [
+   "regional_networking"
+  ],
+  "regional_proxy": [
+   "regional_proxy"
+  ],
+  "regional_router": [
+   "regional_router"
+  ],
+  "regional_routing": [
+   "regional_routing"
+  ],
+  "registry": [
+   "registry"
+  ],
+  "release_artifacts": [
+   "release_artifacts"
+  ],
+  "release_coordinator": [
+   "release_coordinator"
+  ],
+  "release_engineering": [
+   "release_engineering"
+  ],
+  "release_management": [
+   "release_management"
+  ],
+  "release_orchestrator": [
+   "release_orchestrator"
+  ],
+  "release_pipeline": [
+   "release_pipeline"
+  ],
+  "release_runner": [
+   "release_runner"
+  ],
+  "release_signing": [
+   "release_signing"
+  ],
+  "repair_ops": [
+   "repair_ops"
+  ],
+  "replay_service": [
+   "replay_service"
+  ],
+  "reporting": [
+   "reporting"
+  ],
+  "reporting_etl": [
+   "reporting_etl"
+  ],
+  "reporting_pipeline": [
+   "reporting_pipeline"
+  ],
+  "reports": [
+   "reports"
+  ],
+  "repos": [
+   "repos"
+  ],
+  "request_accumulator": [
+   "request_accumulator"
+  ],
+  "request_context": [
+   "request_context"
+  ],
+  "request_logs_store": [
+   "request_logs_store"
+  ],
+  "request_sequencer": [
+   "request_sequencer"
+  ],
+  "rerank": [
+   "rerank"
+  ],
+  "rerank_endpoint": [
+   "rerank_endpoint"
+  ],
+  "rerank_service": [
+   "rerank_service"
+  ],
+  "reranker": [
+   "reranker"
+  ],
+  "reranker_service": [
+   "reranker_service"
+  ],
+  "reranking_service": [
+   "reranking_service"
+  ],
+  "research_platform": [
+   "research_platform"
+  ],
+  "reservations": [
+   "reservations"
+  ],
+  "reserved_capacity": [
+   "reserved_capacity"
+  ],
+  "residency_enforcement": [
+   "residency_enforcement"
+  ],
+  "residency_routing": [
+   "residency_routing"
+  ],
+  "residency_service": [
+   "residency_service"
+  ],
+  "resource_allocator": [
+   "resource_allocator"
+  ],
+  "resource_manager": [
+   "resource_manager"
+  ],
+  "restore_tooling": [
+   "restore_tooling"
+  ],
+  "retention": [
+   "retention"
+  ],
+  "retention_controls": [
+   "retention_controls"
+  ],
+  "retention_engine": [
+   "retention_engine"
+  ],
+  "retention_indexer": [
+   "retention_indexer"
+  ],
+  "retention_policy": [
+   "retention_policy"
+  ],
+  "retention_policy_service": [
+   "retention_policy_service"
+  ],
+  "retention_service": [
+   "retention_service"
+  ],
+  "retention_worker": [
+   "retention_worker"
+  ],
+  "retry_policy": [
+   "retry_policy"
+  ],
+  "reverse_proxy": [
+   "reverse_proxy"
+  ],
+  "revops": [
+   "revops"
+  ],
+  "revops_reporting": [
+   "revops_reporting"
+  ],
+  "revrec_billing": [
+   "revrec_billing"
+  ],
+  "role_cache": [
+   "role_cache"
+  ],
+  "rolling_aggregator": [
+   "rolling_aggregator"
+  ],
+  "rollout_controller": [
+   "rollout_controller"
+  ],
+  "rollout_coordinator": [
+   "rollout_coordinator"
+  ],
+  "rollout_manager": [
+   "rollout_manager"
+  ],
+  "rollout_orchestrator": [
+   "rollout_orchestrator"
+  ],
+  "rollout_service": [
+   "rollout_service"
+  ],
+  "rollouts": [
+   "rollouts"
+  ],
+  "rollup_job": [
+   "rollup_job"
+  ],
+  "rollup_service": [
+   "rollup_service"
+  ],
+  "route_cache": [
+   "route_cache"
+  ],
+  "route_manager": [
+   "route_manager"
+  ],
+  "route_mapper": [
+   "route_mapper"
+  ],
+  "route_metadata": [
+   "route_metadata"
+  ],
+  "route_table": [
+   "route_table"
+  ],
+  "routing": [
+   "router",
+   "routing",
+   "routing_engine",
+   "smart_routing"
+  ],
+  "routing_cache": [
+   "routing_cache"
+  ],
+  "routing_coalescer": [
+   "routing_coalescer"
+  ],
+  "routing_control_plane": [
+   "routing_control_plane"
+  ],
+  "routing_controller": [
+   "routing_controller"
+  ],
+  "routing_coordinator": [
+   "routing_coordinator"
+  ],
+  "routing_evaluator": [
+   "routing_evaluator"
+  ],
+  "routing_indexer": [
+   "routing_indexer"
+  ],
+  "routing_layer": [
+   "routing_layer"
+  ],
+  "routing_mesh": [
+   "routing_mesh"
+  ],
+  "routing_orchestrator": [
+   "routing_orchestrator"
+  ],
+  "routing_policy": [
+   "routing_policy"
+  ],
+  "routing_proxy": [
+   "routing_proxy"
+  ],
+  "routing_reconciler": [
+   "routing_reconciler"
+  ],
+  "routing_service": [
+   "routing_service"
+  ],
+  "routing_ui": [
+   "routing_ui"
+  ],
+  "rtr_management": [
+   "rtr_management"
+  ],
+  "rule_compiler": [
+   "rule_compiler"
+  ],
+  "rule_engine": [
+   "rule_engine",
+   "ruleengine"
+  ],
+  "rule_evaluator": [
+   "rule_evaluator"
+  ],
+  "rule_propagation_service": [
+   "rule_propagation_service"
+  ],
+  "rulebank": [
+   "rulebank"
+  ],
+  "runbook_impersonation": [
+   "runbook_impersonation"
+  ],
+  "runbook_portal": [
+   "runbook_portal"
+  ],
+  "runbook_provisioner": [
+   "runbook_provisioner"
+  ],
+  "runbook_proxy": [
+   "runbook_proxy"
+  ],
+  "runbook_runner": [
+   "runbook_runner"
+  ],
+  "runbook_service": [
+   "runbook_service"
+  ],
+  "runbook_ui": [
+   "runbook_ui"
+  ],
+  "runbooks": [
+   "runbook",
+   "runbooks"
+  ],
+  "runner_agent": [
+   "runner_agent"
+  ],
+  "runner_controller": [
+   "runner_controller"
+  ],
+  "runner_management": [
+   "runner_management"
+  ],
+  "runner_manager": [
+   "runner_manager"
+  ],
+  "runner_orchestration": [
+   "runner_orchestration"
+  ],
+  "runner_provisioner": [
+   "runner_provisioner"
+  ],
+  "runner_proxy": [
+   "runner_proxy"
+  ],
+  "runner_service": [
+   "runner_service"
+  ],
+  "runners": [
+   "runner",
+   "runners"
+  ],
+  "runtime_optimizer": [
+   "runtime_optimizer"
+  ],
+  "runtime_proxy": [
+   "runtime_proxy"
+  ],
+  "s3": [
+   "s3"
+  ],
+  "s3_adapter": [
+   "s3_adapter"
+  ],
+  "s3_archive": [
+   "s3_archive"
+  ],
+  "s3_archiver": [
+   "s3_archiver"
+  ],
+  "s3_artifact_fetcher": [
+   "s3_artifact_fetcher"
+  ],
+  "s3_artifacts": [
+   "s3_artifacts"
+  ],
+  "s3_bridge": [
+   "s3_bridge"
+  ],
+  "s3_connector": [
+   "s3_connector"
+  ],
+  "s3_delivery": [
+   "s3_delivery"
+  ],
+  "s3_exporter": [
+   "s3_exporter"
+  ],
+  "s3_exports": [
+   "s3_export",
+   "s3_exports"
+  ],
+  "s3_handoff": [
+   "s3_handoff"
+  ],
+  "s3_ingest": [
+   "s3_ingest"
+  ],
+  "s3_proxy": [
+   "s3_proxy"
+  ],
+  "s3_storage": [
+   "s3_storage",
+   "storage_s3"
+  ],
+  "saas_onboarding": [
+   "saas_onboarding"
+  ],
+  "sales_enablement": [
+   "sales_enablement"
+  ],
+  "saml": [
+   "saml"
+  ],
+  "saml_assertion": [
+   "saml_assertion"
+  ],
+  "saml_parser": [
+   "saml_parser"
+  ],
+  "saml_proxy": [
+   "saml_proxy"
+  ],
+  "sampling": [
+   "sampling"
+  ],
+  "sandboxing": [
+   "sandboxing"
+  ],
+  "scanning_ocr": [
+   "scanning_ocr"
+  ],
+  "sccm": [
+   "sccm"
+  ],
+  "sccm_taskseq": [
+   "sccm_taskseq"
+  ],
+  "scep": [
+   "scep"
+  ],
+  "scheduled_jobs": [
+   "scheduled_jobs"
+  ],
+  "scheduled_reports": [
+   "scheduled_reports"
+  ],
+  "scheduled_workers": [
+   "scheduled_workers"
+  ],
+  "scheduler": [
+   "scheduler",
+   "scheduller"
+  ],
+  "scheduler_autoscaler": [
+   "scheduler_autoscaler"
+  ],
+  "scheduler_placer": [
+   "scheduler_placer"
+  ],
+  "scheduling": [
+   "scheduling"
+  ],
+  "schema_validation": [
+   "schema_validation"
+  ],
+  "schema_validator": [
+   "schema_validator"
+  ],
+  "scim": [
+   "scim",
+   "scim_provisioner",
+   "scim_sync"
+  ],
+  "scim_connector": [
+   "scim_connector"
+  ],
+  "scim_provisioning": [
+   "scim_provisioning"
+  ],
+  "scim_service": [
+   "scim_service"
+  ],
+  "scim_synchronizer": [
+   "scim_synchronizer"
+  ],
+  "scripting_macros": [
+   "scripting_macros"
+  ],
+  "scripts": [
+   "scripts"
+  ],
+  "sd_wan": [
+   "sd_wan"
+  ],
+  "sdk": [
+   "sdk"
+  ],
+  "sdk_client_ts": [
+   "sdk_client_ts"
+  ],
+  "sdk_go": [
+   "go_sdk",
+   "sdk_go"
+  ],
+  "sdk_ios": [
+   "sdk_ios"
+  ],
+  "sdk_js": [
+   "sdk_js"
+  ],
+  "sdk_middleware": [
+   "sdk_middleware"
+  ],
+  "sdk_node": [
+   "sdk_node"
+  ],
+  "sdk_proxy_sidecar": [
+   "sdk_proxy_sidecar"
+  ],
+  "sdk_python": [
+   "python_sdk",
+   "sdk_python"
+  ],
+  "sdk_typescript": [
+   "sdk_ts",
+   "sdk_typescript",
+   "typescript_sdk"
+  ],
+  "sdn_controller": [
+   "sdn_controller"
+  ],
+  "secret_sync": [
+   "secret_sync",
+   "secrets_sync"
+  ],
+  "secrets": [
+   "secrets"
+  ],
+  "secrets_explorer": [
+   "secrets_explorer"
+  ],
+  "secrets_kms": [
+   "secrets_kms"
+  ],
+  "secrets_management": [
+   "secrets_management"
+  ],
+  "secrets_manager": [
+   "secret_manager",
+   "secrets_manager"
+  ],
+  "secrets_operator": [
+   "secrets_operator"
+  ],
+  "secrets_ops": [
+   "secrets_ops"
+  ],
+  "secrets_portal": [
+   "secrets_portal"
+  ],
+  "secrets_service": [
+   "secrets_service"
+  ],
+  "secrets_vault": [
+   "secrets_vault"
+  ],
+  "security": [
+   "security"
+  ],
+  "security_compliance": [
+   "security_compliance"
+  ],
+  "security_evidence": [
+   "security_evidence"
+  ],
+  "security_monitoring": [
+   "security_monitoring"
+  ],
+  "security_observability": [
+   "security_observability"
+  ],
+  "security_ops": [
+   "security_ops"
+  ],
+  "security_policy": [
+   "security_policy"
+  ],
+  "security_review": [
+   "security_review"
+  ],
+  "security_soc": [
+   "security_soc"
+  ],
+  "seed_provisioner": [
+   "seed_provisioner"
+  ],
+  "sendgrid": [
+   "sendgrid"
+  ],
+  "sensor_agent": [
+   "sensor_agent"
+  ],
+  "serialization": [
+   "serialization"
+  ],
+  "service_accounts": [
+   "service_account",
+   "service_accounts"
+  ],
+  "service_authenticator": [
+   "service_authenticator"
+  ],
+  "service_broker": [
+   "service_broker"
+  ],
+  "service_discovery": [
+   "service_discovery"
+  ],
+  "service_impersonation": [
+   "service_impersonation"
+  ],
+  "service_mesh": [
+   "service_mesh"
+  ],
+  "service_portal": [
+   "service_portal"
+  ],
+  "service_provisioner": [
+   "provisioner_service",
+   "service_provisioner"
+  ],
+  "service_proxy": [
+   "service_proxy"
+  ],
+  "service_worker": [
+   "service_worker"
+  ],
+  "serving_node": [
+   "serving_node"
+  ],
+  "serving_runtime": [
+   "serving_runtime"
+  ],
+  "session_affinity": [
+   "session_affinity"
+  ],
+  "session_coordinator": [
+   "session_coordinator"
+  ],
+  "session_manager": [
+   "session_manager"
+  ],
+  "session_proxy": [
+   "session_proxy"
+  ],
+  "session_router": [
+   "session_router"
+  ],
+  "session_service": [
+   "session_service"
+  ],
+  "session_sidecar": [
+   "session_sidecar"
+  ],
+  "session_store": [
+   "session_store"
+  ],
+  "settlements_scheduler": [
+   "settlements_scheduler"
+  ],
+  "sftp": [
+   "sftp"
+  ],
+  "sftp_archive": [
+   "sftp_archive"
+  ],
+  "sftp_bridge": [
+   "sftp_bridge"
+  ],
+  "sftp_connector": [
+   "sftp_connector"
+  ],
+  "sftp_delivery": [
+   "sftp_delivery"
+  ],
+  "sftp_export": [
+   "sftp_export",
+   "sftp_exports"
+  ],
+  "sftp_exporter": [
+   "sftp_exporter"
+  ],
+  "sftp_forwarder": [
+   "sftp_forwarder"
+  ],
+  "sftp_gateway": [
+   "sftp_gateway"
+  ],
+  "sftp_handoff": [
+   "sftp_handoff"
+  ],
+  "sftp_ingest": [
+   "sftp_ingest"
+  ],
+  "shadow_traffic": [
+   "shadow_traffic"
+  ],
+  "shard_router": [
+   "shard_router"
+  ],
+  "shared_proxy": [
+   "shared_proxy"
+  ],
+  "shipping": [
+   "shipping"
+  ],
+  "sidecar": [
+   "sidecar"
+  ],
+  "sidecar_agent": [
+   "sidecar_agent"
+  ],
+  "sidecar_batcher": [
+   "sidecar_batcher"
+  ],
+  "sidecar_checkpointer": [
+   "sidecar_checkpointer"
+  ],
+  "sidecar_logging": [
+   "sidecar_logging"
+  ],
+  "sidecar_prefetch": [
+   "sidecar_prefetch"
+  ],
+  "sidecar_proxy": [
+   "proxy_sidecar",
+   "sidecar_proxy"
+  ],
+  "sidecar_snapshotter": [
+   "sidecar_snapshotter",
+   "snapshotter_sidecar"
+  ],
+  "sidecar_telemetry": [
+   "sidecar_telemetry"
+  ],
+  "siem": [
+   "siem"
+  ],
+  "siem_adapter": [
+   "siem_adapter"
+  ],
+  "siem_bridge": [
+   "siem_bridge"
+  ],
+  "siem_connector": [
+   "siem_connector",
+   "siem_connectors"
+  ],
+  "siem_delivery": [
+   "siem_delivery"
+  ],
+  "siem_export": [
+   "siem_export",
+   "siem_exports"
+  ],
+  "siem_exporter": [
+   "siem_exporter"
+  ],
+  "siem_forwarder": [
+   "siem_forwarder"
+  ],
+  "siem_ingest": [
+   "siem_ingest"
+  ],
+  "siem_integration": [
+   "siem_integration"
+  ],
+  "siem_mapper": [
+   "siem_mapper"
+  ],
+  "siem_mapping": [
+   "siem_mapping"
+  ],
+  "siem_onboarding": [
+   "siem_onboarding"
+  ],
+  "signal_router": [
+   "signal_router"
+  ],
+  "signature_service": [
+   "signature_service"
+  ],
+  "signed_manifest": [
+   "signed_manifest"
+  ],
+  "signed_url": [
+   "signed_url"
+  ],
+  "signed_url_callbacks": [
+   "signed_url_callbacks"
+  ],
+  "signed_url_service": [
+   "signed_url_service"
+  ],
+  "signing": [
+   "signing"
+  ],
+  "signing_service": [
+   "signing_service"
+  ],
+  "sla_config": [
+   "sla_config"
+  ],
+  "sla_config_service": [
+   "sla_config_service"
+  ],
+  "sla_engine": [
+   "sla_engine"
+  ],
+  "sla_orchestration": [
+   "sla_orchestration"
+  ],
+  "sla_orchestrator": [
+   "sla_orchestrator"
+  ],
+  "sla_reporting": [
+   "sla_reporting"
+  ],
+  "sla_service": [
+   "sla_service"
+  ],
+  "slack": [
+   "slack"
+  ],
+  "slack_admin": [
+   "slack_admin"
+  ],
+  "slack_app": [
+   "slack_app",
+   "slack_apps"
+  ],
+  "slack_automation": [
+   "slack_automation"
+  ],
+  "slack_bot": [
+   "slack_bot",
+   "slack_bots"
+  ],
+  "slack_bot_provisioner": [
+   "slack_bot_provisioner"
+  ],
+  "slack_bridge": [
+   "slack_bridge"
+  ],
+  "slack_integration": [
+   "slack_integration",
+   "slack_integrations"
+  ],
+  "slack_provisioner": [
+   "slack_provisioner"
+  ],
+  "slack_provisioning": [
+   "slack_provisioning"
+  ],
+  "slo": [
+   "slo"
+  ],
+  "slo_evaluator": [
+   "slo_evaluator"
+  ],
+  "slo_reporter": [
+   "slo_reporter"
+  ],
+  "slo_tooling": [
+   "slo_tooling"
+  ],
+  "slo_toolkit": [
+   "slo_toolkit"
+  ],
+  "smart_router": [
+   "smart_router"
+  ],
+  "smb": [
+   "smb"
+  ],
+  "smsts_sccm_task_sequence": [
+   "smsts_sccm_task_sequence"
+  ],
+  "snapshot_scheduler": [
+   "snapshot_scheduler"
+  ],
+  "snapshotter": [
+   "snapshotter"
+  ],
+  "sqs_handoff": [
+   "sqs_handoff"
+  ],
+  "sre": [
+   "sre"
+  ],
+  "sre_tools": [
+   "sre_tools"
+  ],
+  "sse": [
+   "sse"
+  ],
+  "sse_gateway": [
+   "sse_gateway"
+  ],
+  "sse_handler": [
+   "sse_handler"
+  ],
+  "sse_proxy": [
+   "sse_proxy"
+  ],
+  "sse_resume": [
+   "sse_resume"
+  ],
+  "sse_runtime": [
+   "sse_runtime"
+  ],
+  "sse_service": [
+   "sse_service"
+  ],
+  "sse_streamer": [
+   "sse_streamer"
+  ],
+  "sse_streaming": [
+   "sse_streaming",
+   "streaming_sse"
+  ],
+  "ssh": [
+   "ssh"
+  ],
+  "ssh_agent": [
+   "ssh_agent"
+  ],
+  "ssh_bastion": [
+   "ssh_bastion"
+  ],
+  "ssh_cert_rotation": [
+   "ssh_cert_rotation"
+  ],
+  "ssh_cert_service": [
+   "ssh_cert_service"
+  ],
+  "ssh_gateway": [
+   "ssh_gateway"
+  ],
+  "ssh_provisioner": [
+   "ssh_provisioner"
+  ],
+  "sso": [
+   "sso"
+  ],
+  "sso_agent": [
+   "sso_agent"
+  ],
+  "sso_bridge": [
+   "sso_bridge"
+  ],
+  "sso_connector": [
+   "sso_connector"
+  ],
+  "sso_gateway": [
+   "sso_gateway"
+  ],
+  "sso_proxy": [
+   "sso_proxy"
+  ],
+  "sso_saml": [
+   "sso_saml"
+  ],
+  "sso_scim": [
+   "sso_scim"
+  ],
+  "ssourl_fetcher": [
+   "ssourl_fetcher"
+  ],
+  "staging": [
+   "staging"
+  ],
+  "staging_provisioner": [
+   "staging_provisioner"
+  ],
+  "status_page": [
+   "status_page",
+   "statuspage"
+  ],
+  "storage": [
+   "storage"
+  ],
+  "storage_delivery": [
+   "storage_delivery"
+  ],
+  "storage_driver": [
+   "storage_driver"
+  ],
+  "storage_io": [
+   "storage_io"
+  ],
+  "storage_proxy": [
+   "storage_proxy"
+  ],
+  "storage_service": [
+   "storage_service"
+  ],
+  "storage_shard_router": [
+   "storage_shard_router"
+  ],
+  "storage_snapshotter": [
+   "storage_snapshotter"
+  ],
+  "storage_transform": [
+   "storage_transform"
+  ],
+  "stream_handler": [
+   "stream_handler"
+  ],
+  "stream_proxy": [
+   "stream_proxy"
+  ],
+  "streaming": [
+   "streaming",
+   "streaming_proxy"
+  ],
+  "streaming_api": [
+   "streaming_api"
+  ],
+  "streaming_client": [
+   "streaming_client"
+  ],
+  "streaming_decoder": [
+   "streaming_decoder"
+  ],
+  "streaming_export": [
+   "streaming_export"
+  ],
+  "streaming_gateway": [
+   "streaming_gateway"
+  ],
+  "streaming_ingest": [
+   "streaming_ingest"
+  ],
+  "streaming_layer": [
+   "streaming_layer"
+  ],
+  "streaming_multiplexer": [
+   "streaming_multiplexer"
+  ],
+  "streaming_protocol": [
+   "streaming_protocol"
+  ],
+  "streaming_resume": [
+   "streaming_resume"
+  ],
+  "streaming_router": [
+   "streaming_router"
+  ],
+  "streaming_runtime": [
+   "streaming_runtime"
+  ],
+  "streaming_sdk": [
+   "streaming_sdk"
+  ],
+  "streaming_service": [
+   "streaming_service"
+  ],
+  "streaming_subsystem": [
+   "streaming_subsystem"
+  ],
+  "streaming_websocket": [
+   "streaming_websocket"
+  ],
+  "structured_output": [
+   "structured_output"
+  ],
+  "structured_output_parser": [
+   "structured_output_parser"
+  ],
+  "structured_parser": [
+   "structured_parser"
+  ],
+  "sts_broker": [
+   "sts_broker"
+  ],
+  "sts_provisioner": [
+   "sts_provisioner"
+  ],
+  "support": [
+   "support"
+  ],
+  "support_console": [
+   "support_console"
+  ],
+  "support_frontend": [
+   "support_frontend"
+  ],
+  "support_insights": [
+   "support_insights"
+  ],
+  "support_ops": [
+   "support_ops"
+  ],
+  "support_orchestrator": [
+   "support_orchestrator"
+  ],
+  "support_portal": [
+   "support_portal"
+  ],
+  "support_process": [
+   "support_process"
+  ],
+  "support_tooling": [
+   "support_tooling"
+  ],
+  "support_tools": [
+   "support_tool",
+   "support_tools"
+  ],
+  "support_ui": [
+   "support_ui"
+  ],
+  "svc_provisioner": [
+   "svc_provisioner"
+  ],
+  "svc_token_rotator": [
+   "svc_token_rotator"
+  ],
+  "switching": [
+   "switching"
+  ],
+  "sync_service": [
+   "sync_service"
+  ],
+  "syncer_job": [
+   "syncer_job"
+  ],
+  "syslog_forwarder": [
+   "syslog_forwarder"
+  ],
+  "syslog_proxy": [
+   "syslog_proxy"
+  ],
+  "systemd": [
+   "systemd"
+  ],
+  "tag_normalization": [
+   "tag_normalization"
+  ],
+  "tag_normalizer": [
+   "tag_normalizer"
+  ],
+  "tag_service": [
+   "tag_service"
+  ],
+  "tagging": [
+   "tagging"
+  ],
+  "tasksequence": [
+   "tasksequence"
+  ],
+  "tax": [
+   "tax"
+  ],
+  "tax_compliance": [
+   "tax_compliance"
+  ],
+  "tax_engine": [
+   "tax_engine"
+  ],
+  "telemetry": [
+   "telemetry"
+  ],
+  "telemetry_adapter": [
+   "telemetry_adapter"
+  ],
+  "telemetry_agent": [
+   "telemetry_agent"
+  ],
+  "telemetry_analytics": [
+   "telemetry_analytics"
+  ],
+  "telemetry_gateway": [
+   "telemetry_gateway"
+  ],
+  "telemetry_ingestion": [
+   "telemetry_ingestion"
+  ],
+  "telemetry_pipeline": [
+   "telemetry_pipeline"
+  ],
+  "template_compiler": [
+   "template_compiler"
+  ],
+  "template_evaluator": [
+   "template_evaluator"
+  ],
+  "template_importer": [
+   "template_importer"
+  ],
+  "template_indexer": [
+   "template_indexer"
+  ],
+  "template_registry": [
+   "template_registry"
+  ],
+  "template_service": [
+   "template_service",
+   "templates_service"
+  ],
+  "template_store": [
+   "template_store"
+  ],
+  "templates": [
+   "templates"
+  ],
+  "templating_engine": [
+   "templating_engine"
+  ],
+  "templating_service": [
+   "templating_service"
+  ],
+  "tenant_config": [
+   "tenant_config"
+  ],
+  "tenant_migration": [
+   "tenant_migration"
+  ],
+  "tenant_profiles": [
+   "tenant_profiles"
+  ],
+  "tenant_resolution": [
+   "tenant_resolution"
+  ],
+  "tenant_routing": [
+   "tenant_routing"
+  ],
+  "tenant_service": [
+   "tenant_service"
+  ],
+  "terraform": [
+   "terraform"
+  ],
+  "terraform_modules": [
+   "terraform_modules"
+  ],
+  "terraform_runner": [
+   "terraform_runner"
+  ],
+  "threadpool": [
+   "threadpool"
+  ],
+  "throttler": [
+   "throttler"
+  ],
+  "time_series_aggregation": [
+   "time_series_aggregation"
+  ],
+  "time_series_indexer": [
+   "time_series_indexer"
+  ],
+  "time_series_ingest": [
+   "time_series_ingest"
+  ],
+  "time_series_query": [
+   "time_series_query"
+  ],
+  "time_sync": [
+   "time_sync"
+  ],
+  "timeseries_store": [
+   "timeseries_store"
+  ],
+  "timezone_service": [
+   "timezone_service"
+  ],
+  "timezone_utils": [
+   "timezone_utils"
+  ],
+  "tls": [
+   "tls"
+  ],
+  "tls_proxy": [
+   "tls_proxy"
+  ],
+  "tls_rotation": [
+   "tls_rotation"
+  ],
+  "tls_termination": [
+   "tls_termination"
+  ],
+  "tls_terminator": [
+   "tls_terminator"
+  ],
+  "token_exchange": [
+   "token_exchange"
+  ],
+  "token_introspection": [
+   "token_introspection"
+  ],
+  "token_metering": [
+   "token_metering"
+  ],
+  "token_service": [
+   "token_service"
+  ],
+  "token_store": [
+   "token_store"
+  ],
+  "token_translator": [
+   "token_translator"
+  ],
+  "tokenizer": [
+   "tokenizer"
+  ],
+  "tokenizer_service": [
+   "tokenizer_service"
+  ],
+  "tool_calling": [
+   "tool_calling"
+  ],
+  "tool_invoke_metering": [
+   "tool_invoke_metering"
+  ],
+  "tool_proxy": [
+   "tool_proxy"
+  ],
+  "tool_validation_service": [
+   "tool_validation_service"
+  ],
+  "toolcall_proxy": [
+   "toolcall_proxy"
+  ],
+  "tooling": [
+   "tooling"
+  ],
+  "tooling_api": [
+   "tooling_api"
+  ],
+  "tooling_backend": [
+   "tooling_backend"
+  ],
+  "tpm": [
+   "tpm"
+  ],
+  "trace_exporter": [
+   "trace_exporter"
+  ],
+  "trace_indexer": [
+   "trace_indexer"
+  ],
+  "trace_ingest": [
+   "trace_ingest"
+  ],
+  "trace_linker": [
+   "trace_linker"
+  ],
+  "trace_linking": [
+   "trace_linking"
+  ],
+  "tracehook": [
+   "trace_hook",
+   "tracehook",
+   "tracehooks"
+  ],
+  "tracehook_proxy": [
+   "tracehook_proxy"
+  ],
+  "tracing": [
+   "tracing"
+  ],
+  "tracing_hooks": [
+   "tracing_hook",
+   "tracing_hooks"
+  ],
+  "tracing_service": [
+   "tracing_service"
+  ],
+  "traffic_director": [
+   "traffic_director"
+  ],
+  "traffic_router": [
+   "traffic_router"
+  ],
+  "transform_service": [
+   "transform_service"
+  ],
+  "transit_gateway": [
+   "transit_gateway"
+  ],
+  "treasury": [
+   "treasury"
+  ],
+  "ts_orchestrator": [
+   "ts_orchestrator"
+  ],
+  "ts_sdk": [
+   "ts_sdk"
+  ],
+  "ubuntu": [
+   "ubuntu"
+  ],
+  "udev": [
+   "udev"
+  ],
+  "uefi": [
+   "uefi"
+  ],
+  "ui": [
+   "ui"
+  ],
+  "ui_bulk_upload": [
+   "ui_bulk_upload"
+  ],
+  "upgrade_rollback": [
+   "upgrade_rollback"
+  ],
+  "upload_service": [
+   "upload_service",
+   "uploads_service"
+  ],
+  "usage_aggregation": [
+   "usage_aggregation"
+  ],
+  "usage_aggregator": [
+   "usage_aggregator"
+  ],
+  "usage_analytics": [
+   "usage_analytics"
+  ],
+  "usage_api": [
+   "usage_api"
+  ],
+  "usage_attribution": [
+   "usage_attribution"
+  ],
+  "usage_collector": [
+   "usage_collector"
+  ],
+  "usage_export": [
+   "usage_export"
+  ],
+  "usage_indexer": [
+   "usage_indexer"
+  ],
+  "usage_ingest": [
+   "usage_ingest"
+  ],
+  "usage_metering": [
+   "usage_metering"
+  ],
+  "usage_pipeline": [
+   "usage_pipeline"
+  ],
+  "usage_postback": [
+   "usage_postback"
+  ],
+  "usage_postback_processor": [
+   "usage_postback_processor"
+  ],
+  "usage_processor": [
+   "usage_processor"
+  ],
+  "usage_rollups": [
+   "usage_rollup",
+   "usage_rollups"
+  ],
+  "usb_c_dock": [
+   "usb_c_dock"
+  ],
+  "usb_controller": [
+   "usb_controller"
+  ],
+  "usb_dock": [
+   "usb_dock"
+  ],
+  "usb_drivers": [
+   "usb_drivers"
+  ],
+  "usb_stack": [
+   "usb_stack"
+  ],
+  "user_provisioning": [
+   "user_provisioning"
+  ],
+  "validation_gates": [
+   "validation_gates"
+  ],
+  "validation_service": [
+   "validation_service"
+  ],
+  "validator_service": [
+   "validator_service"
+  ],
+  "vault": [
+   "vault"
+  ],
+  "vault_csi_driver": [
+   "vault_csi_driver"
+  ],
+  "vault_escrow": [
+   "vault_escrow"
+  ],
+  "vault_integration": [
+   "vault_integration"
+  ],
+  "vault_sync": [
+   "vault_sync"
+  ],
+  "vault_transit": [
+   "vault_transit"
+  ],
+  "vector_index": [
+   "vector_index"
+  ],
+  "vendor_coordination": [
+   "vendor_coordination"
+  ],
+  "vendor_integrations": [
+   "vendor_integrations"
+  ],
+  "vendor_keys": [
+   "vendor_keys"
+  ],
+  "vendor_ledger": [
+   "vendor_ledger"
+  ],
+  "vendor_management": [
+   "vendor_management"
+  ],
+  "vendor_masterdata": [
+   "vendor_masterdata"
+  ],
+  "vendor_mgmt": [
+   "vendor_mgmt"
+  ],
+  "vendor_onboarding": [
+   "vendor_onboarding"
+  ],
+  "vendor_ops": [
+   "vendor_ops"
+  ],
+  "vendor_portal": [
+   "vendor_portal"
+  ],
+  "vendor_relations": [
+   "vendor_relations"
+  ],
+  "vendor_supplies": [
+   "vendor_supplies"
+  ],
+  "vpc": [
+   "vpc"
+  ],
+  "vpc_egress": [
+   "vpc_egress"
+  ],
+  "vpc_endpoint": [
+   "vpc_endpoint",
+   "vpc_endpoints"
+  ],
+  "vpc_networking": [
+   "vpc_networking"
+  ],
+  "vpc_peering": [
+   "vpc_peering"
+  ],
+  "vpc_proxy": [
+   "vpc_proxy"
+  ],
+  "vpc_routing": [
+   "vpc_routing"
+  ],
+  "vpce": [
+   "vpce"
+  ],
+  "vpcflowlogs": [
+   "vpcflowlogs"
+  ],
+  "vpn": [
+   "vpn"
+  ],
+  "vpn_agent": [
+   "vpn_agent"
+  ],
+  "vpn_client": [
+   "vpn_client"
+  ],
+  "vpn_gateway": [
+   "vpn_gateway"
+  ],
+  "vpn_peering": [
+   "vpn_peering"
+  ],
+  "waf": [
+   "waf"
+  ],
+  "watchdog": [
+   "watchdog"
+  ],
+  "wdac": [
+   "wdac"
+  ],
+  "web_frontend": [
+   "web_frontend"
+  ],
+  "web_infra": [
+   "web_infra"
+  ],
+  "webhook_adapter": [
+   "webhook_adapter"
+  ],
+  "webhook_bridge": [
+   "webhook_bridge"
+  ],
+  "webhook_callbacks": [
+   "webhook_callbacks"
+  ],
+  "webhook_delivery": [
+   "webhook_delivery"
+  ],
+  "webhook_dispatcher": [
+   "webhook_dispatcher"
+  ],
+  "webhook_export": [
+   "webhook_export"
+  ],
+  "webhook_forwarder": [
+   "webhook_forwarder"
+  ],
+  "webhook_gateway": [
+   "webhook_gateway"
+  ],
+  "webhook_handler": [
+   "webhook_handler"
+  ],
+  "webhook_ingest": [
+   "webhook_ingest"
+  ],
+  "webhook_ingress": [
+   "webhook_ingress"
+  ],
+  "webhook_orchestrator": [
+   "webhook_orchestrator"
+  ],
+  "webhook_proxy": [
+   "webhook_proxy"
+  ],
+  "webhook_relay": [
+   "webhook_relay"
+  ],
+  "webhook_router": [
+   "webhook_router"
+  ],
+  "webhook_service": [
+   "webhook_service"
+  ],
+  "webhook_subscriber": [
+   "webhook_subscriber"
+  ],
+  "webhook_worker": [
+   "webhook_worker"
+  ],
+  "webhooks": [
+   "webhook",
+   "webhooks"
+  ],
+  "websocket": [
+   "websocket",
+   "websockets"
+  ],
+  "websocket_gateway": [
+   "websocket_gateway"
+  ],
+  "websocket_handler": [
+   "websocket_handler"
+  ],
+  "websocket_proxy": [
+   "websocket_proxy"
+  ],
+  "wifi": [
+   "wifi"
+  ],
+  "wifi_auth": [
+   "wifi_auth"
+  ],
+  "wifi_controller": [
+   "wifi_controller"
+  ],
+  "wifi_driver": [
+   "wifi_driver"
+  ],
+  "wifi_infra": [
+   "wifi_infra"
+  ],
+  "wifi_infrastructure": [
+   "wifi_infrastructure"
+  ],
+  "wifi_network": [
+   "wifi_network"
+  ],
+  "windows": [
+   "windows"
+  ],
+  "windows_client": [
+   "windows_client"
+  ],
+  "windows_hello": [
+   "windows_hello"
+  ],
+  "windows_networking": [
+   "windows_networking"
+  ],
+  "windows_provisioning": [
+   "windows_provisioning"
+  ],
+  "windows_update": [
+   "windows_update"
+  ],
+  "wireguard": [
+   "wireguard"
+  ],
+  "wireguard_agent": [
+   "wireguard_agent"
+  ],
+  "wireguard_client": [
+   "wireguard_client"
+  ],
+  "wireless": [
+   "wireless"
+  ],
+  "wireless_controller": [
+   "wireless_controller"
+  ],
+  "workload_identity": [
+   "workload_identity"
+  ],
+  "workload_identity_federation": [
+   "workload_identity_federation"
+  ],
+  "workplace": [
+   "workplace"
+  ],
+  "workplace_it": [
+   "workplace_it"
+  ],
+  "workspace": [
+   "workspace"
+  ],
+  "workspace_admin": [
+   "workspace_admin"
+  ],
+  "workspace_ops": [
+   "workspace_ops"
+  ],
+  "workstation_provisioning": [
+   "workstation_provisioning"
+  ],
+  "ws_proxy": [
+   "ws_proxy"
+  ],
+  "wsl": [
+   "wsl"
+  ],
+  "zero_trust_agent": [
+   "zero_trust_agent"
+  ]
+ },
+ "customers": {
   "latticehealth": [
    "Lattice Health",
    "LatticeHealth"
@@ -6735,17 +14555,8 @@
   "clearpathbank": [
    "ClearPath Bank"
   ],
-  "internalinvestigation": [
-   "internal-investigation"
-  ],
   "curahealth": [
    "CuraHealth"
-  ],
-  "internalfinance": [
-   "internal-finance"
-  ],
-  "redwoodinternal": [
-   "Redwood Internal"
   ],
   "acadiahealthai": [
    "AcadiaHealth AI"
@@ -7069,9 +14880,6 @@
   ],
   "optisoft": [
    "OptiSoft"
-  ],
-  "internalonly": [
-   "internal-only"
   ],
   "streamscale": [
    "StreamScale Inc."

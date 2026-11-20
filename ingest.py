@@ -27,18 +27,16 @@ def main():
     with open("vocab.json", "w", encoding="utf-8") as fh:
         json.dump(vocab, fh, indent=1)          # shared with guardrail.py
 
-    seen, ids, docs, metas = set(), [], [], []
-    for t in tickets:
-        i, text, md = to_record(t, vocab)
-        if i in seen:                            # corpus contains 1 duplicated dsid
-            continue
-        seen.add(i); ids.append(i); docs.append(text); metas.append(md)
+    ids, docs, metas = zip(*(to_record(t, vocab) for t in tickets))
 
+    # Rebuild from scratch so no metadata key from an older schema survives.
     client = chromadb.PersistentClient(path=a.db)
-    col = client.get_or_create_collection(a.collection, metadata={"hnsw:space": "cosine"})
+    if a.collection in [c.name for c in client.list_collections()]:
+        client.delete_collection(a.collection)
+    col = client.create_collection(a.collection, metadata={"hnsw:space": "cosine"})
     for k in range(0, len(ids), a.batch):
-        col.upsert(ids=ids[k:k + a.batch], documents=docs[k:k + a.batch],
-                   metadatas=metas[k:k + a.batch])
+        col.upsert(ids=list(ids[k:k + a.batch]), documents=list(docs[k:k + a.batch]),
+                   metadatas=list(metas[k:k + a.batch]))
         print(f"upserted {min(k + a.batch, len(ids))}/{len(ids)}")
     print("collection count:", col.count())
 

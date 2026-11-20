@@ -89,11 +89,8 @@ TIER_PATTERNS = [(r"\bdedicated[\s\-](?:tier|customers?|plan)\b", "dedicated"),
 # Fields whose positive mention becomes a hard INCLUDE filter. Components are deliberately
 # left out: words like "streaming" or "billing" usually describe the topic, not a filter.
 INCLUDE_FIELDS = {"customer", "severity", "priority", "status", "region", "customer_tier"}
-FLAG_FIELDS = {"region": "region__", "component": "comp__"}
-# Vendor and internal labels stored in customer_company. In a prompt they name infrastructure
-# or a team ("redwood-inference infrastructure", "internal-only"), never a customer to filter on.
-NON_CUSTOMER_KEYS = {"redwoodinference", "redwoodinternal", "internalonly", "internalfinance",
-                     "internalinvestigation"}
+# Guardrail field -> list-valued metadata key, filtered with $contains / $not_contains.
+LIST_FIELDS = {"region": "regions", "component": "components"}
 
 
 @dataclass
@@ -142,8 +139,6 @@ class Guardrail:
     def _compile(vocab):
         pats = []
         for key, forms in vocab["customers"].items():
-            if key in NON_CUSTOMER_KEYS:
-                continue
             for f in set(forms) | {key}:
                 core = re.sub(r"[\s,]*\b(inc|llc|ltd|corp|co)\b\.?|\(.*?\)", "", f, flags=re.I).strip()
                 if len(core) < 4:
@@ -156,9 +151,11 @@ class Guardrail:
         for r in vocab["regions"]:
             a, b = r.split("-")
             pats.append((re.compile(rf"\b{a}[\s\-]?{b}(?:[\s\-]?\d)?\b", re.I), "region", r))
-        for c in vocab["components"]:
-            body = r"[\s\-_]?".join(map(re.escape, c.split("_")))
-            pats.append((re.compile(rf"\b{body}\b", re.I), "component", c))
+        forms = vocab.get("component_forms") or {c: [c] for c in vocab["components"]}
+        for c, spellings in forms.items():
+            for f in spellings:
+                body = r"[\s\-_]?".join(map(re.escape, f.split("_")))
+                pats.append((re.compile(rf"\b{body}s?\b", re.I), "component", c))
         for p, fld, fmt in LEVEL_PATTERNS:
             pats.append((re.compile(p, re.I), fld, fmt))
         for p, v in ENV_PATTERNS:
@@ -175,8 +172,9 @@ class Guardrail:
             for m in rx.finditer(text):
                 v = val.format(m.group(1)) if "{}" in val else val
                 found.append(Mention(m.start(), m.end(), fld, v, m.group(0)))
-        # keep longest non-overlapping mentions
-        found.sort(key=lambda m: (-(m.end - m.start), m.start))
+        # keep longest non-overlapping mentions; on an exact tie ("staging" is an environment
+        # and a component) the other field wins, since components describe the topic
+        found.sort(key=lambda m: (-(m.end - m.start), m.start, m.field == "component"))
         kept = []
         for m in found:
             if all(m.end <= k.start or m.start >= k.end for k in kept):
@@ -405,18 +403,18 @@ class Guardrail:
     # ---------------- 3. translation layer ----------------
     @staticmethod
     def to_where(exclude: dict, include: dict) -> dict | None:
+        # One clause per field, ANDed together. Several included values of one field are ORed.
         clauses = []
         for fld, vals in sorted(exclude.items()):
-            if fld not in FLAG_FIELDS and include.get(fld):
+            if fld not in LIST_FIELDS and include.get(fld):
                 continue  # an $eq/$in on the same field already rules these values out
-            if fld in FLAG_FIELDS:
-                for v in vals:
-                    clauses.append({f"{FLAG_FIELDS[fld]}{v.replace('-', '_')}": {"$eq": False}})
+            if fld in LIST_FIELDS:
+                clauses.extend({LIST_FIELDS[fld]: {"$not_contains": v}} for v in vals)
             else:
                 clauses.append({fld: {"$ne": vals[0]}} if len(vals) == 1 else {fld: {"$nin": vals}})
         for fld, vals in sorted(include.items()):
-            if fld in FLAG_FIELDS:
-                ors = [{f"{FLAG_FIELDS[fld]}{v.replace('-', '_')}": {"$eq": True}} for v in vals]
+            if fld in LIST_FIELDS:
+                ors = [{LIST_FIELDS[fld]: {"$contains": v}} for v in vals]
                 clauses.append(ors[0] if len(ors) == 1 else {"$or": ors})
             else:
                 clauses.append({fld: {"$eq": vals[0]}} if len(vals) == 1 else {fld: {"$in": vals}})

@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 from smolagents import LiteLLMModel
 
 from agent import COLLECTION_NAME, GUARDRAIL_ENGINES, MODEL_ID, ROOT, build_agent
-from guardrail import Guardrail
+from guardrail import LIST_FIELDS, Guardrail
 
 
 class RecordingCollection:
@@ -43,33 +43,16 @@ class RecordingCollection:
         return response
 
 
-def _matches_constraints(metadata, excludes, includes):
-    for field, values in excludes.items():
-        if field == "region":
-            if any(
-                metadata.get(f"region__{value.replace('-', '_')}") is True
-                for value in values
-            ):
-                return False
-        elif field == "component":
-            if any(metadata.get(f"comp__{value}") is True for value in values):
-                return False
-        elif metadata.get(field) in values:
-            return False
+def _stored_values(metadata, field):
+    if field in LIST_FIELDS:
+        return set(metadata.get(LIST_FIELDS[field], []))
+    return {metadata.get(field)}
 
-    for field, values in includes.items():
-        if field == "region":
-            if not any(
-                metadata.get(f"region__{value.replace('-', '_')}") is True
-                for value in values
-            ):
-                return False
-        elif field == "component":
-            if not any(metadata.get(f"comp__{value}") is True for value in values):
-                return False
-        elif metadata.get(field) not in values:
-            return False
-    return True
+
+def _matches_constraints(metadata, excludes, includes):
+    if any(_stored_values(metadata, f) & set(v) for f, v in excludes.items()):
+        return False
+    return all(_stored_values(metadata, f) & set(v) for f, v in includes.items())
 
 
 def measure_retrievals(retrievals, expected_exclude, expected_include):
