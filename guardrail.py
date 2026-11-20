@@ -71,10 +71,11 @@ CONNECTORS = {
 }
 TERMINATORS = {"but", "only", "just", ".", ";", "?", "!", ":", "while", "whereas", "then", "instead"}
 
+# "s?" accepts plurals: "sev1s", "P0s", "priority-2s".
 LEVEL_PATTERNS = [
-    (r"\bsev(?:erity)?[\s\-]?([0-4])\b", "severity", "sev{}"),
-    (r"\bp([0-4])\b", "priority", "p{}"),
-    (r"\bpriority[\s\-]?([0-4])\b", "priority", "p{}"),
+    (r"\bsev(?:erity)?[\s\-]?([0-4])s?\b", "severity", "sev{}"),
+    (r"\bp([0-4])s?\b", "priority", "p{}"),
+    (r"\bpriority[\s\-]?([0-4])s?\b", "priority", "p{}"),
 ]
 ENV_PATTERNS = [(r"\b(?:prod|production)\b", "prod"), (r"\b(?:staging|stage|pre-?prod)\b", "staging"),
                 (r"\b(?:dev|development|sandbox)\b", "dev")]
@@ -89,6 +90,10 @@ TIER_PATTERNS = [(r"\bdedicated[\s\-](?:tier|customers?|plan)\b", "dedicated"),
 # left out: words like "streaming" or "billing" usually describe the topic, not a filter.
 INCLUDE_FIELDS = {"customer", "severity", "priority", "status", "region", "customer_tier"}
 FLAG_FIELDS = {"region": "region__", "component": "comp__"}
+# Vendor and internal labels stored in customer_company. In a prompt they name infrastructure
+# or a team ("redwood-inference infrastructure", "internal-only"), never a customer to filter on.
+NON_CUSTOMER_KEYS = {"redwoodinference", "redwoodinternal", "internalonly", "internalfinance",
+                     "internalinvestigation"}
 
 
 @dataclass
@@ -137,6 +142,8 @@ class Guardrail:
     def _compile(vocab):
         pats = []
         for key, forms in vocab["customers"].items():
+            if key in NON_CUSTOMER_KEYS:
+                continue
             for f in set(forms) | {key}:
                 core = re.sub(r"[\s,]*\b(inc|llc|ltd|corp|co)\b\.?|\(.*?\)", "", f, flags=re.I).strip()
                 if len(core) < 4:

@@ -1,5 +1,20 @@
 # Change Log
 
+## 2026-11-20: Plural levels and non-customer stop-list
+
+Notes: `SESSION_NOTES.txt` section 12.
+
+- `guardrail.py`: "sev1s", "P0s" and "priority-2s" now link to severity and priority filters.
+  Before, a plural level set no filter (31 non-sev1 tickets let in on one db_impact prompt).
+- `guardrail.py`: `NON_CUSTOMER_KEYS` stops redwoodinference, redwoodinternal, internalonly,
+  internalfinance and internalinvestigation from linking as customers. "redwood-inference
+  infrastructure" had added a customer include that matched 0 sev1 tickets.
+- `test_guardrail.py` (4 tests) and probe rows p12-p16 in `test_queries.jsonl`.
+
+Verification: rules runeval 76/76, 0 leaks; strictness probe unchanged (2/24); 0/96 false
+exclusions on the Jira-only and info_not_found benchmark questions, before and after. spaCy
+not measured: blocked by Windows Application Control on this machine.
+
 ## 2026-11-17: Customer-key fix and database rebuild
 
 Full investigation notes: `SESSION_NOTES.txt`.

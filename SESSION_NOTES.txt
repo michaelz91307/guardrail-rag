@@ -232,3 +232,52 @@ Plan (not started):
 4. Add the 30 probe prompts to the probe split in test_queries.jsonl, then rerun runeval
    (71 + 30) and the probe after each change, so tightening and loosening are checked
    against the same prompts.
+
+12. PLURAL LEVELS AND NON-CUSTOMER STOP-LIST (2026-11-20)
+Evidence: verify-artifacts/2026-11-20-plural-stoplist/ (*-before.txt and *-after.txt for each check,
+  bench_questions.py, redwood_impact.py).
+Commits: eabb7cb failing tests; FIX_COMMIT fix plus these notes.
+What changed (guardrail.py):
+- LEVEL_PATTERNS accept a trailing "s": "sev1s", "P0s", "priority-2s". Before, the \b after the
+  digit failed on the "s", so a plural level linked nothing and set no filter.
+- NON_CUSTOMER_KEYS: redwoodinference, redwoodinternal, internalonly, internalfinance and
+  internalinvestigation are no longer compiled into customer patterns. They are vendor and team
+  labels stored in customer_company (6 tickets in all). In a prompt they describe infrastructure
+  or scope, so linking them added a hard customer include.
+  "sev1 incidents on redwood-inference infrastructure excluding BrightCart" became
+  customer=redwoodinference AND sev1, a pool of 0 tickets. Now customer!=brightcart AND sev1,
+  a pool of 4,158 (redwood-impact.txt).
+Tests added: test_guardrail.py (4 tests, real vocab.json) and gold rows p12-p16 in
+  test_queries.jsonl. All 4 tests and p12-p16 failed before the fix and pass after it.
+New script: bench_questions.py runs the rules guardrail offline on the 60 Jira-only questions
+  in questions.jsonl, the 16 Jira-only metadata questions in extra_questions.jsonl and the 20
+  info_not_found questions. It lists every non-empty exclude (none of these questions asks for
+  one) and checks each expected doc passes the where filter in jira_tickets_v2.
+  Rerun: ai-guardrail/Scripts/python.exe -I <evidence folder>/bench_questions.py . [out.jsonl]
+Before / after (rules engine):
+  check                                   before                        after
+  runeval, 71 old rows                    71/71 exact, 0 leaks          71/71 exact, 0 leaks
+  runeval, 76 rows (with p12-p16)         75/76 exact, 72/76 include    76/76 exact, 76/76 include
+  runeval TF-IDF top-10 violations        0/550 (55 queries)            0/570 (57 queries)
+  strictness probe                        2/24 false excl, 0/6 missed   2/24, 0/6 (same prompts)
+  db_impact, "...BrightCart sev1s"        1 removed, 31 unwanted in     1 removed, 0 unwanted in
+  db_impact, "...resolved quickly"        6 removed, 0 unwanted in      unchanged
+  bench_questions.py (96 questions)       0/96 false excl               0/96 (output identical)
+  bench expected docs passing filter      16/16 metadata, 65/65 other   unchanged
+  unit tests (default)                    12 OK, 3 skipped              16 OK, 3 skipped
+  unit tests (RUN_CHROMADB_REAL_DATA=1)   5 fail (p12-p16)              5 OK
+The probe's two false exclusions are the negation-scope cases (plan items 2-3 in section 11).
+This change does not touch scoping. The sev1s prompt still drops 1 wanted ticket through the
+kvcache exclusion.
+New open issues:
+- spaCy no longer loads on this machine. Windows Application Control blocks its compiled DLL
+  (spacy/tokens/span_group). runeval --engine spacy, the spaCy half of the probe and db_impact,
+  and one unit test were not run, so spaCy numbers are unmeasured. The probe and db_impact
+  scripts now print SKIPPED for an engine that fails to load instead of crashing.
+- The 6 tickets under the stop-listed keys can no longer be selected or excluded by name.
+  The real-data exclusion test now reports them as not linkable (7, was 2).
+- The stop-list is a hand list. A rebuilt vocab.json with new vendor or team labels will link
+  them again. Better fix at ingest: schema.py could map these customer_company values to a
+  non-customer key so they never enter vocab["customers"].
+- Still open from section 11: items 1-4 (answer check, tighter negation, probe prompts in the
+  gold set).
