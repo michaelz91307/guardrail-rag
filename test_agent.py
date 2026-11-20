@@ -20,6 +20,13 @@ from guardrail import Guardrail
 from schema import build_vocab, to_record
 from test_support import DeterministicEmbeddingFunction, ticket
 
+TICKET_MD = {
+    "ticket_key": "SUP-1", "status": "in_progress", "severity": "sev1", "priority": "p1",
+    "customer": "acmeanalytics", "assignee": "Kai Patel", "reporter": "Sofia Alvarez",
+    "environment": "prod-us-east", "created_at": "2026-03-01", "updated_at": "2026-03-12",
+    "sla_due_at": "2026-03-12", "components": ["api_gateway", "kv_cache"],
+}
+
 
 class ScriptedModel:
     """Deterministic model responses for exercising the real ToolCallingAgent loop."""
@@ -95,7 +102,7 @@ class AgentGuardrailTest(unittest.TestCase):
     def test_agent_runs_without_guardrail_and_calls_retrieval_tool(self):
         collection = Mock()
         collection.count.return_value = 1
-        collection.query.return_value = {"documents": [["Ticket A"]], "metadatas": [[{"ticket_key": "SUP-1", "severity": "sev1", "customer": "acmeanalytics", "comp__api_gateway": True, "comp__kv_cache": False}]]}
+        collection.query.return_value = {"documents": [["Ticket A"]], "metadatas": [[TICKET_MD]]}
         model = ScriptedModel("sev1 tickets", "Found Ticket A.")
 
         answer = run_without_guardrail(
@@ -113,7 +120,7 @@ class AgentGuardrailTest(unittest.TestCase):
     def test_agent_runs_with_guardrail_and_calls_filtered_retrieval_tool(self):
         collection = Mock()
         collection.count.return_value = 1
-        collection.query.return_value = {"documents": [["Allowed ticket"]], "metadatas": [[{"ticket_key": "SUP-1", "severity": "sev1", "customer": "acmeanalytics", "comp__api_gateway": True, "comp__kv_cache": False}]]}
+        collection.query.return_value = {"documents": [["Allowed ticket"]], "metadatas": [[TICKET_MD]]}
         original_prompt = "Show incidents, excluding BrightCart"
         result = Guardrail(
             {"customers": {"brightcart": ["BrightCart Inc."]}, "regions": [], "components": []},
@@ -138,7 +145,7 @@ class AgentGuardrailTest(unittest.TestCase):
             ticket("nimbledocs-sev1", "NimbleDocs", "us-east", "Sev1", "api_gateway"),
             ticket("acme-sev1", "Acme Analytics", "us-east", "Sev1", "api_gateway"),
         ]
-        vocab = build_vocab(tickets, min_count=1)
+        vocab = build_vocab(tickets)
         try:
             guardrail = Guardrail(vocab, engine="spacy")
         except (ImportError, OSError) as error:
@@ -159,7 +166,7 @@ class AgentGuardrailTest(unittest.TestCase):
             ticket("brightcart-sev1", "BrightCart Inc.", "us-east", "Sev1", "api_gateway"),
             ticket("acme-sev1", "Acme Analytics", "us-east", "Sev1", "api_gateway"),
         ]
-        vocab = build_vocab(tickets, min_count=1)
+        vocab = build_vocab(tickets)
         result = Guardrail(vocab, engine="rules").process(
             "Show Sev1 incidents, excluding BrightCart"
         )
@@ -213,15 +220,17 @@ class AgentGuardrailTest(unittest.TestCase):
         where = {"customer": {"$ne": "brightcart"}}
         collection = Mock()
         collection.count.return_value = 1
-        collection.query.return_value = {"documents": [["Allowed ticket"]], "metadatas": [[{"ticket_key": "SUP-1", "severity": "sev1", "customer": "acmeanalytics", "comp__api_gateway": True, "comp__kv_cache": False}]]}
+        collection.query.return_value = {"documents": [["Allowed ticket"]], "metadatas": [[TICKET_MD]]}
         retrieval_tool = build_retrieval_tool(collection, where)
 
         result = retrieval_tool.forward(search_query="support ticket")
 
         self.assertEqual(
             result,
-            "[SUP-1 | severity: sev1 | customer: acmeanalytics | "
-            "components: api_gateway]\nAllowed ticket",
+            "[SUP-1 | status: in progress | severity: sev1 | priority: p1 | "
+            "customer: acmeanalytics | assignee: Kai Patel | reporter: Sofia Alvarez | "
+            "environment: prod-us-east | created: 2026-03-01 | updated: 2026-03-12 | "
+            "sla due: 2026-03-12 | components: api_gateway, kv_cache]\nAllowed ticket",
         )
         collection.query.assert_called_once_with(
             query_texts=["support ticket"],

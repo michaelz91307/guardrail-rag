@@ -20,11 +20,12 @@ from guardrail import Guardrail
 from schema import build_vocab, load_tickets, to_record
 from test_support import ticket
 
+LIST_FIELDS = {"region": "regions", "component": "components"}
 JIRA_DIR = Path(__file__).resolve().parent / "EnterpriseRAG-Bench" / "generated_data" / "sources" / "jira"
 
 
 def run_filtered_query(tickets, query):
-    vocab = build_vocab(tickets, min_count=1)
+    vocab = build_vocab(tickets)
     guardrail = Guardrail(vocab, engine="rules")
     result = guardrail.process(query)
     records = [to_record(item, vocab) for item in tickets]
@@ -84,7 +85,34 @@ class ChromaDBGuardrailTest(unittest.TestCase):
         self.assertEqual(result.include, {"region": ["eu-west", "us-east"]})
         self.assertCountEqual(ids, ["us-east", "eu-west", "multi-region"])
 
-    def test_component_exclusion_filters_component_flags(self):
+    def test_values_of_one_field_are_ored_and_different_fields_anded(self):
+        tickets = [
+            ticket("east-sev1", "Acme Analytics", "us-east", "Sev1", "api_gateway"),
+            ticket("west-sev1", "Acme Analytics", "eu-west", "Sev1", "api_gateway"),
+            ticket("east-sev2", "Acme Analytics", "us-east", "Sev2", "api_gateway"),
+            ticket("south-sev1", "Acme Analytics", "ap-south", "Sev1", "api_gateway"),
+        ]
+        result, ids = run_filtered_query(tickets, "Show Sev1 tickets in us-east or eu-west")
+
+        self.assertEqual(result.where, {"$and": [
+            {"$or": [{"regions": {"$contains": "eu-west"}}, {"regions": {"$contains": "us-east"}}]},
+            {"severity": {"$eq": "sev1"}},
+        ]})
+        self.assertCountEqual(ids, ["east-sev1", "west-sev1"])
+
+    def test_singular_mention_excludes_the_merged_plural_component(self):
+        tickets = [
+            ticket("hooks-1", "Acme Analytics", "us-east", "Sev1", "webhooks"),
+            ticket("hooks-2", "Acme Analytics", "us-east", "Sev1", "webhooks"),
+            ticket("hook", "Acme Analytics", "us-east", "Sev1", "webhook"),
+            ticket("api", "Acme Analytics", "us-east", "Sev1", "api_gateway"),
+        ]
+        result, ids = run_filtered_query(tickets, "Show incidents excluding the webhook component")
+
+        self.assertEqual(result.exclude, {"component": ["webhooks"]})
+        self.assertEqual(ids, ["api"])
+
+    def test_component_exclusion_filters_component_lists(self):
         tickets = [
             ticket("api-ticket", "Acme Analytics", "us-east", "Sev1", "api_gateway"),
             ticket("billing-ticket", "Acme Analytics", "us-east", "Sev1", "billing"),
@@ -171,28 +199,15 @@ class PersistentChromaDBQueryTest(unittest.TestCase):
 
     def _assert_matches_constraints(self, metadata, excludes, includes):
         for field, values in excludes.items():
-            if field == "region":
+            if field in LIST_FIELDS:
                 for value in values:
-                    self.assertIsNot(
-                        metadata.get(f"region__{value.replace('-', '_')}"),
-                        True,
-                    )
-            elif field == "component":
-                for value in values:
-                    self.assertIsNot(metadata.get(f"comp__{value}"), True)
+                    self.assertNotIn(value, metadata[LIST_FIELDS[field]])
             else:
                 self.assertNotIn(metadata.get(field), values)
 
         for field, values in includes.items():
-            if field == "region":
-                flags = [
-                    metadata.get(f"region__{value.replace('-', '_')}")
-                    for value in values
-                ]
-                self.assertIn(True, flags)
-            elif field == "component":
-                flags = [metadata.get(f"comp__{value}") for value in values]
-                self.assertIn(True, flags)
+            if field in LIST_FIELDS:
+                self.assertTrue(set(values) & set(metadata[LIST_FIELDS[field]]))
             else:
                 self.assertIn(metadata.get(field), values)
 

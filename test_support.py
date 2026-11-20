@@ -6,7 +6,7 @@ class DeterministicEmbeddingFunction:
         return self(input)
 
 
-def ticket(ticket_id, customer, region, severity, component):
+def ticket(ticket_id, customer, region, severity, component, **fields):
     return {
         "dataset_doc_uuid": ticket_id,
         "key": ticket_id,
@@ -18,8 +18,12 @@ def ticket(ticket_id, customer, region, severity, component):
         "customer_company": customer,
         "customer_tier": "Enterprise",
         "created_at": "2026-01-01",
+        "updated_at": "2026-01-02",
+        "assignee": "Kai Patel",
+        "reporter": "Sofia Alvarez",
         "affected_regions": region if isinstance(region, list) else [region],
-        "components": [component],
+        "components": component if isinstance(component, list) else [component],
         "summary": f"{component} incident",
         "description": "A test incident.",
+        **fields,
     }
