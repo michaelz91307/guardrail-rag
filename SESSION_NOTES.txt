@@ -545,3 +545,67 @@ New open issues:
 - R2 leaves 92 kept pages that mention an excluded customer in lowercase or in an identifier.
 - GitHub: one SOURCES entry with its cite form and customer rule.
 - Section 11 items 10 (chunking) and 11 (Confluence) are done.
+
+17. INDEPENDENT REVIEW, STATUS WORDS, READ_DOCUMENT (2026-11-21)
+Evidence: verify-artifacts/2026-11-21-review-fixes/ (REPORT.md; PLAN.md holds the approved plan).
+Rerun all checks: sh verify-artifacts/2026-11-21-review-fixes/run_checks.sh <label>
+Live evaluation: sh verify-artifacts/2026-11-21-review-fixes/live/run_live.sh
+Mutation check: python verify-artifacts/2026-11-21-review-fixes/mutate.py .
+Commits: 59cb00e failing tests; a3bb134 implementation; d9f2869 failing test (shared Jira keys);
+  f9346a6 its fix; then the docs commit.
+What changed and why:
+- Review: 3 reviewers (Sonnet, Opus, session model; pstack interrogate) of efd9bfc..9af1b47.
+  Every finding was rerun on 9af1b47 before it was accepted. 7 bugs, all fixed test first:
+  - A page noun after a list connector ended the exclusion list ("kvcache and runbooks"
+    excluded only kv_cache). Regression from Step 4. It now ends a phrase only right after a
+    mention.
+  - A GitHub or PR include filtered to an unloaded source and emptied every search. Dropped
+    with a notice until schema.SOURCES holds github.
+  - The quoted-key rule matched substrings. It now matches whole keys.
+  - PAGE- cites in other shapes went unchecked. Now every PAGE-<hex> is checked, in any case.
+  - list_all overwrote returned text.
+  - A split half of a long word could exceed the 240 cap. 0 stored chunks were affected.
+  - The prefilter used lower(), not casefold().
+- Untested paths: 14 surviving mutants, now covered. mutate.py checks 27 mutants; all caught.
+- Tests changed to fit the code: none weakened from 4c5f79b to 166c403. The list_all date
+  order and an independent to_where check had been lost in 4c5f79b; both are restored.
+  Changed: test_source_names_become_filters lost its GitHub-include cases, because GitHub
+  isn't loaded.
+- (b) R2 residue: 19 of the 92 pairs checked (10 random, plus 1 per missed customer).
+  0 are about the customer. 15 are tenant ids in examples and 4 are English phrases.
+- (c) A status word that isn't a ticket status filters nothing and leaves a notice ("Not
+  filtering status resolved. Say 'only resolved tickets' if you meant that.").
+  - resolved/closed followed by an object is a verb.
+  - triage is a status only after in/to/awaiting/needs/status, or before a record noun.
+  - Status includes on 715 prompts went from 21 to 10. The 11 dropped are all unwarranted;
+    8 of the 10 kept are warranted.
+  - Include probe: verbs 13/13 wrongly filtered before, 0/13 after. Controls 0/10 missed.
+- (d) read_document(cite, from_part=1), in every mode.
+  - It reads whole chunks in order under the search filter and the 2,500 budget.
+  - An excluded cite reads like a missing one.
+  - Excerpt notes point to it.
+- Live check found that the dataset reuses Jira keys (575 keys name 1,530 tickets), and
+  read_document merged them. It now reads the ticket already returned, or else the first by
+  doc_id, and says how many share the key. _remember keeps the first ticket under a cite.
+Before / after (before = 9af1b47, final = f9346a6; full table in REPORT.md):
+  every Step 4 check                       unchanged
+  expected docs pass, Jira+Confluence      13/14 -> 14/14
+  retrieval Jira+Confluence top-3/top-10   7/14, 12/14 -> 8/14, 13/14
+  bench notices                            0 -> 1 (qst_0388)
+  search output median / max tokens        1,821 / 2,313 -> 1,845 / 2,337 (0 over 2,500)
+  include probe verbs / controls           13/13, 0/10 -> 0/13, 0/10
+  unit tests                               117 OK -> 145 OK (2 skipped)
+  guardrail time per prompt                0.7 ms -> 0.7 ms
+Live evaluation, DEVELOPMENT RESULTS: 3 runs in --mode full, 0 leaks, answer check passed.
+  - qst_0341: 3 searches and 2 reads (13 searches before). It showed SUP-18421, not
+    PAGE-49fa5cfd.
+  - qst_0402: no status filter. It cited PAGE-12299dbf; the model's own queries left SUP-1845
+    outside the top 3.
+  - Under "Exclude Acme Analytics", read_document shows 0 Acme chunks (read_filter_check.py).
+New open issues:
+- "connections got closed" (qst_0334) and "tie votes resolved" (qst_0497) still filter.
+  "Tickets resolved the same day" loses its filter.
+- Once GitHub is loaded, "the tickets whose PR fixed X" will still filter to GitHub only.
+- Reused Jira keys: the model can't tell the tickets under one key apart by cite.
+- read_document on qst_0341 showed 8 documents (29 before) and missed the gold page. One run.
+- CachedLinker (--link-cache) is untested.

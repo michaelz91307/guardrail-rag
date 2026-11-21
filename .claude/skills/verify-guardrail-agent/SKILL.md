@@ -61,7 +61,7 @@ Stable handles: the console lines `[GUARDRAIL] Exclusions: {...}`, `[GUARDRAIL] 
 Write everything to `verify-artifacts/<run-id>/` at the repo root (for example `verify-artifacts/2026-11-17-kvcache/`). The driver writes:
 
 - `transcript.txt`: full stdout and stderr of the agent run, including the smolagents step log and the final answer.
-- `retrievals.json`: argv, the guardrail's `exclude`/`include`/`where`/`clean_query`, every retrieval (query text, where, returned IDs and full metadata), `violating_ids` for each retrieval (including `list_matching_documents` calls, marked `tool`), `guarded_retrieval_count`, `guarded_leaks`, `answers` (one run record per mode: model prompt, token mapping, each attempt with its answer check, warnings), and `answer_check_failed_final`.
+- `retrievals.json`: argv, the guardrail's `exclude`/`include`/`where`/`clean_query`, every retrieval (query text, where, returned IDs and full metadata), `violating_ids` for each retrieval (including `list_matching_documents` and `read_document` calls, marked `tool`), `guarded_retrieval_count`, `guarded_leaks`, `answers` (one run record per mode: model prompt, token mapping, each attempt with its answer check, warnings), and `answer_check_failed_final`.
 
 For parse-only and preview proofs, redirect the output into the same folder (`> verify-artifacts\<run-id>\parse.json`).
 

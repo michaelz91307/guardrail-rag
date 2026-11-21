@@ -33,7 +33,9 @@ in `.env` and run:
 .\ai-guardrail\Scripts\python.exe .\agent.py "Find Sev1 Jira tickets, excluding kvcache"
 ```
 
-`--mode` picks the config (default `full`). `--compare` runs all four in turn.
+`--mode` picks the config (default `full`). `--compare` runs all four in turn. Every mode has
+`search_documents` and `read_document(cite)`, which reads a whole document under the same filter
+and 2,500-token budget (a long one in parts).
 
 | mode | metadata filter, stripped model queries | filter-aware prompt, "Showing N of M", `list_matching_documents` | answer check | warning and one retry |
 |---|---|---|---|---|

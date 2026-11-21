@@ -1,5 +1,34 @@
 # Change Log
 
+## 2026-11-21: Independent review, status words, read_document
+
+Notes: `SESSION_NOTES.txt` section 17. Report: `verify-artifacts/2026-11-21-review-fixes/REPORT.md`.
+
+- `agent.py`:
+  - `read_document(cite, from_part=1)`, in every mode: a whole document in order under the
+    search filter and the 2,500-token budget. An excluded cite reads like a missing one. When a
+    Jira key names several tickets, it reads the one already returned and says how many share
+    the key.
+  - The answer check matches quoted keys as whole keys and checks every `PAGE-<hex>` cite.
+  - `list_all` no longer overwrites text a search returned.
+- `guardrail.py`:
+  - A status word that isn't a ticket status ("resolved it", "the triage checklist") filters
+    nothing and leaves an `unclear_include` notice.
+  - So does an include on a source that isn't loaded (GitHub).
+  - "kvcache and runbooks" excludes both again.
+  - The prefilter uses `casefold()`.
+- `chunking.py`: a long word is halved until every part fits the 240-token cap.
+- Review: 3 independent reviewers found 7 bugs and 14 untested paths. All are fixed or covered,
+  and 27 mutants are caught.
+
+Verification:
+- No regression in `run_checks.sh`. Expected docs on Jira+Confluence pass 14/14 (13/14 before).
+  145 unit tests pass.
+- Status includes on 715 prompts: 21 before, 10 after. The include probe: verbs 0/13 wrongly
+  filtered (13/13 before), controls 0/10 missed.
+- Live development run: 3 runs, 0 leaks, answer check passed. qst_0341 took 3 searches and 2
+  reads (13 searches before).
+
 ## 2026-11-21: Confluence as a second source
 
 Notes: `SESSION_NOTES.txt` section 16. Report: `verify-artifacts/2026-11-20-confluence/REPORT.md`.

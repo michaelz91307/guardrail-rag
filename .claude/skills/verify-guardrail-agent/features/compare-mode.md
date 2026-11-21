@@ -27,7 +27,7 @@ Preconditions:
 - `doctor.py` exits 0. Gemini is reachable. This makes at least four agent runs.
 
 - **Run compare.** Run `.\ai-guardrail\Scripts\python.exe .claude\skills\verify-guardrail-agent\scripts\drive_agent.py --out verify-artifacts\<run-id>\compare -- --compare "Show sev0 tickets, excluding BrightCart"`. The transcript has `[GUARDRAIL] Exclusions:` once, then `[MODE plain]`, `[MODE guardrail]`, `[MODE full]` and `[MODE full-blind]`, each with its `[ANSWER CHECK]` line and `Final Answer:`.
-- **Check the split.** In `retrievals.json`, the plain retrievals have `where: null`. Every later retrieval, and every `list_matching_documents` call, has a `where`. Exit code `0` requires `guarded_leaks: 0`. Plain `violating_ids` may be non-empty, and that is the contrast you're reporting. `answers` holds one run record per mode.
+- **Check the split.** In `retrievals.json`, the plain retrievals have `where: null`. Every later retrieval, and every `list_matching_documents` or `read_document` call, has a `where`. Exit code `0` requires `guarded_leaks: 0`. Plain `violating_ids` may be non-empty, and that is the contrast you're reporting. `answers` holds one run record per mode.
 - **Proof.** Report each mode's ticket keys and PAGE- ids, the unguarded violations next to the guarded ones, and each mode's answer-check line.
 
 ## Gotchas
