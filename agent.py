@@ -141,9 +141,19 @@ class DocumentSearch:
             if wide == 0 or count_tokens(out) <= SEARCH_TOKEN_BUDGET:
                 break
         for md, (_, merged) in zip(hits, blocks):
-            self.returned[md["cite"]] = {"metadata": md, "document": merged}
+            self._remember(md, merged)
         self.sizes.append(count_tokens(out))
         return out
+
+    def _remember(self, md, text):
+        """Record what a tool showed under md's cite. The first document returned under a cite
+        stays its metadata (a Jira key can name several tickets); every text shown is kept, since
+        the answer check reads it."""
+        earlier = self.returned.get(md["cite"])
+        if earlier is None:
+            self.returned[md["cite"]] = {"metadata": md, "document": text}
+        elif text not in earlier["document"]:
+            earlier["document"] += f"\n{text}"
 
     @staticmethod
     def _block(md, text_of, neighbours):
@@ -164,11 +174,20 @@ class DocumentSearch:
         got = self.collection.get(where=where, include=["documents", "metadatas"])
         if not got["ids"]:
             return f"No document {cite} matches the filters."
-        parts = sorted(zip(got["metadatas"], got["documents"]), key=lambda p: p[0]["chunk"])
+        # The dataset reuses Jira keys, so a cite can name several documents: read the one a tool
+        # already returned under it, else the first by doc_id.
+        doc_ids = sorted({m["doc_id"] for m in got["metadatas"]})
+        seen = self.returned.get(cite, {}).get("metadata", {}).get("doc_id")
+        doc_id = seen if seen in doc_ids else doc_ids[0]
+        parts = sorted(((m, t) for m, t in zip(got["metadatas"], got["documents"]) if m["doc_id"] == doc_id),
+                       key=lambda p: p[0]["chunk"])
         md, total = parts[0][0], len(parts)
         if not 1 <= from_part <= total:
             return f"{cite} has {total} parts; from_part must be 1 to {total}."
-        head = f"{SOURCES[md['source']].header(md)}\n{md['title']}\n"
+        shared = "" if len(doc_ids) == 1 else (
+            f"({cite} names {len(doc_ids)} documents that match the filters; this is "
+            f"{'the one a search returned' if doc_id == seen else 'one of them'}.)\n")
+        head = f"{SOURCES[md['source']].header(md)}\n{md['title']}\n{shared}"
         bodies = [_body(text) for _, text in parts]
         # Grow the window one chunk at a time; keep the last one that fits (at least one chunk).
         for hi in range(from_part, total + 1):
@@ -182,8 +201,7 @@ class DocumentSearch:
             if hi > from_part and count_tokens(out) > SEARCH_TOKEN_BUDGET:
                 break
             shown, text = out, "\n".join(bodies[from_part - 1:hi])
-        earlier = self.returned.get(cite)
-        self.returned[cite] = {"metadata": md, "document": f"{earlier['document']}\n{text}" if earlier else text}
+        self._remember(md, text)
         self.sizes.append(count_tokens(shown))
         return shown
 
@@ -202,8 +220,7 @@ class DocumentSearch:
                 else "This count is exact: the filters cover the whole question.")
         lines = [f"{len(mds)} documents match the filters{': ' + counts if counts else ''}. {note}"]
         for md in mds[:LIST_CAP]:
-            # keep the text a search or read already returned: the answer check reads it
-            self.returned.setdefault(md["cite"], {"metadata": md, "document": md["title"]})
+            self._remember(md, md["title"])
             lines.append(SOURCES[md["source"]].list_line(md))
         if len(mds) > LIST_CAP:
             lines.append(f"... and {len(mds) - LIST_CAP} more.")
