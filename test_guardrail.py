@@ -173,6 +173,15 @@ class NotAppliedTest(unittest.TestCase):
         self.assertEqual(r.exclude, {"customer": ["brightcart"]})
         self.assertEqual([(n["kind"], n["message"]) for n in r.not_applied], [("unmatched", message)])
 
+    def test_an_excluded_ticket_key_filters_nothing_and_says_so(self):
+        # Step 6 (D4): keys are not filters yet. Pins the notice users see; a real key filter is
+        # an open issue.
+        r = self.g.process("Show streaming disconnect issues, exclude SUP-4821")
+        self.assertEqual((r.exclude, r.include), ({}, {}))
+        self.assertEqual([(n["kind"], n["message"]) for n in r.not_applied], [
+            ("unmatched", "Couldn't match 'SUP-4821' to a known customer, region or component, "
+                          "so nothing was excluded for it.")])
+
     def test_related_components_listed_when_a_root_is_excluded(self):
         r = self.g.process("Show incidents excluding the webhooks component")
         self.assertEqual(r.exclude, {"component": ["webhooks"]})

@@ -555,31 +555,6 @@ class ReadDocumentTest(unittest.TestCase):
         self.assertEqual(DocumentSearch(self.collection).read("PAGE-77aa88bb", from_part=n + 1),
                          f"PAGE-77aa88bb has {n} parts; from_part must be 1 to {n}.")
 
-    def test_a_key_that_names_several_tickets_reads_one_of_them(self):
-        # Found by the Step 5 live check: the dataset reuses Jira keys (575 keys name 1,530
-        # tickets), so read_document merged unrelated tickets. It reads the ticket a tool already
-        # returned under that key, else the first by doc_id, and says how many share the key.
-        vocab = build_vocab(TICKETS)
-        same = [to_record(ticket("uuid-a", "Acme Analytics", "us-east", "Sev1", "api_gateway", key="SUP-7",
-                                 summary="Walrus outage", description="Walrus gateway outage."), vocab),
-                to_record(ticket("uuid-b", "BrightCart Inc.", "us-east", "Sev2", "api_gateway", key="SUP-7",
-                                 summary="Pelican errors", description="Pelican checkout errors."), vocab)]
-        col = fixture_collection(same)
-        search = DocumentSearch(col)
-        self.assertIn("Pelican", search.retrieve("pelican checkout errors").split("\n\n---\n\n")[0])
-        out = search.read("SUP-7")
-        self.assertIn("Pelican checkout errors.", out)
-        self.assertNotIn("Walrus", out)
-        self.assertIn("(SUP-7 names 2 documents that match the filters; this is the one a search returned.)", out)
-        first = DocumentSearch(col).read("SUP-7")
-        self.assertIn("Walrus gateway outage.", first)
-        self.assertNotIn("Pelican", first)
-        self.assertIn("(SUP-7 names 2 documents that match the filters; this is one of them.)", first)
-        where = fixture_guardrail().process("gateway errors, excluding Acme Analytics").where
-        only = DocumentSearch(col, where).read("SUP-7")
-        self.assertIn("Pelican checkout errors.", only)
-        self.assertNotIn("names 2 documents", only)
-
     def test_search_excerpts_point_to_read_document(self):
         out = DocumentSearch(self.collection).retrieve("zebra crossing alert")
         self.assertRegex(out, r"\(excerpt: parts \d+-\d+ of \d+\) Call read_document for the rest\.\n")
@@ -814,6 +789,123 @@ class ReadDocumentFlowTest(unittest.TestCase):
         self.assertIn("No document SUP-2 matches the filters.", model.seen(1))
         self.assertNotIn("BrightCart checkout gateway errors", model.seen(1))
         self.assertFalse(record["attempts"][0]["check"]["passed"])
+
+
+class SharedKeyTest(unittest.TestCase):
+    """Step 6: the dataset reuses Jira keys (575 keys name 1,530 tickets). A ticket under a shared
+    key is cited as <key>#<uuid hex prefix>. Here an excluded ticket (Acme Analytics) shares
+    SUP-7 with two allowed ones (BrightCart)."""
+
+    PROMPT = "Show checkout gateway errors, excluding Acme Analytics"
+
+    @classmethod
+    def setUpClass(cls):
+        vocab = build_vocab(TICKETS)
+
+        def t(uid, customer, summary, text):
+            return to_record(ticket(uid, customer, "us-east", "Sev1", "api_gateway", key="SUP-7",
+                                    summary=summary, description=text), vocab)
+        cls.collection = fixture_collection([
+            t("dsid_8bd40000", "Acme Analytics", "Walrus gateway outage", "Walrus checkout gateway outage."),
+            t("dsid_5bc50000", "BrightCart Inc.", "Pelican gateway errors", "Pelican checkout gateway errors."),
+            t("dsid_1d2c0000", "BrightCart Inc.", "Heron gateway delays", "Heron checkout gateway delays.")])
+        cls.result = REAL.process(cls.PROMPT)
+        assert cls.result.exclude == {"customer": ["acmeanalytics"]}, cls.result.exclude
+
+    def search(self, result=None):
+        return DocumentSearch(self.collection, (result or self.result).where)
+
+    def test_search_shows_full_cites_and_never_the_excluded_ticket(self):
+        search = self.search()
+        out = search.retrieve("walrus pelican heron checkout gateway")
+        self.assertIn("[SUP-7#5bc5 | ", out)
+        self.assertIn("[SUP-7#1d2c | ", out)
+        self.assertNotIn("8bd4", out)
+        self.assertNotIn("Walrus", out)
+        self.assertEqual(sorted(search.returned), ["SUP-7#1d2c", "SUP-7#5bc5"])
+
+    def check(self, text):
+        search = self.search()
+        search.retrieve("walrus pelican heron checkout gateway")
+        return check_answer(text, self.result, search.returned, REAL, PREFIXES)
+
+    def test_a_full_cite_of_a_returned_ticket_passes(self):
+        c = self.check("SUP-7#5bc5 has the fix.")
+        self.assertEqual((c.passed, c.findings, c.cited_keys), (True, [], ["SUP-7#5bc5"]))
+        self.assertFalse(c.retry)
+
+    def test_an_uppercase_suffix_is_the_same_cite(self):
+        c = self.check("SUP-7#5BC5 has the fix.")
+        self.assertEqual((c.passed, c.cited_keys), (True, ["SUP-7#5bc5"]))
+
+    def test_the_full_cite_of_the_excluded_ticket_is_a_hard_finding(self):
+        c = self.check("SUP-7#8bd4 has the fix.")
+        self.assertFalse(c.passed)
+        self.assertEqual([(f.kind, f.value, f.hard) for f in c.findings], [("unknown_key", "SUP-7#8bd4", True)])
+
+    def test_a_bare_shared_key_is_soft_and_asks_for_the_full_cite(self):
+        c = self.check("SUP-7 has the fix.")
+        self.assertTrue(c.passed)
+        self.assertTrue(c.retry)
+        self.assertEqual([(f.kind, f.value, f.hard) for f in c.findings], [("bare_key", "SUP-7", False)])
+        self.assertEqual(c.line(), "[ANSWER CHECK] passed with notes: cited SUP-7, which several tickets "
+                                   "share; cite one in full: SUP-7#1d2c, SUP-7#5bc5")
+
+    def test_reading_a_full_cite_reads_that_ticket_only(self):
+        out = self.search().read("SUP-7#5bc5")
+        self.assertIn("Pelican checkout gateway errors.", out)
+        self.assertNotIn("Heron", out)
+        self.assertNotIn("names", out)
+
+    def test_reading_the_excluded_tickets_full_cite_reads_like_a_missing_one(self):
+        self.assertEqual(self.search().read("SUP-7#8bd4"), "No document SUP-7#8bd4 matches the filters.")
+
+    def test_reading_a_bare_shared_key_lists_only_the_tickets_that_pass_the_filter(self):
+        search = self.search()
+        out = search.read("SUP-7")
+        self.assertTrue(out.startswith("SUP-7 names 2 tickets that match the filters. "
+                                       "Read one by its full cite:\nSUP-7#1d2c | "), out)
+        self.assertIn("\nSUP-7#5bc5 | ", out)
+        self.assertNotIn("8bd4", out)
+        self.assertNotIn("checkout gateway errors.", out)          # titles only, no text
+        self.assertEqual(sorted(search.returned), ["SUP-7#1d2c", "SUP-7#5bc5"])
+        self.assertIn("SUP-7 names 3 tickets", DocumentSearch(self.collection).read("SUP-7"))
+
+    def test_reading_a_bare_shared_key_with_one_ticket_left_reads_it(self):
+        result = REAL.process("Show checkout gateway errors, excluding BrightCart")
+        out = self.search(result).read("SUP-7")
+        self.assertIn("(This is SUP-7#8bd4.)\n", out)
+        self.assertIn("Walrus checkout gateway outage.", out)
+        self.assertNotIn("Pelican", out)
+
+    def run_full(self, *steps, mode="full"):
+        model = ScriptedModel(*steps)
+        return answer(self.PROMPT, mode, Recorder(self.collection), REAL, model, PREFIXES), model
+
+    def test_full_mode_retries_once_on_a_bare_shared_key(self):
+        record, model = self.run_full(("retrieve", "q"), ("answer", "SUP-7 has it."),
+                                      ("retrieve", "q"), ("answer", "SUP-7#5bc5 has it."))
+        self.assertEqual([a["check"]["passed"] for a in record["attempts"]], [True, True])
+        self.assertEqual(record["final_answer"], "SUP-7#5bc5 has it.")
+        self.assertEqual(record["warnings"], [
+            "[ANSWER CHECK] WARNING: cited SUP-7, which several tickets share; cite one in full: "
+            "SUP-7#1d2c, SUP-7#5bc5. Retrying once."])
+        self.assertIn("cite one in full: SUP-7#1d2c, SUP-7#5bc5", model.seen(2))
+
+    def test_a_second_bare_key_passes_with_notes_and_no_warning(self):
+        record, _ = self.run_full(("retrieve", "q"), ("answer", "SUP-7 has it."),
+                                  ("retrieve", "q"), ("answer", "SUP-7 again."))
+        self.assertEqual(len(record["attempts"]), 2)
+        self.assertTrue(record["attempts"][1]["check"]["line"].startswith("[ANSWER CHECK] passed with notes"))
+        self.assertEqual(len(record["warnings"]), 1)
+
+    def test_guardrail_mode_notes_a_bare_key_without_retrying(self):
+        record, model = self.run_full(("retrieve", "q"), ("answer", "SUP-7 has it."), mode="guardrail")
+        self.assertEqual(len(record["attempts"]), 1)
+        self.assertEqual(model.steps, [])
+
+    def test_the_full_mode_prompt_shows_the_suffixed_cite_form(self):
+        self.assertIn("SUP-1234#3f2a", system_prompt("full", self.result))
 
 
 class ConsistencyTest(unittest.TestCase):

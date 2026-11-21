@@ -102,7 +102,8 @@ class JiraDocTest(unittest.TestCase):
         self.assertEqual({k: md[k] for k in ("source", "doc_id", "cite", "title", "customers", "customer")},
                          {"source": "jira", "doc_id": "uuid-1", "cite": "SUP-22645", "title": "Checkout fails",
                           "customers": ["brightcart"], "customer": "brightcart"})
-        self.assertEqual(md["ticket_key"], "SUP-22645-dedicated-capacity-gpu-slot")
+        # Step 6: ticket_key is the ticket's key, so a bare key finds every ticket that shares it
+        self.assertEqual(md["ticket_key"], "SUP-22645")
 
     def test_unknown_customer_is_a_list(self):
         t = ticket("t1", None, "us-east", "Sev1", "billing")

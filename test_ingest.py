@@ -7,6 +7,7 @@ from pathlib import Path
 
 import chromadb
 
+import ingest
 from guardrail import Guardrail
 from ingest import CachedLinker, build_collection, read_docs, unique_doc_ids
 from schema import build_vocab, page_doc, to_record
@@ -104,6 +105,47 @@ class IngestTest(unittest.TestCase):
         vocab = build_vocab(TICKETS)
         docs = [to_record(dict(t, key="SUP-7"), vocab) for t in TICKETS]
         self.assertEqual(collection_from(docs).count(), 2)
+
+
+class UniqueCiteTest(unittest.TestCase):
+    """Step 6: the dataset reuses Jira keys (575 keys name 1,530 tickets). A ticket whose key
+    another ticket has is cited as <key>#<prefix of its uuid's hex>, 4 hex or more, the same
+    length for the whole key; every cite in every source names one document."""
+
+    @staticmethod
+    def docs(*pairs):
+        vocab = build_vocab(TICKETS)
+        return [to_record(dict(TICKETS[0], dataset_doc_uuid=u, key=k), vocab) for u, k in pairs]
+
+    @staticmethod
+    def cites(docs):
+        return [(d.metadata["cite"], d.metadata["ticket_key"])
+                for d in ingest.prepare_docs(docs, log=lambda *a: None)]
+
+    def test_shared_keys_get_a_uuid_suffix_and_unshared_keys_stay(self):
+        docs = self.docs(("dsid_8bd4aaaa", "SUP-7"), ("dsid_5bc5bbbb", "SUP-7"), ("dsid_1d2ccccc", "SUP-8"))
+        self.assertEqual(self.cites(docs), [("SUP-7#8bd4", "SUP-7"), ("SUP-7#5bc5", "SUP-7"), ("SUP-8", "SUP-8")])
+
+    def test_the_suffix_grows_until_every_ticket_under_the_key_differs(self):
+        docs = self.docs(("dsid_8bd4a1ff", "SUP-7"), ("dsid_8bd4a2ff", "SUP-7"), ("dsid_99990000", "SUP-7"))
+        self.assertEqual([c for c, _ in self.cites(docs)], ["SUP-7#8bd4a1", "SUP-7#8bd4a2", "SUP-7#999900"])
+
+    def test_a_file_name_in_the_raw_key_still_shares_the_key(self):
+        # SUP-501234's raw key holds its file name, and 3 other tickets have that key
+        docs = self.docs(("dsid_aaaa0000", "SUP-5-harbortech-warmstart.json"), ("dsid_bbbb0000", "SUP-5"))
+        self.assertEqual(self.cites(docs), [("SUP-5#aaaa", "SUP-5"), ("SUP-5#bbbb", "SUP-5")])
+
+    def test_a_jira_cite_naming_two_documents_stops_the_build(self):
+        one, = self.docs(("dsid_aaaa0000", "SUP-7"))
+        twin = dataclasses.replace(one, doc_id="dsid_cccc0000", metadata=dict(one.metadata, doc_id="dsid_cccc0000"))
+        with self.assertRaises(ValueError) as caught:
+            ingest.check_cites([one, twin])
+        self.assertEqual(str(caught.exception), "SUP-7 names 2 documents: dsid_aaaa0000, dsid_cccc0000")
+
+    def test_the_collection_stores_the_unique_cites(self):
+        docs = self.docs(("dsid_8bd4aaaa", "SUP-7"), ("dsid_5bc5bbbb", "SUP-7"))
+        got = collection_from(docs).get(include=["metadatas"])["metadatas"]
+        self.assertEqual(sorted(m["cite"] for m in got), ["SUP-7#5bc5", "SUP-7#8bd4"])
 
 
 class CachedLinkerTest(unittest.TestCase):
