@@ -229,14 +229,23 @@ class AnswerCheckTest(unittest.TestCase):
         self.assertEqual(c.line(), "[ANSWER CHECK] failed: cited SUP-999, which no tool returned")
 
     def test_planted_excluded_customer_is_caught(self):
+        # an exclusion word in another sentence, or a plain "not", does not excuse the name
+        for text in ("Nothing was excluded. SUP-1 affected BrightCart.",
+                     "SUP-1 for BrightCart is not resolved."):
+            with self.subTest(text=text):
+                self.assertFalse(self.check(text).passed)
         c = self.check("SUP-1 affected BrightCart and Acme Analytics.")
         self.assertFalse(c.passed)
         self.assertEqual(self.found(c), [("excluded_mention", "brightcart", True)])
         self.assertEqual(c.line(), "[ANSWER CHECK] failed: named excluded customer BrightCart")
 
     def test_saying_a_value_was_excluded_is_allowed(self):
+        # the last three are phrasings from the live evaluation that the check first flagged
         for text in ("SUP-1 is the only match, excluding BrightCart as you asked.",
-                     "SUP-1 is the only match. BrightCart tickets were excluded."):
+                     "SUP-1 is the only match. BrightCart tickets were excluded.",
+                     "Tickets for BrightCart and NimbleDocs have been excluded. SUP-1 matches.",
+                     "SUP-1 matches. (Note: the excluded customer BrightCart is not detailed.)",
+                     "Here is SUP-1, excluding NorthBridge Bank (SUP-1) and BrightCart."):
             with self.subTest(text=text):
                 self.assertEqual(self.found(self.check(text)), [])
 

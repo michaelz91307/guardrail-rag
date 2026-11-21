@@ -35,6 +35,8 @@ FIELD_NAMES = {"customer": ("customer", "customers"), "component": ("component",
                "env_tier": ("environment", "environments"),
                "customer_tier": ("customer tier", "customer tiers")}
 TOKEN_FIELD = {"env_tier": "ENVIRONMENT", "customer_tier": "TIER"}
+EXCLUSION_WORDS = re.compile(r"\b(?:exclud\w*|except\w*|omit\w*|other than|besides|aside from|"
+                             r"apart from|left out|leaving out|filtered out)\b", re.I)
 
 
 HEADER_FIELDS = [("status", "status"), ("severity", "severity"), ("priority", "priority"),
@@ -284,9 +286,14 @@ def check_answer(answer_text, result, retrieved, guardrail, prefixes, mapping=No
     linkable = TOKEN.sub(lambda m: " " * len(m.group(0)), answer_text)
     in_prompt = {(m.field, m.value) for m in filter(outside(result.spans),
                                                      guardrail.link_entities(result.query))}
+    # A name is also allowed when its sentence says something was excluded: answers phrase it
+    # in ways the prompt parser does not cover ("have been excluded", "the excluded customer X",
+    # "excluding X (SUP-1) and Y").
+    allowed = guardrail.process(linkable).spans + [
+        s.span() for s in re.finditer(r"[^.!?\n]+", linkable) if EXCLUSION_WORDS.search(s.group(0))]
     ticket_values = None
     seen = set()
-    for m in filter(outside(guardrail.process(linkable).spans), guardrail.link_entities(linkable)):
+    for m in filter(outside(allowed), guardrail.link_entities(linkable)):
         if m.value not in result.exclude.get(m.field, ()) or (m.field, m.value) in seen:
             continue
         seen.add((m.field, m.value))
