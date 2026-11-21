@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from guardrail import Guardrail
+from guardrail import Guardrail, satisfies
 
 ROOT = Path(__file__).resolve().parent
 
@@ -267,6 +267,96 @@ class AnswerLayerGuardrailTest(unittest.TestCase):
                          ["gpu", "quota", "pending"])
         # environment never becomes a filter, so it is a topic word
         self.assertEqual(self.g.topic_words("how many prod incidents for BrightCart?"), ["prod"])
+
+
+class SourcesTest(unittest.TestCase):
+    """Step 4: "source" is a filter field, page nouns end a negated phrase, and filters on
+    Jira-only fields leave other sources alone."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.g = Guardrail.from_vocab(ROOT / "vocab.json", engine="rules")
+
+    def filters(self, prompt):
+        r = self.g.process(prompt)
+        return r.exclude, r.include
+
+    def test_source_names_become_filters(self):
+        cases = {"Show only Jira tickets about checkout timeouts": ({}, {"source": ["jira"]}),
+                 "Find failover runbooks, excluding Confluence": ({"source": ["confluence"]}, {}),
+                 "Which pull requests touched retries?": ({}, {"source": ["github"]}),
+                 "List PRs about retries": ({}, {"source": ["github"]}),
+                 "What does the wiki say about failover?": ({}, {"source": ["confluence"]}),
+                 "Anything on GitHub about retries, but not from Jira": ({"source": ["jira"]},
+                                                                         {"source": ["github"]})}
+        for prompt, want in cases.items():
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.filters(prompt), want)
+
+    def test_record_and_page_nouns_name_no_source(self):
+        for prompt in ("Show tickets about failover", "Which pages cover failover?",
+                       "Find docs and runbooks on retries", "Ask the pr team about the launch"):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.filters(prompt), ({}, {}))
+
+    def test_page_nouns_keep_a_weak_cue_exclusion(self):
+        for noun in ("pages", "docs", "documents", "runbooks", "playbooks", "specs", "articles"):
+            with self.subTest(noun=noun):
+                self.assertEqual(self.g.process(f"Show failover notes, no BrightCart {noun}").exclude,
+                                 {"customer": ["brightcart"]})
+
+    def test_includes_and_jira_field_exclusions_are_scoped_to_jira(self):
+        r = self.g.process("Show sev1 incidents in us-east, excluding BrightCart")
+        self.assertEqual(r.where, {"$and": [
+            {"customers": {"$not_contains": "brightcart"}},
+            {"$or": [{"source": {"$ne": "jira"}}, {"$and": [
+                {"regions": {"$contains": "us-east"}}, {"severity": {"$eq": "sev1"}}]}]}]})
+        self.assertEqual(self.g.process("Show incidents excluding sev0").where,
+                         {"$or": [{"source": {"$ne": "jira"}}, {"severity": {"$ne": "sev0"}}]})
+
+    def test_source_and_shared_list_fields_filter_every_source(self):
+        r = self.g.process("Show only Jira tickets about checkout, excluding BrightCart and us-east")
+        self.assertEqual(r.where, {"$and": [{"customers": {"$not_contains": "brightcart"}},
+                                            {"regions": {"$not_contains": "us-east"}},
+                                            {"source": {"$eq": "jira"}}]})
+
+    def test_satisfies_follows_the_same_scoping(self):
+        page = {"source": "confluence", "customers": ["unknown"], "regions": ["eu-west"],
+                "components": ["kv_cache"]}
+        jira = {"source": "jira", "customers": ["acme"], "regions": ["us-east"], "components": ["billing"],
+                "severity": "sev2"}
+        self.assertTrue(satisfies(page, {}, {"severity": ["sev1"], "customer": ["acme"]}))
+        self.assertFalse(satisfies(jira, {}, {"severity": ["sev1"]}))
+        self.assertFalse(satisfies(page, {"component": ["kv_cache"]}, {}))
+        self.assertFalse(satisfies(page, {}, {"source": ["jira"]}))
+        self.assertTrue(satisfies(jira, {"severity": ["sev0"]}, {"customer": ["acme"]}))
+
+
+class PrefilterTest(unittest.TestCase):
+    """link_entities skips a pattern whose first literal word is absent; the result must equal a
+    scan with every pattern."""
+
+    def test_same_mentions_as_a_full_scan(self):
+        g = Guardrail.from_vocab(ROOT / "vocab.json", engine="rules")
+        texts = [json.loads(line)["q"] for line in open(ROOT / "test_queries.jsonl", encoding="utf-8")]
+        texts += ["BrightCart's rollout on us-east-1 hit the kv-cache; P0 sev-1 in prod and staging. "
+                  "Acme Corp, Ink & Byte Studios and self-serve tenants saw PRs on GitHub, per the wiki.",
+                  "SEVERITY 2, Priority-3, in-progress triage for dedicated tier customers"]
+        for text in texts:
+            with self.subTest(text=text[:60]):
+                self.assertEqual(g.link_entities(text), full_scan(g, text))
+
+
+def full_scan(g, text):
+    from guardrail import Mention
+    found = [Mention(m.start(), m.end(), fld, val.format(m.group(1)) if "{}" in val else val, m.group(0))
+             for rx, fld, val, *_ in g._patterns for m in rx.finditer(text)]
+    found.sort(key=lambda m: (-(m.end - m.start), m.start, m.field == "component"))
+    kept = []
+    for m in found:
+        if all(m.end <= k.start or m.start >= k.end for k in kept):
+            kept.append(m)
+    return sorted(kept, key=lambda m: m.start)
 
 
 if __name__ == "__main__":

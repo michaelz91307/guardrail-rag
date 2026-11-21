@@ -1,0 +1,105 @@
+import json
+import tempfile
+import unittest
+import uuid
+from pathlib import Path
+
+import chromadb
+
+from guardrail import Guardrail
+from ingest import CachedLinker, build_collection, read_docs
+from schema import build_vocab, page_doc, to_record
+from test_support import KeywordEmbeddingFunction, page, ticket
+
+
+def write_sources(root, tickets, pages):
+    for name, items in (("jira", tickets), ("confluence", pages)):
+        d = Path(root, name, "sub")
+        d.mkdir(parents=True)
+        for i, item in enumerate(items):
+            (d / f"{i}.json").write_text(json.dumps(item), encoding="utf-8")
+
+
+TICKETS = [ticket("uuid-1", "BrightCart Inc.", "us-east", "Sev1", "kvcache", key="SUP-1"),
+           ticket("uuid-2", "Acme Analytics", "eu-west", "Sev2", "billing", key="SUP-2")]
+PAGES = [page("dsid_1a2b3c4d0001", "Cache runbook", "BrightCart's cache. " * 300, labels=["kvcache"]),
+         page("dsid_5e6f7a8b0002", "Billing FAQ", "Short page.")]
+
+
+def collection_from(docs, name=None):
+    return build_collection(chromadb.EphemeralClient(), name or f"t_{uuid.uuid4().hex}", docs,
+                            embedding_function=KeywordEmbeddingFunction(), log=lambda *a: None)
+
+
+class IngestTest(unittest.TestCase):
+    def test_read_docs_maps_every_source(self):
+        with tempfile.TemporaryDirectory() as root:
+            write_sources(root, TICKETS, PAGES)
+            vocab, docs = read_docs(root, link_cache=None, log=lambda *a: None)
+        self.assertEqual(sorted(vocab["customers"]), ["acmeanalytics", "brightcart"])
+        self.assertEqual([d.metadata["source"] for d in docs], ["jira", "jira", "confluence", "confluence"])
+        self.assertEqual(docs[2].metadata["customers"], ["brightcart"])
+
+    def test_collection_holds_every_chunk_with_its_position(self):
+        vocab = build_vocab(TICKETS)
+        link = Guardrail(vocab, engine="rules").link_entities
+        docs = [to_record(t, vocab) for t in TICKETS] + [page_doc(p, vocab, link) for p in PAGES]
+        col = collection_from(docs)
+        got = col.get(include=["metadatas"])
+        per_doc = {}
+        for i, md in zip(got["ids"], got["metadatas"]):
+            self.assertEqual(i, f"{md['doc_id']}#{md['chunk']}")
+            per_doc.setdefault(md["doc_id"], set()).add((md["chunk"], md["chunks"]))
+        self.assertEqual(len(per_doc), 4)
+        long_page = per_doc["dsid_1a2b3c4d0001"]
+        n = next(iter(long_page))[1]
+        self.assertGreater(n, 1)
+        self.assertEqual(long_page, {(k, n) for k in range(n)})
+
+    def test_rebuilding_replaces_the_collection(self):
+        vocab = build_vocab(TICKETS)
+        client = chromadb.EphemeralClient()
+        docs = [to_record(t, vocab) for t in TICKETS]
+        for _ in range(2):
+            col = build_collection(client, "same_name", docs, embedding_function=KeywordEmbeddingFunction(),
+                                   log=lambda *a: None)
+        self.assertEqual(col.count(), 2)
+
+    def test_colliding_page_ids_stop_the_build(self):
+        vocab = build_vocab(TICKETS)
+        link = Guardrail(vocab, engine="rules").link_entities
+        twins = [page_doc(page(f"dsid_1a2b3c4d{n}", "Twin", "x"), vocab, link) for n in ("0001", "0002")]
+        with self.assertRaises(ValueError) as caught:
+            collection_from(twins)
+        self.assertEqual(str(caught.exception),
+                         "PAGE-1a2b3c4d names 2 documents: dsid_1a2b3c4d0001, dsid_1a2b3c4d0002")
+
+    def test_repeated_jira_keys_are_allowed(self):
+        vocab = build_vocab(TICKETS)
+        docs = [to_record(dict(t, key="SUP-7"), vocab) for t in TICKETS]
+        self.assertEqual(collection_from(docs).count(), 2)
+
+
+class CachedLinkerTest(unittest.TestCase):
+    def test_a_second_run_reads_mentions_from_the_cache(self):
+        vocab = build_vocab(TICKETS)
+        link = Guardrail(vocab, engine="rules").link_entities
+        text = "BrightCart's cache on us-east."
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d, "mentions.jsonl")
+            first = CachedLinker(link, path, vocab)
+            want = first(text)
+            first.close()
+
+            def fail(_):
+                raise AssertionError("linked again")
+            second = CachedLinker(fail, path, vocab)
+            self.assertEqual(second(text), want)
+            second.close()
+            changed = CachedLinker(link, path, dict(vocab, regions=["eu-west"]))
+            self.assertEqual(changed.hits, 0)
+            changed.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

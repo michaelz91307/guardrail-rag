@@ -3,12 +3,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from schema import build_vocab, canon_customer, load_tickets, to_record
-from test_support import ticket
+from guardrail import Guardrail
+from schema import SOURCES, build_vocab, canon_customer, load_tickets, page_doc, to_record
+from test_support import page, ticket
 
 
 def record(item, tickets):
-    return to_record(item, build_vocab(tickets))[2]
+    return to_record(item, build_vocab(tickets)).metadata
 
 
 class SchemaTest(unittest.TestCase):
@@ -40,9 +41,9 @@ class SchemaTest(unittest.TestCase):
                    ticket("d", "Acme", "us-east", "Sev1", "embedding_service"),
                    ticket("e", "Acme", "us-east", "Sev1", "embeddings_service")]
         vocab = build_vocab(tickets)
-        self.assertEqual(to_record(tickets[0], vocab)[2]["components"], ["webhooks"])
+        self.assertEqual(to_record(tickets[0], vocab).metadata["components"], ["webhooks"])
         self.assertEqual(vocab["component_forms"]["webhooks"], ["webhook", "webhooks"])
-        merged = {to_record(t, vocab)[2]["components"][0] for t in tickets[3:]}
+        merged = {to_record(t, vocab).metadata["components"][0] for t in tickets[3:]}
         self.assertEqual(len(merged), 1)
 
     def test_approved_reordered_and_spelling_variants_merge(self):
@@ -88,6 +89,103 @@ class SchemaTest(unittest.TestCase):
                     Path(d, f"{i}.json").write_text(json.dumps(t), encoding="utf-8")
                 loaded = load_tickets(d)
                 self.assertEqual([t["status"] for t in loaded], ["Resolved"])
+
+
+class JiraDocTest(unittest.TestCase):
+    def test_shared_fields(self):
+        t = ticket("uuid-1", "BrightCart Inc.", "us-east", "Sev1", "billing",
+                   key="SUP-22645-dedicated-capacity-gpu-slot", summary="Checkout fails")
+        doc = to_record(t, build_vocab([t]))
+        self.assertEqual(doc.doc_id, "uuid-1")
+        self.assertEqual(doc.title, "Checkout fails")
+        md = doc.metadata
+        self.assertEqual({k: md[k] for k in ("source", "doc_id", "cite", "title", "customers", "customer")},
+                         {"source": "jira", "doc_id": "uuid-1", "cite": "SUP-22645", "title": "Checkout fails",
+                          "customers": ["brightcart"], "customer": "brightcart"})
+        self.assertEqual(md["ticket_key"], "SUP-22645-dedicated-capacity-gpu-slot")
+
+    def test_unknown_customer_is_a_list(self):
+        t = ticket("t1", None, "us-east", "Sev1", "billing")
+        self.assertEqual(record(t, [t])["customers"], ["unknown"])
+
+    def test_full_text_is_kept(self):
+        t = ticket("t1", "Acme", "us-east", "Sev1", "billing", description="word " * 2000)
+        doc = to_record(t, build_vocab([t]))
+        self.assertGreater(len(doc.body), 9000)
+        self.assertTrue(doc.text.startswith("billing incident\nword"))
+
+
+class ConfluenceDocTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tickets = [ticket("a", "BrightCart Inc.", "us-east", "Sev1", "kvcache"),
+                   ticket("b", "Acme Corp", "eu-west", "Sev2", "billing"),
+                   ticket("c", "NimbleDocs", "us-east", "Sev2", "billing")]
+        cls.vocab = build_vocab(tickets)
+        cls.link = Guardrail(cls.vocab, engine="rules").link_entities
+
+    def doc(self, content, title="Rotating cache shards", **fields):
+        return page_doc(page("dsid_4c0d5d098d224e7495667823169b521e", title, content, **fields),
+                        self.vocab, self.link)
+
+    def test_customers_named_in_prose_are_tagged(self):
+        md = self.doc("BrightCart's rollout hit eu-west. Run `deploy --tenant acme-corp` to test, "
+                      "then check tenant-NimbleDocs.").metadata
+        self.assertEqual(md["customers"], ["brightcart"])
+
+    def test_a_customer_in_the_title_counts(self):
+        md = self.doc("No customer here.", title="NimbleDocs migration runbook").metadata
+        self.assertEqual(md["customers"], ["nimbledocs"])
+
+    def test_no_customer_stores_unknown(self):
+        self.assertEqual(self.doc("Generic runbook text.").metadata["customers"], ["unknown"])
+
+    def test_regions_from_any_mention_and_components_from_labels(self):
+        md = self.doc("Failover from us-east-1 to eu-west.", labels=["kvcache", "runbook", "Billing"]).metadata
+        self.assertEqual(md["regions"], ["eu-west", "us-east"])
+        self.assertEqual(md["components"], ["billing", "kv_cache"])
+        self.assertEqual(md["labels"], ["kvcache", "runbook", "Billing"])
+
+    def test_page_fields_and_cite(self):
+        doc = self.doc("Body.")
+        md = doc.metadata
+        self.assertEqual(doc.doc_id, "dsid_4c0d5d098d224e7495667823169b521e")
+        self.assertEqual({k: md[k] for k in ("source", "cite", "title", "space", "author", "owner_team",
+                                              "page_status", "confidentiality", "created_at", "updated_at")},
+                         {"source": "confluence", "cite": "PAGE-4c0d5d09", "title": "Rotating cache shards",
+                          "space": "SRE", "author": "Mina Ota", "owner_team": "sre", "page_status": "published",
+                          "confidentiality": "internal", "created_at": "2025-01-01", "updated_at": "2025-03-02"})
+        self.assertNotIn("severity", md)
+
+    def test_missing_fields_and_split_body(self):
+        raw = page("dsid_00000000aaaa", None, "", labels=[])
+        for k in ("space", "author", "status", "last_updated"):
+            raw.pop(k)
+        raw.update(body="Second part.", content="First part.", content_field_names=["content", "body"])
+        doc = page_doc(raw, self.vocab, self.link)
+        self.assertEqual(doc.title, "untitled")
+        self.assertEqual(doc.body, "First part.\nSecond part.")
+        self.assertEqual({k: doc.metadata[k] for k in ("space", "author", "page_status", "updated_at", "labels")},
+                         {"space": "unknown", "author": "unknown", "page_status": "unknown",
+                          "updated_at": "unknown", "labels": ["unknown"]})
+
+
+class SourceRegistryTest(unittest.TestCase):
+    def test_each_source_has_a_loader_mapping_and_header(self):
+        self.assertEqual(list(SOURCES), ["jira", "confluence"])
+        for src in SOURCES.values():
+            self.assertTrue(callable(src.load) and callable(src.to_doc) and callable(src.header)
+                            and callable(src.list_line))
+
+    def test_page_header(self):
+        tickets = [ticket("a", "Acme", "us-east", "Sev1", "kvcache")]
+        vocab = build_vocab(tickets)
+        doc = page_doc(page("dsid_1a2b3c4d9999", "Rotating cache shards", "x", labels=["kvcache"]),
+                       vocab, Guardrail(vocab, engine="rules").link_entities)
+        self.assertEqual(SOURCES["confluence"].header(doc.metadata),
+                         '[PAGE-1a2b3c4d | Confluence page "Rotating cache shards" | space: SRE | '
+                         'owner team: sre | status: published | author: Mina Ota | updated: 2025-03-02 | '
+                         'components: kv_cache]')
 
 
 if __name__ == "__main__":

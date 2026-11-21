@@ -3,7 +3,7 @@
 Run synthetic filter tests:
     .\\ai-guardrail\\Scripts\\python.exe -m unittest -v test_chromadb
 
-Run all labeled prompts against the persistent Jira collection in CMD:
+Run all labeled prompts against the persistent collection (enterprise_docs_v1) in CMD:
     set "RUN_CHROMADB_REAL_DATA=1" && .\\ai-guardrail\\Scripts\\python.exe -u -m unittest -v test_chromadb.PersistentChromaDBQueryTest
 """
 import collections
@@ -16,11 +16,11 @@ from pathlib import Path
 
 import chromadb
 
-from guardrail import Guardrail
+from agent import COLLECTION_NAME
+from guardrail import Guardrail, satisfies
 from schema import build_vocab, load_tickets, to_record
 from test_support import ticket
 
-LIST_FIELDS = {"region": "regions", "component": "components"}
 JIRA_DIR = Path(__file__).resolve().parent / "EnterpriseRAG-Bench" / "generated_data" / "sources" / "jira"
 
 
@@ -33,9 +33,9 @@ def run_filtered_query(tickets, query):
     client = chromadb.EphemeralClient()
     collection = client.create_collection(f"guardrail_filter_{uuid.uuid4().hex}")
     collection.add(
-        ids=[record[0] for record in records],
-        documents=[record[1] for record in records],
-        metadatas=[record[2] for record in records],
+        ids=[record.doc_id for record in records],
+        documents=[record.text for record in records],
+        metadatas=[record.metadata for record in records],
         embeddings=[[1.0, 0.0] for _ in records],
     )
     response = collection.query(
@@ -94,10 +94,10 @@ class ChromaDBGuardrailTest(unittest.TestCase):
         ]
         result, ids = run_filtered_query(tickets, "Show Sev1 tickets in us-east or eu-west")
 
-        self.assertEqual(result.where, {"$and": [
+        self.assertEqual(result.where, {"$or": [{"source": {"$ne": "jira"}}, {"$and": [
             {"$or": [{"regions": {"$contains": "eu-west"}}, {"regions": {"$contains": "us-east"}}]},
             {"severity": {"$eq": "sev1"}},
-        ]})
+        ]}]})
         self.assertCountEqual(ids, ["east-sev1", "west-sev1"])
 
     def test_singular_mention_excludes_the_merged_plural_component(self):
@@ -127,7 +127,7 @@ class ChromaDBGuardrailTest(unittest.TestCase):
 
 @unittest.skipUnless(
     os.environ.get("RUN_CHROMADB_REAL_DATA") == "1",
-    "Set RUN_CHROMADB_REAL_DATA=1 to query the persistent Jira collection.",
+    "Set RUN_CHROMADB_REAL_DATA=1 to query the persistent collection.",
 )
 class PersistentChromaDBQueryTest(unittest.TestCase):
     @classmethod
@@ -138,10 +138,10 @@ class PersistentChromaDBQueryTest(unittest.TestCase):
             cls.tests = [json.loads(line) for line in test_file if line.strip()]
 
         client = chromadb.PersistentClient(path=str(root / "chroma_db"))
-        cls.collection = client.get_collection("jira_tickets_v2")
+        cls.collection = client.get_collection(COLLECTION_NAME)
         cls.result_count = cls.collection.count()
         if not cls.result_count:
-            raise RuntimeError("The jira_tickets_v2 ChromaDB collection is empty.")
+            raise RuntimeError(f"The {COLLECTION_NAME} ChromaDB collection is empty.")
 
     def test_all_labeled_queries_against_persistent_collection(self):
         zero_result_ids = []
@@ -185,9 +185,8 @@ class PersistentChromaDBQueryTest(unittest.TestCase):
                 returned_count += len(ids)
                 self.assertEqual(len(ids), len(metadatas))
                 for metadata in metadatas:
-                    self._assert_matches_constraints(
-                        metadata, expected_exclude, expected_include
-                    )
+                    self.assertTrue(satisfies(metadata, expected_exclude, expected_include),
+                                    metadata.get("cite"))
 
         print(
             f"\nPersistent ChromaDB: {len(self.tests)} prompts; "
@@ -195,21 +194,7 @@ class PersistentChromaDBQueryTest(unittest.TestCase):
             f"{len(zero_result_ids)} zero-result prompts: "
             f"{', '.join(zero_result_ids) if zero_result_ids else 'none'}"
         )
-        self.assertGreater(returned_count, 0, "No prompt returned any Jira records.")
-
-    def _assert_matches_constraints(self, metadata, excludes, includes):
-        for field, values in excludes.items():
-            if field in LIST_FIELDS:
-                for value in values:
-                    self.assertNotIn(value, metadata[LIST_FIELDS[field]])
-            else:
-                self.assertNotIn(metadata.get(field), values)
-
-        for field, values in includes.items():
-            if field in LIST_FIELDS:
-                self.assertTrue(set(values) & set(metadata[LIST_FIELDS[field]]))
-            else:
-                self.assertIn(metadata.get(field), values)
+        self.assertGreater(returned_count, 0, "No prompt returned any records.")
 
 
 def bare_company(name):
@@ -235,7 +220,7 @@ class PersistentCustomerExclusionTest(unittest.TestCase):
         root = Path(__file__).resolve().parent
         guardrail = Guardrail.from_vocab(root / "vocab.json", engine="rules")
         collection = chromadb.PersistentClient(path=str(root / "chroma_db")).get_collection(
-            "jira_tickets_v2"
+            COLLECTION_NAME
         )
         tickets_by_company = collections.defaultdict(set)
         for item in load_tickets(str(JIRA_DIR)):
@@ -249,10 +234,12 @@ class PersistentCustomerExclusionTest(unittest.TestCase):
                 unlinked.append(name)
                 continue
             must_remove = tickets_by_company[bare_company(name)]
-            kept = set(collection.get(where=result.where, include=[])["ids"])
+            # every chunk of a ticket carries its metadata, so chunk 0 stands for the ticket
+            kept = collection.get(ids=[f"{u}#0" for u in sorted(must_remove)], where=result.where,
+                                  include=["metadatas"])["metadatas"]
             checked += 1
-            if kept & must_remove:
-                leaks[name] = sorted(kept & must_remove)
+            if kept:
+                leaks[name] = sorted(m["doc_id"] for m in kept)
 
         print(f"\nCustomer exclusions checked: {checked}; not linkable: {len(unlinked)} "
               f"({', '.join(unlinked[:5])}{'...' if len(unlinked) > 5 else ''})")

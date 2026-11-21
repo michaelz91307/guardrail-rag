@@ -1,3 +1,4 @@
+import re
 import unittest
 import uuid
 from unittest.mock import Mock
@@ -13,23 +14,27 @@ from smolagents.models import (
 from pathlib import Path
 
 from agent import (
+    SEARCH_TOKEN_BUDGET,
     SYSTEM_PROMPT,
-    TicketSearch,
+    DocumentSearch,
     answer,
     check_answer,
     check_consistency,
     describe,
+    jira_only_filters,
     mask_prompt,
     system_prompt,
     unmask,
 )
 from benchmark_agent import measure_retrievals
+from chunking import count_tokens, doc_chunks
 from guardrail import Guardrail, GuardrailResult
-from schema import build_vocab, to_record
-from test_support import DeterministicEmbeddingFunction, ticket
+from ingest import build_collection
+from schema import Doc, build_vocab, page_doc, to_record
+from test_support import DeterministicEmbeddingFunction, KeywordEmbeddingFunction, page, ticket
 
 TICKET_MD = {
-    "ticket_key": "SUP-1", "status": "in_progress", "severity": "sev1", "priority": "p1",
+    "source": "jira", "cite": "SUP-1", "ticket_key": "SUP-1", "status": "in_progress", "severity": "sev1", "priority": "p1",
     "customer": "acmeanalytics", "assignee": "Kai Patel", "reporter": "Sofia Alvarez",
     "environment": "prod-us-east", "created_at": "2026-03-01", "updated_at": "2026-03-12",
     "sla_due_at": "2026-03-12", "components": ["api_gateway", "kv_cache"],
@@ -55,8 +60,8 @@ class ScriptedModel:
         self.generated_messages.append(messages)
         kind, *args = self.steps.pop(0)
         name, arguments = {
-            "retrieve": lambda: ("retrieve_jira_tickets", {"search_query": args[0]}),
-            "list": lambda: ("list_matching_tickets", {}),
+            "retrieve": lambda: ("search_documents", {"search_query": args[0]}),
+            "list": lambda: ("list_matching_documents", {}),
             "answer": lambda: ("final_answer", {"answer": args[0]}),
         }[kind]()
         return ChatMessage(role=MessageRole.ASSISTANT, tool_calls=[ChatMessageToolCall(
@@ -65,15 +70,6 @@ class ScriptedModel:
 
     def seen(self, call):
         return str(self.generated_messages[call])
-
-
-def mock_collection(total=1):
-    collection = Mock()
-    collection.count.return_value = 1
-    collection.query.return_value = {"documents": [["Gateway timeouts for Acme."]],
-                                     "metadatas": [[TICKET_MD]]}
-    collection.get.return_value = {"ids": [f"id{i}" for i in range(total)]}
-    return collection
 
 
 class DescribeGuardrailTest(unittest.TestCase):
@@ -99,8 +95,8 @@ class AgentGuardrailTest(unittest.TestCase):
                 {
                     "ids": ["excluded", "allowed"],
                     "metadatas": [
-                        {"customer": "brightcart"},
-                        {"customer": "acmeanalytics"},
+                        {"source": "jira", "customers": ["brightcart"]},
+                        {"source": "jira", "customers": ["acmeanalytics"]},
                     ],
                 }
             ],
@@ -111,7 +107,7 @@ class AgentGuardrailTest(unittest.TestCase):
             [
                 {
                     "ids": ["allowed"],
-                    "metadatas": [{"customer": "acmeanalytics"}],
+                    "metadatas": [{"source": "jira", "customers": ["acmeanalytics"]}],
                 }
             ],
             expected_exclude={"customer": ["brightcart"]},
@@ -161,9 +157,9 @@ class AgentGuardrailTest(unittest.TestCase):
             embedding_function=DeterministicEmbeddingFunction(),
         )
         collection.add(
-            ids=[record[0] for record in records],
-            documents=[record[1] for record in records],
-            metadatas=[record[2] for record in records],
+            ids=[record.doc_id for record in records],
+            documents=[record.text for record in records],
+            metadatas=[record.metadata for record in records],
         )
         baseline_results = collection.query(
             query_texts=["Show Sev1 incidents, excluding BrightCart"],
@@ -255,11 +251,20 @@ class AnswerCheckTest(unittest.TestCase):
         self.assertEqual(self.found(c), [("excluded_mention", "eu-west", False)])
         self.assertEqual(c.line(), "[ANSWER CHECK] passed with notes: named excluded region eu-west")
 
-    def test_junk_ticket_keys_are_normalized(self):
-        retrieved = {"SUP-22645-dedicated-capacity-gpu-slot": {"metadata": TICKET_MD, "document": ""}}
-        for text in ("SUP-22645 is relevant.", "SUP-22645-dedicated-capacity-gpu-slot is relevant."):
-            with self.subTest(text=text):
-                self.assertTrue(self.check(text, retrieved).passed)
+    def test_page_citations_are_checked(self):
+        retrieved = dict(self.retrieved, **{"PAGE-1a2b3c4d": {"metadata": {"source": "confluence"},
+                                                              "document": "Restart the gateway."}})
+        self.assertTrue(self.check("See PAGE-1a2b3c4d and SUP-1.", retrieved).passed)
+        c = self.check("See PAGE-deadbeef.", retrieved)
+        self.assertEqual(self.found(c), [("unknown_key", "PAGE-deadbeef", True)])
+
+    def test_a_key_quoted_from_a_returned_document_is_soft(self):
+        retrieved = {"SUP-1": {"metadata": TICKET_MD, "document": "Same root cause as INT-4820."}}
+        c = self.check("SUP-1 repeats INT-4820.", retrieved)
+        self.assertTrue(c.passed)
+        self.assertEqual(self.found(c), [("quoted_key", "INT-4820", False)])
+        self.assertEqual(c.line(), "[ANSWER CHECK] passed with notes: cited INT-4820, which appears only "
+                                   "inside a returned document's text")
 
     def test_names_quoted_from_ticket_text_are_marked(self):
         retrieved = {"SUP-1": {"metadata": TICKET_MD, "document": "Acme saw the bug BrightCart reported."}}
@@ -307,52 +312,150 @@ class MaskPromptTest(unittest.TestCase):
         self.assertEqual(mask_prompt(REAL.process("Show sev1 incidents"), REAL), ("Show sev1 incidents", {}))
 
 
-class TicketSearchTest(unittest.TestCase):
-    """(c) Showing N of M, and the unranked list of every matching ticket."""
+def long_text(n, special=None):
+    """n sentences of about 20 tokens; sentence `special` carries a unique word."""
+    return " ".join("Step %d: drain node %d and verify replica %d before continuing the rollout%s." %
+                    (i, i, i, " with the zebra crossing alert" if i == special else "") for i in range(n))
 
-    def test_retrieve_passes_the_filter_and_formats_the_header(self):
-        where = {"customer": {"$ne": "brightcart"}}
-        collection = mock_collection()
-        search = TicketSearch(collection, where)
-        self.assertEqual(
-            search.retrieve("support ticket"),
-            "[SUP-1 | status: in progress | severity: sev1 | priority: p1 | "
-            "customer: acmeanalytics | assignee: Kai Patel | reporter: Sofia Alvarez | "
-            "environment: prod-us-east | created: 2026-03-01 | updated: 2026-03-12 | "
-            "sla due: 2026-03-12 | components: api_gateway, kv_cache]\nGateway timeouts for Acme.")
-        collection.query.assert_called_once_with(query_texts=["support ticket"], n_results=1, where=where)
-        self.assertEqual(list(search.returned), ["SUP-1"])
 
-    def test_retrieve_reports_n_of_m(self):
-        where = {"customer": {"$ne": "brightcart"}}
-        collection = mock_collection(total=412)
-        out = TicketSearch(collection, where, count_matches=True).retrieve("q")
-        self.assertTrue(out.startswith("Showing 1 of 412 tickets that match the filters, ranked by "
-                                       "similarity to your search.\n\n[SUP-1 |"))
-        collection.get.assert_called_once_with(where=where, include=[])
+TICKETS = [
+    ticket("uuid-sup-1", "Acme Analytics", "us-east", "Sev1", "api_gateway", key="SUP-1",
+           summary="Gateway timeouts", description="Gateway timeouts for Acme in us-east."),
+    ticket("uuid-sup-2", "BrightCart Inc.", "us-east", "Sev1", "api_gateway", key="SUP-2",
+           summary="Checkout gateway errors", description="BrightCart checkout gateway errors."),
+    ticket("uuid-int-3", "Acme Analytics", "eu-west", "Sev2", "kvcache", key="INT-3",
+           summary="Cache evictions", description="Cache evictions mention INT-4820 from last year."),
+]
+PAGES = [
+    page("dsid_1a2b3c4d0001", "Gateway timeout runbook", "BrightCart's gateway timeouts: restart the gateway.",
+         labels=["api_gateway"]),
+    page("dsid_5e6f7a8b0002", "Node drain procedure", long_text(60, special=30), labels=["kvcache"]),
+    page("dsid_9c0d1e2f0003", "Gateway failover", "Fail the gateway over to eu-west.", labels=[]),
+]
 
-    def listing(self, n, topic):
-        tickets = [dict(TICKET_MD, ticket_key=f"SUP-{i}", created_at=f"2026-03-{60 - i:02d}")
-                   for i in range(n)]
-        collection = Mock()
-        collection.get.return_value = {"ids": [f"id{i}" for i in range(n)], "metadatas": tickets,
-                                       "documents": [f"Summary {i}\nbody" for i in range(n)]}
-        search = TicketSearch(collection, {"severity": {"$eq": "sev1"}}, topic=topic)
-        return search, search.list_all().split("\n")
 
-    def test_list_all_gives_the_exact_count_sorted_and_capped(self):
-        search, lines = self.listing(60, topic=[])
-        self.assertEqual(lines[0], "60 tickets match the filters. This count is exact: the filters "
-                                   "cover the whole question.")
-        self.assertEqual(lines[1], "SUP-59 | in progress | sev1 | p1 | acmeanalytics | 2026-03-01 | Summary 59")
+def fixture_docs():
+    vocab = build_vocab(TICKETS)
+    link = Guardrail(vocab, engine="rules").link_entities
+    return vocab, ([to_record(t, vocab) for t in TICKETS] +
+                   [page_doc(p, vocab, link) for p in PAGES])
+
+
+def fixture_guardrail():
+    return Guardrail(fixture_docs()[0], engine="rules")
+
+
+def fixture_collection(docs=None):
+    client = chromadb.EphemeralClient()
+    return build_collection(client, f"docs_{uuid.uuid4().hex}", docs or fixture_docs()[1],
+                            embedding_function=KeywordEmbeddingFunction(), log=lambda *a: None)
+
+
+class Recorder:
+    """Forwards to a collection and records every query/get call."""
+
+    def __init__(self, collection):
+        self.collection, self.calls = collection, []
+
+    def __getattr__(self, name):
+        attr = getattr(self.collection, name)
+        if name not in ("query", "get"):
+            return attr
+
+        def call(*args, **kwargs):
+            self.calls.append((name, kwargs))
+            return attr(*args, **kwargs)
+        return call
+
+    def queries(self):
+        return [kw for name, kw in self.calls if name == "query"]
+
+
+class DocumentSearchTest(unittest.TestCase):
+    """Step 4: chunks are deduplicated per document, each shown as its best chunk with its
+    neighbours; the list tool counts documents per source."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.vocab, cls.docs = fixture_docs()
+        cls.collection = fixture_collection()
+
+    def test_best_chunk_comes_with_its_neighbours_in_order(self):
+        doc = next(d for d in self.docs if d.title == "Node drain procedure")
+        bodies = [text.split("\n", 1)[1] for _, text, _ in doc_chunks(doc)]
+        k = next(i for i, b in enumerate(bodies) if "zebra" in b)
+        self.assertTrue(2 <= k <= len(bodies) - 3)
+        out = DocumentSearch(self.collection).retrieve("zebra crossing alert")
+        self.assertIn("\n".join(bodies[k - 1:k + 2]), out)
+        self.assertNotIn(bodies[k - 2], out)
+        self.assertNotIn(bodies[k + 2], out)
+        self.assertIn(f"(excerpt: parts {k}-{k + 2} of {len(bodies)})", out)
+        self.assertEqual(out.count("[PAGE-5e6f7a8b |"), 1)
+
+    def test_each_document_appears_once_and_at_most_three(self):
+        search = DocumentSearch(self.collection)
+        out = search.retrieve("drain node verify replica rollout gateway")
+        cites = re.findall(r"^\[([A-Z]+-[0-9a-f]+) \|", out, re.M)
+        self.assertEqual(len(cites), len(set(cites)))
+        self.assertEqual(len(cites), 3)
+        self.assertEqual(sorted(search.returned), sorted(cites))
+
+    def test_headers_per_source(self):
+        out = DocumentSearch(self.collection).retrieve("gateway timeouts Acme")
+        self.assertIn("[SUP-1 | status: open | severity: sev1 | priority: p0 | customer: acmeanalytics | "
+                      "assignee: Kai Patel | reporter: Sofia Alvarez | environment: unknown | "
+                      "created: 2026-01-01 | updated: 2026-01-02 | sla due: unknown | "
+                      "components: api_gateway]\nGateway timeouts\n", out)
+        self.assertIn('[PAGE-1a2b3c4d | Confluence page "Gateway timeout runbook" | space: SRE', out)
+
+    def test_the_filter_applies_to_pages_and_tickets(self):
+        where = fixture_guardrail().process("gateway timeouts, excluding BrightCart").where
+        search = DocumentSearch(self.collection, where)
+        search.retrieve("gateway timeouts BrightCart checkout")
+        self.assertNotIn("SUP-2", search.returned)
+        self.assertNotIn("PAGE-1a2b3c4d", search.returned)
+        self.assertTrue(search.returned)
+
+    def test_output_stays_under_the_token_budget(self):
+        full = [Doc(f"dsid_{i:04d}abcd", f"Long page {i}", long_text(200), {
+            "source": "confluence", "doc_id": f"dsid_{i:04d}abcd", "cite": f"PAGE-{i:04d}abcd",
+            "title": f"Long page {i}", "customers": ["unknown"], "components": ["unknown"],
+            "regions": ["unknown"], "space": "SRE", "author": "A", "owner_team": "sre",
+            "page_status": "published", "updated_at": "2025-01-01", "labels": ["unknown"],
+            "confidentiality": "internal", "created_at": "2025-01-01"}) for i in range(5)]
+        out = DocumentSearch(fixture_collection(full), count_matches=True).retrieve("drain node replica")
+        self.assertEqual(out.count("[PAGE-"), 3)
+        self.assertLessEqual(count_tokens(out), SEARCH_TOKEN_BUDGET)
+
+    def test_retrieve_reports_n_of_m_documents(self):
+        out = DocumentSearch(self.collection, count_matches=True).retrieve("gateway")
+        self.assertTrue(out.startswith("Showing 3 of 6 documents that match the filters, ranked by "
+                                       "similarity to your search.\n\n["))
+
+    def test_list_all_counts_documents_per_source(self):
+        search = DocumentSearch(self.collection)
+        lines = search.list_all().split("\n")
+        self.assertEqual(lines[0], "6 documents match the filters: 3 Jira tickets, 3 Confluence pages. "
+                                   "This count is exact: the filters cover the whole question.")
+        self.assertEqual(len(lines), 7)
+        self.assertIn("SUP-1 | open | sev1 | p0 | acmeanalytics | 2026-01-01 | Gateway timeouts", lines)
+        self.assertIn("PAGE-5e6f7a8b | confluence | SRE | published | 2025-03-02 | Node drain procedure", lines)
+        self.assertEqual(len(search.returned), 6)
+
+    def test_list_all_caps_at_fifty(self):
+        many = [to_record(ticket(f"u{i}", "Acme", "us-east", "Sev1", "billing", key=f"SUP-{100 + i}",
+                                 created_at=f"2026-02-{1 + i % 28:02d}"), self.vocab) for i in range(60)]
+        lines = DocumentSearch(fixture_collection(many)).list_all().split("\n")
         self.assertEqual(len(lines), 1 + 50 + 1)
         self.assertEqual(lines[-1], "... and 10 more.")
-        self.assertEqual(len(search.returned), 50)
 
     def test_list_all_says_when_the_count_is_an_upper_bound(self):
-        _, lines = self.listing(3, topic=["gpu", "quota"])
-        self.assertEqual(lines[0], "3 tickets match the filters. This count is an upper bound: the "
-                                   "filters do not check the words gpu, quota.")
+        r = fixture_guardrail().process("How many sev1 gateway incidents?")
+        search = DocumentSearch(self.collection, r.where, topic=["gateway"], jira_only=jira_only_filters(r))
+        self.assertEqual(search.list_all().split("\n")[0],
+                         "5 documents match the filters: 2 Jira tickets, 3 Confluence pages. This count is "
+                         "an upper bound: the filters do not check the words gateway; severity sev1 is "
+                         "checked on Jira tickets only.")
 
 
 class SystemPromptTest(unittest.TestCase):
@@ -367,7 +470,8 @@ class SystemPromptTest(unittest.TestCase):
         prompt = system_prompt("full", self.result)
         for part in ("severity sev1", "region us-east",
                      "1 customer and 1 component were excluded at the user's request",
-                     "No matching tickets found", "list_matching_tickets", "exact or an upper bound"):
+                     "No matching documents found", "list_matching_documents", "exact or an upper bound",
+                     "(Jira tickets only)", "PAGE-"):
             self.assertIn(part, prompt)
         self.assertNotIn("brightcart", prompt.lower())
         self.assertNotIn("webhooks", prompt.lower())
@@ -380,18 +484,23 @@ class SystemPromptTest(unittest.TestCase):
 
 
 class AnswerFlowTest(unittest.TestCase):
-    """(d), (j), (l): one call path for every config."""
+    """(d), (j), (l): one call path for every config, on a real in-memory collection."""
 
-    def run_mode(self, mode, prompt, *steps, collection=None):
+    @classmethod
+    def setUpClass(cls):
+        cls.base = fixture_collection()
+
+    def run_mode(self, mode, prompt, *steps):
         model = ScriptedModel(*steps)
-        collection = collection or mock_collection()
+        collection = Recorder(self.base)
         return answer(prompt, mode, collection, REAL, model, PREFIXES), model, collection
 
     def test_plain_mode_searches_unfiltered_with_the_model_query(self):
         record, model, collection = self.run_mode("plain", "Find Sev1 tickets",
-                                                  ("retrieve", "sev1 tickets"), ("answer", "SUP-1."))
+                                                  ("retrieve", "gateway timeouts Acme"), ("answer", "SUP-1."))
         self.assertEqual(record["final_answer"], "SUP-1.")
-        collection.query.assert_called_once_with(query_texts=["sev1 tickets"], n_results=1, where=None)
+        self.assertEqual([(q["query_texts"], q["where"]) for q in collection.queries()],
+                         [(["gateway timeouts Acme"], None)])
         self.assertEqual(len(record["attempts"]), 1)
         self.assertTrue(record["attempts"][0]["check"]["passed"])
 
@@ -402,15 +511,23 @@ class AnswerFlowTest(unittest.TestCase):
             "guardrail", prompt, ("retrieve", "anything"), ("retrieve", "BrightCart sev1 incidents"),
             ("answer", "SUP-1."))
         self.assertIn(prompt, model.seen(0))
-        self.assertEqual([c.kwargs["query_texts"] for c in collection.query.call_args_list],
+        self.assertEqual([q["query_texts"] for q in collection.queries()],
                          [[result.clean_query], ["sev1 incidents"]])
-        self.assertTrue(all(c.kwargs["where"] == result.where for c in collection.query.call_args_list))
+        self.assertTrue(all(q["where"] == result.where for q in collection.queries()))
         self.assertEqual(record["attempts"][0]["queries"], [result.clean_query, "sev1 incidents"])
+
+    def test_the_model_writes_the_first_search_when_the_guardrail_cut_nothing(self):
+        prompt = "Which gateway runbooks mention timeouts?"
+        self.assertEqual(REAL.process(prompt).clean_query, prompt)
+        record, _, collection = self.run_mode("full", prompt, ("retrieve", "gateway timeout runbook"),
+                                              ("answer", "PAGE-1a2b3c4d."))
+        self.assertEqual(record["attempts"][0]["queries"], ["gateway timeout runbook"])
+        self.assertTrue(record["attempts"][0]["check"]["passed"])
 
     def test_full_mode_retries_once_after_a_hard_failure(self):
         record, model, _ = self.run_mode(
-            "full", "Show sev1 incidents", ("retrieve", "q"), ("answer", "SUP-999 matches."),
-            ("retrieve", "q"), ("answer", "SUP-1 matches."))
+            "full", "Show sev1 incidents", ("retrieve", "gateway timeouts Acme"), ("answer", "SUP-999 matches."),
+            ("retrieve", "gateway timeouts Acme"), ("answer", "SUP-1 matches."))
         self.assertEqual([a["check"]["passed"] for a in record["attempts"]], [False, True])
         self.assertEqual(record["final_answer"], "SUP-1 matches.")
         self.assertEqual(record["warnings"],
@@ -435,7 +552,7 @@ class AnswerFlowTest(unittest.TestCase):
 
     def test_blind_mode_masks_the_prompt_and_unmasks_the_answer(self):
         record, model, _ = self.run_mode(
-            "full-blind", "Show sev1 incidents, excluding BrightCart", ("retrieve", "q"),
+            "full-blind", "Show gateway timeouts, excluding BrightCart", ("retrieve", "q"),
             ("answer", "SUP-1 is the only match; [EXCLUDED_CUSTOMER_1] was excluded."))
         self.assertNotIn("BrightCart", model.seen(0) + model.seen(1))
         self.assertIn("[EXCLUDED_CUSTOMER_1]", model.seen(0))
@@ -443,29 +560,32 @@ class AnswerFlowTest(unittest.TestCase):
         self.assertTrue(record["attempts"][0]["check"]["passed"])
 
     def test_full_mode_offers_the_list_tool(self):
-        collection = mock_collection()
-        collection.get.return_value = {"ids": ["id0"], "metadatas": [TICKET_MD],
-                                       "documents": ["Gateway timeouts\nbody"]}
         record, model, _ = self.run_mode("full", "How many sev1 tickets are there?", ("list",),
-                                         ("answer", "1 ticket (exact count)."), collection=collection)
-        self.assertIn("1 tickets match the filters. This count is exact", model.seen(1))
+                                         ("answer", "5 documents (upper bound)."))
+        self.assertIn("5 documents match the filters: 2 Jira tickets, 3 Confluence pages.", model.seen(1))
+        self.assertIn("severity sev1 is checked on Jira tickets only", model.seen(1))
         self.assertTrue(record["attempts"][0]["check"]["passed"])
 
 
 class ConsistencyTest(unittest.TestCase):
-    """(e) Refuse to run when vocab.json and the collection disagree."""
+    """(e) Refuse to run when vocab.json and the collection disagree, or a source is missing."""
 
-    def collection(self):
+    def collection(self, *extra):
         collection = Mock()
         collection.get.return_value = {"metadatas": [
-            {"customer": "brightcart", "components": ["kv_cache"], "regions": ["us-east"], "ticket_key": "SUP-1"},
-            {"customer": "unknown", "components": ["unknown"], "regions": ["unknown"],
-             "ticket_key": "INT-2-junk-suffix"}]}
+            {"source": "jira", "cite": "SUP-1", "customers": ["brightcart"], "components": ["kv_cache"],
+             "regions": ["us-east"]},
+            {"source": "jira", "cite": "INT-2", "customers": ["unknown"], "components": ["unknown"],
+             "regions": ["unknown"]},
+            {"source": "confluence", "cite": "PAGE-1a2b3c4d", "customers": ["brightcart"],
+             "components": ["unknown"], "regions": ["us-east"]}, *extra]}
         return collection
 
     def test_matching_vocab_returns_the_key_prefixes(self):
         vocab = {"customers": {"brightcart": ["BrightCart"]}, "components": ["kv_cache"], "regions": ["us-east"]}
-        self.assertEqual(check_consistency(self.collection(), vocab), ["INT", "SUP"])
+        collection = self.collection()
+        self.assertEqual(check_consistency(collection, vocab), ["INT", "SUP"])
+        collection.get.assert_called_once_with(where={"chunk": 0}, include=["metadatas"])
 
     def test_mismatch_refuses_to_run(self):
         vocab = {"customers": {"brightcart": ["BrightCart"], "nimbledocs": ["NimbleDocs"]},
@@ -473,8 +593,19 @@ class ConsistencyTest(unittest.TestCase):
         with self.assertRaises(RuntimeError) as caught:
             check_consistency(self.collection(), vocab)
         self.assertEqual(str(caught.exception),
-                         "vocab.json does not match jira_tickets_v2 (1 customer only in vocab.json; "
+                         "vocab.json does not match enterprise_docs_v1 (1 customer only in vocab.json; "
                          "1 component only in the collection). Rerun ingest.py.")
+
+    def test_a_missing_source_refuses_to_run(self):
+        collection = Mock()
+        collection.get.return_value = {"metadatas": [
+            {"source": "jira", "cite": "SUP-1", "customers": ["unknown"], "components": ["unknown"],
+             "regions": ["unknown"]}]}
+        vocab = {"customers": {}, "components": [], "regions": []}
+        with self.assertRaises(RuntimeError) as caught:
+            check_consistency(collection, vocab)
+        self.assertEqual(str(caught.exception),
+                         "enterprise_docs_v1 has no confluence documents. Rerun ingest.py.")
 
 
 if __name__ == "__main__":
