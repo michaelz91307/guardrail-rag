@@ -186,5 +186,81 @@ class NotAppliedTest(unittest.TestCase):
             ("not_just", "Not filtering on BrightCart: 'not just' widens the search.")])
 
 
+class AnswerLayerGuardrailTest(unittest.TestCase):
+    """Issue-type followers, '&' in names, tidy clean_query, stripping model queries."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.g = Guardrail.from_vocab(ROOT / "vocab.json", engine="rules")
+
+    def test_issue_type_nouns_keep_a_weak_cue_exclusion(self):
+        for prompt in ("Show sev1 tickets, not BrightCart tasks", "no BrightCart support requests",
+                       "show sev1 incidents, not BrightCart major incidents",
+                       "no BrightCart billing questions", "no BrightCart access requests",
+                       "show open work, not BrightCart stories or epics"):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.g.process(prompt).exclude, {"customer": ["brightcart"]})
+
+    def test_ampersand_in_a_customer_name(self):
+        r = self.g.process("Show tickets excluding Ink & Byte Studios")
+        self.assertEqual(r.exclude, {"customer": ["inkbytestudios"]})
+        self.assertEqual(self.g.process("Show Ink & Byte Studios tickets").include,
+                         {"customer": ["inkbytestudios"]})
+
+    def test_clean_query_has_no_leftovers_after_the_cut(self):
+        expected = {
+            "List Sev1 tickets not from Nimbus Health but from Acme Analytics":
+                "List Sev1 tickets from Acme Analytics",
+            "Skip billing tickets and show me auth failures": "show me auth failures",
+            "Anything from closed tickets is out of scope; what's still open on the scheduler?":
+                "what's still open on the scheduler?",
+            "I do not want tickets from NorthBridge Bank in the results": "tickets",
+            "Token streaming bugs without the edge-proxy component": "Token streaming bugs",
+            "Tickets in Triage should be ignored. Which in-progress incidents mention KMS?":
+                "Which in-progress incidents mention KMS?",
+            "Give me every Sev1 outage excluding the Acme Health account": "Give me every Sev1 outage",
+            "Which tenants were throttled, but not BrightCart?": "Which tenants were throttled?",
+            "Please omit Lattice Health and AtlasSearch when you list the cache eviction bugs":
+                "list the cache eviction bugs",
+            "NovaHealth is not relevant here; what other customers saw 5xx errors on the api gateway?":
+                "what other customers saw 5xx errors on the api gateway?",
+            "No Sev3 tickets please, just the serious routing problems":
+                "just the serious routing problems",
+            "Other than the observability component, what touched tracing?": "what touched tracing?",
+            "Exclude resolved and closed tickets, then list the KMS problems": "list the KMS problems",
+            "Look at the dedicated tier, not the self-serve plan": "Look at the dedicated tier",
+            "Any tenant isolation issues where the customer was not NorthBridge Bank PLC?":
+                "Any tenant isolation issues?",
+            "Show issues outside of the EU West region": "Show issues",
+            "Customers that are not on the enterprise tier and had billing errors":
+                "Customers had billing errors",
+            "Find Sev2 incidents for Lattice Health, excluding BrightCart and Nimbus Health.":
+                "Find Sev2 incidents for Lattice Health.",
+            "Show tickets from customers who aren't BrightCart": "Show tickets from customers",
+            "show sev1 incidents, not BrightCart issues": "show sev1 incidents",
+            "non-BrightCart customers": "customers",
+            "Show everything but sev3 and sev2": "tickets",
+        }
+        for prompt, clean in expected.items():
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.g.process(prompt).clean_query, clean)
+
+    def test_strip_excluded_removes_excluded_mentions_from_a_model_query(self):
+        exclude = {"customer": ["brightcart"], "component": ["kvcache"]}
+        self.assertEqual(self.g.strip_excluded("BrightCart sev1 incidents", exclude), "sev1 incidents")
+        self.assertEqual(self.g.strip_excluded("sev1 incidents not from BrightCart", exclude),
+                         "sev1 incidents")
+        self.assertEqual(self.g.strip_excluded("kvcache eviction for NimbleDocs", exclude),
+                         "eviction for NimbleDocs")
+        self.assertEqual(self.g.strip_excluded("NimbleDocs sev1 incidents", exclude),
+                         "NimbleDocs sev1 incidents")
+
+    def test_topic_words_are_what_the_filters_do_not_cover(self):
+        self.assertEqual(self.g.topic_words("How many sev1 tickets for BrightCart?"), [])
+        self.assertEqual(self.g.topic_words("List all P0 incidents in us-east"), [])
+        self.assertEqual(self.g.topic_words("how many GPU quota requests are pending?"),
+                         ["gpu", "quota", "pending"])
+
+
 if __name__ == "__main__":
     unittest.main()
