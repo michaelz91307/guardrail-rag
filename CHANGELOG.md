@@ -1,5 +1,32 @@
 # Change Log
 
+## 2026-11-20: Answer layer
+
+Notes: `SESSION_NOTES.txt` section 15. Report: `verify-artifacts/2026-11-20-answer-layer/REPORT.md`.
+
+- `agent.py` has four modes (`--mode plain|guardrail|full|full-blind`, default `full`; `--compare`
+  runs all four):
+  - The answer check runs in every mode. It fails an answer that cites a ticket key no tool
+    returned, or that names an excluded customer except to say it was excluded.
+  - In full modes, the system prompt names the include filters and gives exclusions only by type
+    and count. Search results show "Showing N of M". `list_matching_tickets` answers "how many /
+    list all" with a count it calls exact or an upper bound. A failed check prints a warning and
+    retries once.
+  - full-blind masks excluded values as `[EXCLUDED_CUSTOMER_1]` tokens and unmasks the answer.
+  - Model follow-up queries have excluded values stripped.
+  - The agent refuses to start if `vocab.json` doesn't match the collection.
+- `guardrail.py`: issue-type nouns as followers, "&" in customer names, clean queries without
+  dangling words, exposed negated spans, `strip_excluded`, `topic_words`.
+- `benchmark_agent.py` (`--modes`) and `drive_agent.py` record the checks and list-tool reads.
+
+Verification:
+- runeval 115/115 and the probe at 0/24 and 0/6, both unchanged; missed controls 0/70;
+  benchmark false exclusions 0/96.
+- clean_query fragments went from 30/73 to 0/73. 74 unit tests pass, including the planted fake
+  key and excluded customer.
+- Live development run: 124 runs and 0 leaks. After the phrasing fix, 2 check failures remain,
+  neither a real error. full and full-blind show no difference.
+
 ## 2026-11-20: Tighter negation and visible exclusions
 
 Notes: `SESSION_NOTES.txt` section 14. Report: `verify-artifacts/2026-11-20-negation/REPORT.md`.

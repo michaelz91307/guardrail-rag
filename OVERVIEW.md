@@ -15,20 +15,20 @@ Skipped: `chroma_db/`, `ai-guardrail/`, `__pycache__/`, `EnterpriseRAG-Bench/`, 
 | `schema.py` | Normalizes ticket fields to canonical values, builds the vocabulary, turns a ticket into (id, text, metadata) | Jira JSON (via `load_tickets`) | nothing (returns data) | core |
 | `ingest.py` | Builds `vocab.json` and loads all tickets into ChromaDB | Jira JSON folder (`--jira`) | `vocab.json` (in the current dir), `chroma_db/` collection `jira_tickets_v2` | core |
 | `guardrail.py` | Entity linking, negation scope (rules or spaCy), `where` filter + cleaned query. CLI prints the result as JSON | `vocab.json` | stdout | core |
-| `agent.py` | CLI: guardrail, then a Gemini agent with a filtered ChromaDB retrieval tool. `--compare` also runs without the filter | `vocab.json`, `chroma_db/`, `.env` (`GEMINI_API_KEY`) | stdout | core |
+| `agent.py` | CLI: guardrail, then a Gemini agent with filtered ChromaDB tools, then the answer check. `--mode plain\|guardrail\|full\|full-blind` (default full); `--compare` runs all four. Refuses to start if `vocab.json` does not match the collection | `vocab.json`, `chroma_db/`, `.env` (`GEMINI_API_KEY`) | stdout | core |
 | `vocab.json` | Generated vocabulary: 2,252 customers (key to surface forms), 1,949 components with their spellings (`component_forms`), 10 regions, sev0–sev3 | – | – | core (generated) |
 | `preview_jira.py` | Shows a few raw tickets, or with `--metadata` the stored ChromaDB metadata | Jira JSON or `chroma_db/` | stdout | core (inspection tool) |
 | `test_queries.jsonl` | 115 hand-labelled prompts with gold include/exclude (29 dev, 31 heldout, 55 probe) | – | – | eval data |
 | `runeval.py` | A: parser accuracy against gold. B: filter leak count on all tickets. C: TF-IDF top-10 retrieval check | `vocab.json`, `test_queries.jsonl`, Jira JSON | stdout | eval |
-| `benchmark_agent.py` | Live Gemini runs with and without the guardrail; counts retrieved tickets that break the constraints, plus latency and tokens | `vocab.json`, `test_queries.jsonl`, `chroma_db/`, `.env` | `benchmark_results_3.json` (default) | eval |
+| `benchmark_agent.py` | Live Gemini runs in each mode (`--modes`, default all four); counts retrieved tickets that break the constraints, answer-check failures, retries and latency | `vocab.json`, `test_queries.jsonl`, `chroma_db/`, `.env` | `benchmark_results_3.json` (default) | eval |
 | `benchmark_results.json` | Benchmark output, 5 prompts, 2026-11-06 (engine not recorded) | – | – | eval output, superseded |
 | `benchmark_results_2.json` | Benchmark output, 5 prompts, spaCy, 2026-11-06 | – | – | eval output, superseded |
 | `benchmark_results_3.json` | Benchmark output, 5 prompts, spaCy, 2026-11-06 (latest) | – | – | eval output |
-| `test_agent.py` | Unit tests: the retrieval tool passes the filter to ChromaDB, and excluded records never reach the model (scripted model, no Gemini) | in-memory tickets via `test_support.py` | – | test |
+| `test_agent.py` | Unit tests (scripted model, no Gemini): the tools pass the filter to ChromaDB, Showing N of M, the list tool, model-query stripping, the answer check with planted errors, full-blind masking, the system prompt per mode, retry only in full modes, the consistency check | in-memory tickets via `test_support.py` | – | test |
 | `test_chromadb.py` | Unit tests on an in-memory ChromaDB, plus opt-in real-data tests (`RUN_CHROMADB_REAL_DATA=1`): all 115 prompts, and an exclusion check for every customer | `vocab.json`, `test_queries.jsonl`, `chroma_db/`, Jira JSON | – | test |
 | `test_support.py` | Test helpers: fixed embedding function, `ticket()` factory | – | – | test |
 | `test_schema.py` | Unit tests for `schema.py`: list fields, component merges, header fields, dedupe, non-customer names | in-memory tickets | – | test |
-| `test_guardrail.py` | Unit tests for linking on the real `vocab.json`: plural levels, non-customer names, common-word components | `vocab.json` | – | test |
+| `test_guardrail.py` | Unit tests on the real `vocab.json`: plural levels, non-customer names, common-word components, negation scope, notices, issue-type followers, "&" names, tidy clean queries, `strip_excluded`, `topic_words` | `vocab.json` | – | test |
 | `english_top10k.txt` | Google top-10k English words (no swears). A single-word component in it counts as a common word | – | – | core (data) |
 | `ReadMe.md` | Setup, run commands, test commands | – | – | docs |
 | `CHANGELOG.md` | Change history | – | – | docs |
@@ -38,7 +38,7 @@ Skipped: `chroma_db/`, `ai-guardrail/`, `__pycache__/`, `EnterpriseRAG-Bench/`, 
 | `.vscode/settings.json` | VS Code Python env settings | – | – | config |
 | `.claude/skills/verify-guardrail-agent/SKILL.md` + `features/*.md` | Skill instructions for end-to-end verification | – | – | test (docs) |
 | `.claude/skills/verify-guardrail-agent/scripts/doctor.py` | Checks venv, imports, vocab, collection, API key, and one guardrail parse | `vocab.json`, `chroma_db/`, `.env` | stdout | test |
-| `.claude/skills/verify-guardrail-agent/scripts/drive_agent.py` | Runs the real `agent.main()`, records every retrieval, flags leaks | same as `agent.py` | `<out>/transcript.txt`, `<out>/retrievals.json` | test |
+| `.claude/skills/verify-guardrail-agent/scripts/drive_agent.py` | Runs the real `agent.main()`, records every retrieval and list call, flags leaks, keeps each mode's run record (attempts and answer checks) | same as `agent.py` | `<out>/transcript.txt`, `<out>/retrievals.json` | test |
 
 Dead code in the files above (no whole file is dead):
 - `Guardrail(apply_includes=...)` is never set to False by any caller.
@@ -56,18 +56,24 @@ Dead code in the files above (no whole file is dead):
 - `_scope_rules(text, mentions)`: rules engine. Scans forward from pre-cues and backward from post-cues to decide which mentions are negated.
 - `_scope_spacy(text, mentions)`: spaCy engine. Masks regions with placeholders, parses the text, and takes the negated mentions from the dependency subtree.
 - `to_where(exclude, include)`: turns exclude/include sets into a ChromaDB `where` dict (`$ne`/`$nin`/`$eq`/`$in`; `$contains`/`$not_contains` on the `regions` and `components` lists). One clause per field, ANDed; several values of one field are ORed.
+- `_cut(query, spans)`: removes the negated spans to make `clean_query`, with the words each cut leaves dangling ("customers who are", "the X plan", a leading "and" or "; "). If no content word is left it returns "tickets".
 - `_tidy(s)`: cleans spaces, punctuation and trailing "and/or/but" from the cleaned query.
+- `strip_excluded(text, exclude)`: a model-written search query without excluded values (negated spans and plain mentions).
+- `topic_words(text)`: the words of a query that no metadata filter checks (components count as topic words).
 - `process(query)`: the full pipeline. Applies "non-X", "no customers other than X" / "nothing but X" / "ignore everything except X" (only X), "not just for X" (no filter on X) and "nothing lower", drops the exclusion of a common-word component that has no clear cue ("without billing"), lets exclusion win over inclusion, and returns a `GuardrailResult` whose `not_applied` lists exclusions it did not apply (weak_cue, unmatched, related, not_just), each with a message for the user.
 - `related_components(c)`: longer component names that contain `c` as whole words (webhooks -> webhook_delivery).
 
 **agent.py**
 - `format_ticket(document, metadata)`: puts a header line (key, status, severity, priority, customer, assignee, reporter, environment, created, updated, SLA due date, components) before the ticket text.
-- `build_retrieval_tool(collection, where, retrieval_query)`: the `retrieve_jira_tickets` tool. It always applies `where` and returns the top 3 results. The first call uses the cleaned query.
+- `TicketSearch`: the state one attempt's tools share: `where`, the cleaned first query, the stripping of later model queries, and every ticket returned (`returned`, by normalized key). `retrieve` returns the top 3 ("Showing 3 of M tickets that match the filters" in full modes). `list_all` returns every matching ticket, unranked, sorted by created date, capped at 50 lines, with a count it calls exact or an upper bound (topic words left in the query).
+- `build_tools(search, mode)`: `retrieve_jira_tickets`, plus `list_matching_tickets` in full modes.
+- `system_prompt(mode, result)`: the base prompt; full modes add the include filters by name, the exclusions by type and count only, and the rules (cite only returned keys, don't name excluded values, "No matching tickets found", use the list tool and say exact or upper bound).
+- `mask_prompt(result, guardrail)` / `unmask(text, mapping)`: full-blind. Each excluded mention inside a negated span becomes `[EXCLUDED_CUSTOMER_1]` and so on (one token per value, numbered per field); mentions outside the span stay.
+- `check_answer(answer, result, retrieved, guardrail, prefixes, mapping)`: returns an `AnswerCheck`. Hard findings: a cited key no tool returned, an excluded customer named outside a negation, an unknown token. Soft findings: other excluded fields, or a value the prompt also names outside its exclusion. Each finding says whether the name or key also appears in a returned ticket's text.
+- `answer(prompt, mode, collection, guardrail, model, prefixes)`: runs one config and returns the run record. In full modes a hard failure prints a warning and retries once with the problem stated; both attempts are kept.
 - `load_ticket_collection()`: opens `chroma_db/jira_tickets_v2` and fails if it is empty.
-- `build_agent(collection, where, model, retrieval_query)`: a smolagents `ToolCallingAgent` with that one tool and the system prompt.
-- `run_without_guardrail(...)`: runs the agent with no filter (for `--compare`).
-- `run_with_guardrail(...)`: runs the agent with the guardrail's filter and cleaned query.
-- `main()`: CLI entry point (`--engine`, `--compare`, prompt).
+- `check_consistency(collection, vocab)`: raises if customers, components or regions differ between `vocab.json` and the collection; returns the ticket key prefixes.
+- `main()`: CLI entry point (`--engine`, `--mode`, `--compare`, prompt). Returns the run records.
 
 **schema.py**
 - `canon_customer(name)`: "BrightCart Inc. (enterprise)" becomes `brightcart`. Vendor and team names in `NOT_A_CUSTOMER` (Redwood Inference, Redwood Internal, internal-only, internal-finance, internal-investigation) become `unknown`.
@@ -87,7 +93,7 @@ Dead code in the files above (no whole file is dead):
 
 ## 4. Flow: user prompt to final answer
 
-1. The user runs `python agent.py [--engine rules|spacy] [--compare] "<question>"`.
+1. The user runs `python agent.py [--engine rules|spacy] [--mode plain|guardrail|full|full-blind] [--compare] "<question>"`.
 2. `agent.py` loads `.env` and builds `Guardrail.from_vocab("vocab.json", engine=...)` (default `rules`).
 3. `guardrail.process(prompt)`:
    1. `link_entities` finds mentions (customer, region, component, severity, priority, status, env, tier).
@@ -95,12 +101,16 @@ Dead code in the files above (no whole file is dead):
    3. A weak cue (not, n't, no, never, without, nothing) excludes a mention only when it applies directly: only connectors in between, and the next word ends the phrase or names the records (tickets, issues, bugs, outages, ...). "kvcache logs" and "resolved quickly" are not excluded and not included, and get a notice instead.
    4. Special cases: "non-X" excludes X; "no customers other than X", "nothing but X" and "ignore everything except X" keep only X; "not just for X" puts no filter on X; "nothing lower" excludes lower severities; a common-word component is excluded only with a clear cue or when called a component or service.
    4. Mentions are split into `exclude` and `include`. Exclusion wins. Only customer, severity, priority, status, region and tier become include filters. Components never do.
-   5. `to_where` builds the ChromaDB filter. The negated spans are cut out to make `clean_query`.
-4. `load_ticket_collection()` opens `chroma_db/jira_tickets_v2`.
-5. A `LiteLLMModel` (`gemini/gemini-3.8-flash`) is created.
-6. `build_agent` wraps the collection in `retrieve_jira_tickets`, with `where` fixed inside the tool.
-7. `agent.run(original prompt)`: Gemini calls the tool. The first call searches with `clean_query`, later calls with Gemini's own query. Every call uses `where`, and each returns the top 3 tickets with header lines.
-8. Gemini writes the answer from what was retrieved. Before it, `agent.py` prints the exclusions and inclusions, then `[GUARDRAIL] Excluding: ...` and one `[GUARDRAIL] Not applied: ...` line per notice (`describe(result)`), then the final answer. The answer is not checked.
+   5. `to_where` builds the ChromaDB filter. `_cut` removes the negated spans and their leftovers to make `clean_query`.
+4. `load_ticket_collection()` opens `chroma_db/jira_tickets_v2`, and `check_consistency` refuses to go on if `vocab.json` does not match it (0.5 s scan).
+5. A `LiteLLMModel` (`gemini/gemini-3.8-flash`) is created. `agent.py` prints the exclusions and inclusions, `[GUARDRAIL] Excluding: ...` and one `[GUARDRAIL] Not applied: ...` line per notice.
+6. `answer(prompt, mode, ...)` for the chosen mode (all four with `--compare`):
+   - plain: no filter; the model's queries go to ChromaDB unchanged.
+   - guardrail: `where` on every call; the first search uses `clean_query`, later model queries go through `strip_excluded`.
+   - full: as guardrail, plus the filter-aware system prompt, "Showing N of M", and `list_matching_tickets`.
+   - full-blind: as full, but the model gets the masked prompt; the answer is unmasked before it is shown.
+7. `check_answer` runs on the raw answer in every mode and prints `[ANSWER CHECK] passed ...` or `failed: ...`. In full modes a hard failure prints `[ANSWER CHECK] WARNING: ... Retrying once.` and runs a fresh agent with the problem stated. If the retry also fails, its answer is shown with a second warning.
+8. `agent.py` prints `[MODE <name>]`, the check lines and warnings, then `Final Answer:`.
 
 ## 5. Flow: Jira JSON to ChromaDB
 

@@ -31,6 +31,19 @@ and run:
 .\ai-guardrail\Scripts\python.exe .\agent.py "Find Sev1 Jira tickets, excluding kvcache"
 ```
 
+`--mode` picks the config (default `full`). `--compare` runs all four in turn.
+
+| mode | metadata filter, stripped model queries | filter-aware prompt, "Showing N of M", `list_matching_tickets` | answer check | warning and one retry |
+|---|---|---|---|---|
+| `plain` | no | no | measured | no |
+| `guardrail` | yes | no | measured | no |
+| `full` | yes | yes | measured | yes |
+| `full-blind` | yes | yes, and excluded values reach the model only as `[EXCLUDED_CUSTOMER_1]`-style tokens | measured | yes |
+
+The answer check fails an answer that cites a ticket key no tool returned, or that names an
+excluded customer except to say it was excluded. On startup the agent refuses to run if
+`vocab.json` doesn't match the collection, so a stale vocab can't silently weaken the filters.
+
 ## ChromaDB filter integration test
 Run the deterministic guardrail and agent retrieval tests with the project environment:
 ```powershell
@@ -42,9 +55,10 @@ latest copy of a duplicated id). `test_guardrail.py` checks linking on the real 
 `test_chromadb.py` checks customer exclusion,
 severity/region inclusion, multiple-region inclusion (including a ticket in both
 regions; values of one field are ORed, different fields ANDed), and component exclusion.
-`test_agent.py` checks the ticket header and that the retrieval
-tool passes the preprocessed filter to ChromaDB and that excluded customer records
-are absent from retrieval. Synthetic tests use deterministic embeddings or a
+`test_agent.py` checks the ticket header, that the tools pass the preprocessed filter to
+ChromaDB, that excluded customer records are absent from retrieval, and that the answer check
+catches planted errors: a fake ticket key and a named excluded customer. It also covers
+full-blind masking and the retry. Synthetic tests use deterministic embeddings or a
 mocked collection, so they do not invoke Gemini or touch the persistent `chroma_db`.
 
 To also run all 115 labeled prompts against the persistent `jira_tickets_v2`

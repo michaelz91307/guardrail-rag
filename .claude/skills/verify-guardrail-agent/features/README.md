@@ -30,6 +30,6 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 ## Features
 
 - [Ask a guarded question](./ask-question.md): the `agent.py` default path. The guardrail filter is enforced on retrieval and Gemini answers from the filtered tickets. **Proven 2026-11-17.**
-- [Compare with and without guardrail](./compare-mode.md): `agent.py --compare` shows unguarded vs guarded answers side by side.
+- [Compare the four modes](./compare-mode.md): `agent.py --compare` runs plain, guardrail, full and full-blind in turn.
 - [Parse a prompt](./parse-prompt.md): `guardrail.py` prints the include/exclude/where JSON without retrieval or the LLM.
 - [Inspect stored ticket metadata](./preview-metadata.md): `preview_jira.py` shows raw ticket JSON or the normalized ChromaDB metadata the filters run against.

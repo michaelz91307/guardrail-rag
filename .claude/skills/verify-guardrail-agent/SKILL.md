@@ -54,22 +54,23 @@ The plain user command also works: `.\ai-guardrail\Scripts\python.exe .\agent.py
 .\ai-guardrail\Scripts\python.exe preview_jira.py --metadata --limit 3 --description-chars 120
 ```
 
-Stable handles: the console lines `[GUARDRAIL] Exclusions: {...}`, `[GUARDRAIL] Inclusions: {...}`, `[GUARDRAIL] Excluding: ...` (readable list, or `nothing`), `[GUARDRAIL] Not applied: ...` (one per notice; `retrievals.json` has them under `guardrail.not_applied`), `Final Answer:`, `[WITHOUT GUARDRAIL]`, `[WITH GUARDRAIL]`. Metadata keys are `severity` (`sev0`–`sev3`), `priority`, `customer` (normalized, no spaces or punctuation), `components` and `regions` lists, `assignee`, `reporter`, `environment`, `sla_due_at`, and `ticket_key`.
+Stable handles: the console lines `[GUARDRAIL] Exclusions: {...}`, `[GUARDRAIL] Inclusions: {...}`, `[GUARDRAIL] Excluding: ...` (readable list, or `nothing`), `[GUARDRAIL] Not applied: ...` (one per notice; `retrievals.json` has them under `guardrail.not_applied`), `[MODE <plain|guardrail|full|full-blind>]`, `[ANSWER CHECK] passed ...` / `failed: ...` (one per attempt), `[ANSWER CHECK] WARNING: ...` (full modes only), `Final Answer:`. On startup `agent.py` refuses to run if `vocab.json` doesn't match the collection (`vocab.json does not match jira_tickets_v2 (...). Rerun ingest.py.`). Metadata keys are `severity` (`sev0`–`sev3`), `priority`, `customer` (normalized, no spaces or punctuation), `components` and `regions` lists, `assignee`, `reporter`, `environment`, `sla_due_at`, and `ticket_key`.
 
 ## Evidence
 
 Write everything to `verify-artifacts/<run-id>/` at the repo root (for example `verify-artifacts/2026-11-17-kvcache/`). The driver writes:
 
 - `transcript.txt`: full stdout and stderr of the agent run, including the smolagents step log and the final answer.
-- `retrievals.json`: argv, the guardrail's `exclude`/`include`/`where`/`clean_query`, every retrieval (query text, where, returned IDs and full metadata), `violating_ids` for each retrieval, `guarded_retrieval_count`, and `guarded_leaks`.
+- `retrievals.json`: argv, the guardrail's `exclude`/`include`/`where`/`clean_query`, every retrieval (query text, where, returned IDs and full metadata), `violating_ids` for each retrieval (including `list_matching_tickets` calls, marked `tool`), `guarded_retrieval_count`, `guarded_leaks`, `answers` (one run record per mode: model prompt, token mapping, each attempt with its answer check, warnings), and `answer_check_failed_final`.
 
 For parse-only and preview proofs, redirect the output into the same folder (`> verify-artifacts\<run-id>\parse.json`).
 
 Proof standards:
-- Use the real user path: `agent.main()` with argv, the real collection and the real model. Do not call `build_retrieval_tool` directly or pass a hand-built `where`. That is what the unit tests in `test_agent.py` already do.
+- Use the real user path: `agent.main()` with argv, the real collection and the real model. Do not call `TicketSearch` or `answer()` directly or pass a hand-built `where`. That is what the unit tests in `test_agent.py` already do.
 - A filter claim needs the retrieved ticket metadata, not just the model's prose. The answer text can mention excluded entities even when retrieval was correct, and it can omit them even when retrieval leaked.
 - `guarded_retrieval_count` must be ≥ 1. If it is 0, the model never called the tool and the run proves nothing about filtering, so retry or report it.
-- In `--compare` mode, unguarded retrievals (`where: null`) are expected to contain violations. That contrast is the point. Only guarded leaks fail the run.
+- In `--compare` mode, the plain mode's retrievals (`where: null`) are expected to contain violations. That contrast is the point. Only guarded leaks fail the run.
+- The answer check is a measurement. A failed check doesn't change the exit code, so read `answer_check_failed` on the `[verify]` line.
 
 ## Cleanup
 
@@ -82,4 +83,4 @@ The agent only reads `./chroma_db`, so concurrent agent drives are safe. `ingest
 ## Helpers
 
 - `scripts/doctor.py`: the read-only health check above. No arguments.
-- `scripts/drive_agent.py`: `--out <dir> -- [--compare] <prompt words>`. It forces UTF-8 output (see the gotcha in features/ask-question.md) and reuses `benchmark_agent._matches_constraints` to decide violations.
+- `scripts/drive_agent.py`: `--out <dir> -- [--mode <mode>] [--compare] <prompt words>`. It forces UTF-8 output (see the gotcha in features/ask-question.md) and reuses `benchmark_agent._matches_constraints` to decide violations.

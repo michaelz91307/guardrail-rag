@@ -402,3 +402,87 @@ New open issues:
 - spaCy: still unmeasured. Only the process()-level parts (non-, only X, not just, notices for the
   common-word drop) reach it.
 - Still open: answer check in agent.py (section 11, item 1).
+
+15. ANSWER LAYER: ANSWER CHECK, FOUR MODES, LIST TOOL, CONSISTENCY CHECK (2026-11-20)
+Evidence: verify-artifacts/2026-11-20-answer-layer/ (REPORT.md; PLAN.md holds the approved plan).
+Rerun all checks: sh verify-artifacts/2026-11-20-answer-layer/run_checks.sh <label>
+Live evaluation: python verify-artifacts/2026-11-20-answer-layer/live_eval.py . <out> [--report]
+Commits: 4772fb3 failing tests; abe2217 implementation. The docs commit also holds the check fix
+  for answer phrasings found live (tests first).
+What changed and why:
+- agent.py has four modes. plain: no filter. guardrail: filter only. full: filter plus the answer
+  layer. full-blind: full, but the model sees excluded values only as tokens.
+  --mode picks one (default full); --compare runs all four. answer() is the one call path.
+- Answer check (a), measured in every mode:
+  - Hard findings: a cited key no tool returned (junk keys like SUP-22645-dedicated-... are
+    normalized); an excluded customer named outside a negation; an unknown blind token.
+  - Soft findings: other excluded fields, and a value the prompt also names outside its
+    exclusion.
+  - A name is allowed when it is in a negated span, or when its sentence has an exclusion word
+    (exclude, except, omit, other than, besides, aside from, apart from, left out, filtered out).
+  Why: until now nothing checked the answer itself.
+- full modes add four things:
+  - A system prompt naming the include filters, with exclusions given only by type and count
+    ("1 customer was excluded at the user's request"), plus the rules: cite only returned keys,
+    "No matching tickets found", use the list tool.
+  - "Showing N of M tickets that match the filters".
+  - list_matching_tickets: unranked, created-date order, 50 lines, and a count it calls exact or
+    an upper bound (topic words left in the query).
+  - On a hard failure, a warning and one retry, with both attempts recorded.
+- full-blind: each excluded mention inside the negated span becomes [EXCLUDED_CUSTOMER_1] and so
+  on, one token per value. Mentions outside the span stay. The answer is unmasked before it is
+  shown.
+- Model-written follow-up queries have excluded values stripped (d).
+- Startup: check_consistency refuses to run when vocab.json and the collection disagree on
+  customers, components or regions (0.5 s scan).
+- guardrail.py:
+  - Issue-type followers (tasks, questions, stories, epics, support, billing, major, access).
+  - "&" in customer names (Ink & Byte Studios).
+  - _cut trims dangling words after a cut ("customers who are", "the X plan", leading "and"),
+    falling back to "tickets".
+  - Negated spans are exposed on GuardrailResult.
+  - New strip_excluded and topic_words.
+Before / after (before = e603076, after = final code):
+  check                                   before                   after
+  runeval 115 rows exclude / include      115/115, 115/115         115/115, 115/115
+  runeval leaks / TF-IDF top-10           0 / 0 of 700             0 / 0 of 700
+  strictness probe (rules)                0/24 false, 0/6 missed   same
+  missed controls, all 70 that exclude    0/70                     0/70
+  db_impact wanted removed                0, 0                     0, 0
+  bench false exclusions; header          0/96; 16/16              0/96; 16/16
+  clean_query fragments (cut gold rows)   30/73                    0/73
+  unit tests                              45 OK                    74 OK (2 skipped)
+  real-data customer test                 2 unlinkable             1 (junk Polylingo entry)
+  guardrail time per prompt               3.9 ms                   3.9 ms
+(g) retrieval with the original prompt vs clean_query, same filter. 76 questions and 82 expected
+  docs, in fixed halves; decided on half A. As written, clean_query never differs. With ",
+  excluding BrightCart" added, top-10 on half A is 30 vs 30 and on half B 30 vs 31 (top-3: 26 vs
+  28 and 24 vs 27). So clean_query stays the first search. The (h) tidy doesn't change these
+  numbers, because the suffix leaves no fragment.
+Live evaluation, DEVELOPMENT RESULTS: 31 prompts in 4 modes, 124 Gemini runs, 0 errors, 0 filter
+  leaks.
+  - First-attempt check failures at run time: plain 1, guardrail 3, full 1, blind 0. Rescored with
+    the current check: 0, 2, 0, 0.
+  - By hand, none of the 5 was a real error. Three were exclusion phrasings, now accepted ("have
+    been excluded", "the excluded customer X", "excluding X (SUP-1) and Y"). h03 ("no record
+    exists for BrightCart") and s2 (cited INT-4820, a key from a returned ticket's text) still
+    fail.
+  - False-alarm rate by the agreed definition (names or keys quoted from allowed tickets' text):
+    1/5, s2.
+  - The one retry (d16, full) was a false alarm; the retry answer dropped the name.
+  - full vs full-blind: excluded customers named in the shown answer 0 vs 0; metadata gold value
+    15/16 vs 15/16. No difference in this sample.
+  - qst_0095 is missed in the guarded modes because the full-prompt first search ranks
+    SUP-888000 above the gold ticket. plain's shorter model query found it.
+  - s3: both full modes said "No matching tickets found" where guardrail mode answered.
+New open issues:
+- Answer check: "no record exists for X" style negations still fail. A key quoted from a returned
+  ticket's text is a hard finding.
+- The "No matching tickets found" rule may make the model give up on loosely matching questions
+  (s3).
+- The first search embeds the whole prompt when nothing is cut, which can hurt ranking
+  (qst_0095). Compare it against a model-written or shortened first query.
+- (k) The attribute check (assignee, status, severity, priority, SLA next to a cited key) is
+  planned in REPORT.md, not built.
+- The junk ticket keys are still stored with file names. Fix them at the next ingest.
+- Section 11, item 1 (answer check) is done.

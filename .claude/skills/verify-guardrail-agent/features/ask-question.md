@@ -7,8 +7,11 @@ A user asks a natural-language question about Jira tickets. The agent prints the
 - `ask-default` uses the built-in default prompt (`Find Sev1 Jira tickets, but exclude the kvcache component.`) when no prompt is given.
 - `ask-exclude` keeps tickets with an excluded customer, component, region or severity out of retrieval.
 - `ask-include` restricts retrieval to included severity, priority, region or customer values.
-- `ask-clean-query` embeds the cleaned query (negated span removed) instead of the raw prompt.
+- `ask-clean-query` embeds the cleaned query (negated span removed) instead of the raw prompt. Later model queries have excluded names stripped.
 - `ask-answer` prints `Final Answer:` grounded in the retrieved tickets, citing ticket keys from the result headers.
+- `ask-check` prints `[ANSWER CHECK] passed ...` or `failed: ...`. A key no tool returned, or an excluded customer named outside a negation, fails it. In the default `full` mode a failure prints `[ANSWER CHECK] WARNING: ... Retrying once.` and the agent answers again.
+- `ask-count` answers "how many / list all" with `list_matching_tickets`. Its first line says whether the count is exact or an upper bound.
+- `ask-mode` picks the config with `--mode plain|guardrail|full|full-blind` (default `full`).
 - `ask-engine` selects the parser with `--engine rules|spacy` (default `rules`).
 
 ## How to get to it (user POV)
@@ -33,8 +36,8 @@ Preconditions:
 
 - Piping or redirecting output on Windows without UTF-8 crashes inside smolagents/rich with `UnicodeEncodeError: 'charmap' codec`. The driver forces UTF-8. For plain `agent.py` runs, set `$env:PYTHONIOENCODING="utf-8"` first.
 - `n_results` is `min(3, count)`, so each retrieval returns at most 3 tickets. A clean result over 3 tickets is weak evidence on its own, so prove two or more prompts.
-- The model may call the retrieval tool several times. Only the first call uses the guardrail's cleaned query; later calls use the model's own `search_query` (it may even name the excluded entity, for example `kvcache sev1`). The `where` filter still applies to every call, and every guarded call is checked.
+- The model may call the retrieval tool several times. Only the first call uses the guardrail's cleaned query. Later calls use the model's own `search_query` with excluded names stripped (`kvcache sev1` is sent as `sev1`), except in `--mode plain`. The `where` filter applies to every guarded call, and every guarded call is checked.
 - Each tool result starts with a `[KEY | severity: … | customer: … | components: …]` header. smolagents' console log drops the leading `[`; the model receives it intact.
-- The rules engine leaves cue fragments in the cleaned query, for example `Find Sev1 Jira tickets, but component.` for the default prompt. Filtering is still correct. Don't treat that as the failure unless the task is about `clean_query`.
+- A cleaned query that loses all its content words becomes `tickets` ("I don't care about BrightCart"). The default prompt's cleaned query is `Find Sev1 Jira tickets.`
 - `agent.py` and `benchmark_agent.py` default to `--engine rules`; pass `--engine spacy` to switch. The transcript's `[GUARDRAIL] Engine:` line and `retrievals.json`'s `guardrail_engine` record which ran. `guardrail.py` run directly defaults to spaCy, so it can disagree with the agent.
 - A live run takes about 10–60 s and spends Gemini quota. Don't loop it over all 60 labeled prompts. That is `benchmark_agent.py`'s job (`--limit`, `--output`).
