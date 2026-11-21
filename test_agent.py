@@ -555,6 +555,31 @@ class ReadDocumentTest(unittest.TestCase):
         self.assertEqual(DocumentSearch(self.collection).read("PAGE-77aa88bb", from_part=n + 1),
                          f"PAGE-77aa88bb has {n} parts; from_part must be 1 to {n}.")
 
+    def test_a_key_that_names_several_tickets_reads_one_of_them(self):
+        # Found by the Step 5 live check: the dataset reuses Jira keys (575 keys name 1,530
+        # tickets), so read_document merged unrelated tickets. It reads the ticket a tool already
+        # returned under that key, else the first by doc_id, and says how many share the key.
+        vocab = build_vocab(TICKETS)
+        same = [to_record(ticket("uuid-a", "Acme Analytics", "us-east", "Sev1", "api_gateway", key="SUP-7",
+                                 summary="Walrus outage", description="Walrus gateway outage."), vocab),
+                to_record(ticket("uuid-b", "BrightCart Inc.", "us-east", "Sev2", "api_gateway", key="SUP-7",
+                                 summary="Pelican errors", description="Pelican checkout errors."), vocab)]
+        col = fixture_collection(same)
+        search = DocumentSearch(col)
+        self.assertIn("Pelican", search.retrieve("pelican checkout errors").split("\n\n---\n\n")[0])
+        out = search.read("SUP-7")
+        self.assertIn("Pelican checkout errors.", out)
+        self.assertNotIn("Walrus", out)
+        self.assertIn("(SUP-7 names 2 documents that match the filters; this is the one a search returned.)", out)
+        first = DocumentSearch(col).read("SUP-7")
+        self.assertIn("Walrus gateway outage.", first)
+        self.assertNotIn("Pelican", first)
+        self.assertIn("(SUP-7 names 2 documents that match the filters; this is one of them.)", first)
+        where = fixture_guardrail().process("gateway errors, excluding Acme Analytics").where
+        only = DocumentSearch(col, where).read("SUP-7")
+        self.assertIn("Pelican checkout errors.", only)
+        self.assertNotIn("names 2 documents", only)
+
     def test_search_excerpts_point_to_read_document(self):
         out = DocumentSearch(self.collection).retrieve("zebra crossing alert")
         self.assertRegex(out, r"\(excerpt: parts \d+-\d+ of \d+\) Call read_document for the rest\.\n")
