@@ -1,4 +1,5 @@
 import argparse
+import collections
 import os
 import re
 from dataclasses import asdict, dataclass
@@ -8,17 +9,18 @@ import chromadb
 from dotenv import load_dotenv
 from smolagents import LiteLLMModel, ToolCallingAgent, tool
 
-from guardrail import Guardrail
+from chunking import count_tokens
+from guardrail import SHARED_INCLUDE, Guardrail
+from schema import COLLECTION_NAME, SOURCES
 
 
 ROOT = Path(__file__).resolve().parent
-COLLECTION_NAME = "jira_tickets_v2"
 MODEL_ID = "gemini/gemini-3.8-flash"
 DEFAULT_PROMPT = "Find Sev1 Jira tickets, but exclude the kvcache component."
 SYSTEM_PROMPT = (
-    "You answer questions about Jira tickets using the retrieve_jira_tickets tool. "
-    "Use the tool before making claims about tickets, and do not claim details that "
-    "are not in the results."
+    "You answer questions about Jira tickets and Confluence pages using the search_documents "
+    "tool. Use the tool before making claims about them, and do not claim details that are not "
+    "in the results."
 )
 
 GUARDRAIL_ENGINES = ("rules", "spacy")
@@ -28,29 +30,18 @@ GUARDRAIL_ENGINES = ("rules", "spacy")
 MODES = ("plain", "guardrail", "full", "full-blind")
 FULL_MODES = {"full", "full-blind"}
 LIST_CAP = 50
+CHUNK_POOL = 60             # chunks fetched per search before deduplicating by document
+DOCS_PER_SEARCH = 3
+SEARCH_TOKEN_BUDGET = 2500  # one search_documents output, in embedder tokens
 TOKEN = re.compile(r"\[EXCLUDED_[A-Z]+_\d+\]")
 FIELD_NAMES = {"customer": ("customer", "customers"), "component": ("component", "components"),
                "region": ("region", "regions"), "severity": ("severity level", "severity levels"),
                "priority": ("priority level", "priority levels"), "status": ("status", "statuses"),
                "env_tier": ("environment", "environments"),
-               "customer_tier": ("customer tier", "customer tiers")}
+               "customer_tier": ("customer tier", "customer tiers"), "source": ("source", "sources")}
 TOKEN_FIELD = {"env_tier": "ENVIRONMENT", "customer_tier": "TIER"}
 EXCLUSION_WORDS = re.compile(r"\b(?:exclud\w*|except\w*|omit\w*|other than|besides|aside from|"
                              r"apart from|left out|leaving out|filtered out)\b", re.I)
-
-
-HEADER_FIELDS = [("status", "status"), ("severity", "severity"), ("priority", "priority"),
-                 ("customer", "customer"), ("assignee", "assignee"), ("reporter", "reporter"),
-                 ("environment", "environment"), ("created", "created_at"),
-                 ("updated", "updated_at"), ("sla due", "sla_due_at")]
-
-
-def format_ticket(document, metadata):
-    fields = [f"{label}: {metadata.get(key, 'unknown')}" for label, key in HEADER_FIELDS]
-    fields[0] = fields[0].replace("_", " ")   # "in_progress" -> "in progress"
-    components = [c for c in metadata.get("components", []) if c != "unknown"]
-    fields.append(f"components: {', '.join(components) or 'none'}")
-    return f"[{metadata.get('ticket_key', 'unknown')} | {' | '.join(fields)}]\n{document}"
 
 
 def describe(result):
@@ -61,35 +52,47 @@ def describe(result):
     return lines
 
 
-def normalize_key(key):
-    """A few stored keys carry a file name: "SUP-22645-dedicated-capacity-..." -> "SUP-22645"."""
-    match = re.match(r"[A-Z][A-Z0-9]*-\d+", key)
-    return match.group(0) if match else key
+def _and(items):
+    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
 
 
-class TicketSearch:
+def _filter_text(fld, values):
+    return f"{FIELD_NAMES[fld][0].removesuffix(' level')} {' or '.join(values)}"
+
+
+def jira_only_filters(result):
+    """The include filters that only Jira tickets are checked against, as readable text."""
+    return [_filter_text(f, v) for f, v in result.include.items() if f not in SHARED_INCLUDE]
+
+
+def _with_first_chunk(where):
+    """Every chunk carries its document's metadata, so chunk 0 stands for the document."""
+    if where is None:
+        return {"chunk": 0}
+    return {"$and": (where["$and"] if "$and" in where else [where]) + [{"chunk": 0}]}
+
+
+class DocumentSearch:
     """What the tools of one agent attempt share: the filter, the cleaned first query, how later
-    model queries are stripped, and every ticket the tools returned."""
+    model queries are stripped, and every document the tools returned (by cite)."""
 
     def __init__(self, collection, where=None, first_query=None, strip=None,
-                 count_matches=False, topic=()):
+                 count_matches=False, topic=(), jira_only=()):
         self.collection = collection
         self.where = where
         self.pending = [first_query] if first_query else []
         self.strip = strip
         self.count_matches = count_matches
         self.topic = list(topic)
-        self.returned = {}      # normalized ticket key -> {"metadata", "document"}
+        self.jira_only = list(jira_only)
+        self.returned = {}      # cite -> {"metadata", "document"}
         self.queries = []       # every text sent to ChromaDB
+        self.sizes = []         # tokens of every search_documents output
         self._total = None
-
-    def _remember(self, metadata, document):
-        key = normalize_key(metadata.get("ticket_key", "unknown"))
-        self.returned[key] = {"metadata": metadata, "document": document}
 
     def total(self):
         if self._total is None:
-            self._total = len(self.collection.get(where=self.where, include=[])["ids"])
+            self._total = len(self.collection.get(where=_with_first_chunk(self.where), include=[])["ids"])
         return self._total
 
     def retrieve(self, search_query):
@@ -98,49 +101,83 @@ class TicketSearch:
         else:
             query = self.strip(search_query) if self.strip else search_query
         self.queries.append(query)
-        results = self.collection.query(query_texts=[query], n_results=min(3, self.collection.count()),
-                                        where=self.where)
-        documents, metadatas = results["documents"][0], results["metadatas"][0]
-        if not documents:
+        got = self.collection.query(query_texts=[query], n_results=min(CHUNK_POOL, self.collection.count()),
+                                    where=self.where, include=["metadatas"])
+        best = {}               # doc_id -> metadata of its best chunk, in rank order
+        for md in got["metadatas"][0]:
+            best.setdefault(md["doc_id"], md)
+            if len(best) == DOCS_PER_SEARCH:
+                break
+        if not best:
             return "No documents found matching these constraints."
-        for document, metadata in zip(documents, metadatas):
-            self._remember(metadata, document)
-        body = "\n\n---\n\n".join(format_ticket(d, m) for d, m in zip(documents, metadatas))
-        if not self.count_matches:
-            return body
-        return (f"Showing {len(documents)} of {self.total()} tickets that match the filters, "
-                f"ranked by similarity to your search.\n\n{body}")
+        hits = list(best.values())
+        ids = [f"{md['doc_id']}#{n}" for md in hits
+               for n in range(max(0, md["chunk"] - 1), min(md["chunks"], md["chunk"] + 2))]
+        window = self.collection.get(ids=ids, include=["documents"])
+        text_of = dict(zip(window["ids"], window["documents"]))
+        if self.count_matches:
+            lead = (f"Showing {len(hits)} of {self.total()} documents that match the filters, "
+                    "ranked by similarity to your search.\n\n")
+        else:
+            lead = ""
+        # Neighbours for every document if that fits the budget, else for the best-ranked ones.
+        for wide in range(len(hits), -1, -1):
+            blocks = [self._block(md, text_of, neighbours=i < wide) for i, md in enumerate(hits)]
+            out = lead + "\n\n---\n\n".join(b for b, _ in blocks)
+            if wide == 0 or count_tokens(out) <= SEARCH_TOKEN_BUDGET:
+                break
+        for md, (_, merged) in zip(hits, blocks):
+            self.returned[md["cite"]] = {"metadata": md, "document": merged}
+        self.sizes.append(count_tokens(out))
+        return out
+
+    @staticmethod
+    def _block(md, text_of, neighbours):
+        n, total = md["chunk"], md["chunks"]
+        lo, hi = (max(0, n - 1), min(total - 1, n + 1)) if neighbours else (n, n)
+        parts = [text_of[f"{md['doc_id']}#{k}"] for k in range(lo, hi + 1)]
+        merged = "\n".join(p.split("\n", 1)[1] if "\n" in p else "" for p in parts)
+        if (lo, hi) == (0, total - 1):
+            note = ""
+        elif lo == hi:
+            note = f"(excerpt: part {lo + 1} of {total})\n"
+        else:
+            note = f"(excerpt: parts {lo + 1}-{hi + 1} of {total})\n"
+        return f"{SOURCES[md['source']].header(md)}\n{md['title']}\n{note}{merged}", merged
 
     def list_all(self):
-        got = self.collection.get(where=self.where, include=["metadatas", "documents"])
-        rows = sorted(zip(got["metadatas"], got["documents"]),
-                      key=lambda row: (row[0].get("created_at", ""), row[0].get("ticket_key", "")))
+        mds = self.collection.get(where=_with_first_chunk(self.where), include=["metadatas"])["metadatas"]
+        mds = sorted(mds, key=lambda m: (m.get("created_at", ""), m["cite"]))
+        per = collections.Counter(m["source"] for m in mds)
+        counts = ", ".join(f"{per[s]} {SOURCES[s].noun[per[s] != 1]}" for s in SOURCES if per[s])
+        reasons = []
         if self.topic:
-            note = ("This count is an upper bound: the filters do not check the words "
-                    f"{', '.join(self.topic)}.")
-        else:
-            note = "This count is exact: the filters cover the whole question."
-        lines = [f"{len(rows)} tickets match the filters. {note}"]
-        for metadata, document in rows[:LIST_CAP]:
-            self._remember(metadata, document)
-            lines.append(" | ".join([
-                metadata.get("ticket_key", "unknown"), metadata.get("status", "unknown").replace("_", " "),
-                metadata.get("severity", "unknown"), metadata.get("priority", "unknown"),
-                metadata.get("customer", "unknown"), metadata.get("created_at", "unknown"),
-                document.split("\n", 1)[0][:80]]))
-        if len(rows) > LIST_CAP:
-            lines.append(f"... and {len(rows) - LIST_CAP} more.")
+            reasons.append(f"the filters do not check the words {', '.join(self.topic)}")
+        if self.jira_only and set(per) - {"jira"}:
+            verb = "is" if len(self.jira_only) == 1 else "are"
+            reasons.append(f"{_and(self.jira_only)} {verb} checked on Jira tickets only")
+        note = (f"This count is an upper bound: {'; '.join(reasons)}." if reasons
+                else "This count is exact: the filters cover the whole question.")
+        lines = [f"{len(mds)} documents match the filters{': ' + counts if counts else ''}. {note}"]
+        for md in mds[:LIST_CAP]:
+            self.returned[md["cite"]] = {"metadata": md, "document": md["title"]}
+            lines.append(SOURCES[md["source"]].list_line(md))
+        if len(mds) > LIST_CAP:
+            lines.append(f"... and {len(mds) - LIST_CAP} more.")
         return "\n".join(lines)
 
 
 def build_tools(search, mode):
     @tool
-    def retrieve_jira_tickets(search_query: str) -> str:
-        """Search Jira tickets while enforcing preprocessed metadata constraints.
+    def search_documents(search_query: str) -> str:
+        """Search Jira tickets and Confluence pages while enforcing preprocessed metadata
+        constraints. Returns up to 3 documents, each as its best-matching passage with the
+        passages around it.
 
-        Each result starts with a header giving the ticket key, status, severity,
-        priority, customer, assignee, reporter, environment, created and updated
-        dates, SLA due date, and components.
+        Each result starts with a header. A Jira ticket's header gives its key, status,
+        severity, priority, customer, assignee, reporter, environment, dates and components. A
+        Confluence page's header gives its PAGE- id, title, space, owner team, status, author,
+        last update and components.
 
         Args:
             search_query: Semantic search text. The first call may use the
@@ -149,48 +186,49 @@ def build_tools(search, mode):
         return search.retrieve(search_query)
 
     if mode not in FULL_MODES:
-        return [retrieve_jira_tickets]
+        return [search_documents]
 
     @tool
-    def list_matching_tickets() -> str:
-        """List every ticket that matches the system's filters, unranked and sorted by creation
-        date, one line each. Use it for "how many" and "list all" questions. The first line
-        gives the count and says whether it is exact or an upper bound.
+    def list_matching_documents() -> str:
+        """List every document that matches the system's filters, unranked and sorted by creation
+        date, one line each. Use it for "how many" and "list all" questions. The first line gives
+        the count per source and says whether it is exact or an upper bound.
         """
         return search.list_all()
 
-    return [retrieve_jira_tickets, list_matching_tickets]
+    return [search_documents, list_matching_documents]
 
 
 def new_search(collection, result, mode, guardrail):
     if mode == "plain":
-        return TicketSearch(collection)
+        return DocumentSearch(collection)
     full = mode in FULL_MODES
-    return TicketSearch(
-        collection, result.where, result.clean_query,
+    # Seed the first search only when the guardrail removed something from the prompt;
+    # otherwise the model writes a better first query than the whole question.
+    first = result.clean_query if result.clean_query != result.query else None
+    return DocumentSearch(
+        collection, result.where, first,
         strip=lambda q: guardrail.strip_excluded(TOKEN.sub(" ", q), result.exclude),
-        count_matches=full, topic=guardrail.topic_words(result.clean_query) if full else ())
-
-
-def _and(items):
-    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
+        count_matches=full, topic=guardrail.topic_words(result.clean_query) if full else (),
+        jira_only=jira_only_filters(result) if full else ())
 
 
 def system_prompt(mode, result):
     """full modes name the include filters, but give exclusions only by type and count."""
     if mode not in FULL_MODES:
         return SYSTEM_PROMPT
-    included = "; ".join(f"{FIELD_NAMES[f][0].removesuffix(' level')} {' or '.join(v)}"
+    included = "; ".join(_filter_text(f, v) + ("" if f in SHARED_INCLUDE else " (Jira tickets only)")
                          for f, v in result.include.items())
     counts = [f"{len(v)} {FIELD_NAMES[f][len(v) > 1]}" for f, v in result.exclude.items()]
     total = sum(map(len, result.exclude.values()))
     excluded = (f"{_and(counts)} {'was' if total == 1 else 'were'} excluded at the user's request "
                 "(not named here)." if counts else "Nothing was excluded.")
     rules = [
-        "Cite tickets only by keys that a tool returned in this conversation.",
+        "Cite Jira tickets by their key and Confluence pages by their PAGE- id, and only ones a "
+        "tool returned in this conversation.",
         "Do not name anything the user asked to exclude, except to say that it was excluded.",
-        "If the tools return nothing relevant to the question, answer exactly: No matching tickets found.",
-        'For "how many" or "list all" questions, call list_matching_tickets. Its first line says '
+        "If the tools return nothing relevant to the question, answer exactly: No matching documents found.",
+        'For "how many" or "list all" questions, call list_matching_documents. Its first line says '
         "whether the count is exact or an upper bound; say the same in your answer.",
     ]
     if mode == "full-blind":
@@ -225,17 +263,19 @@ def unmask(text, mapping):
 
 @dataclass
 class Finding:
-    kind: str                   # unknown_key | excluded_mention | unknown_token
+    kind: str                   # unknown_key | quoted_key | excluded_mention | unknown_token
     value: str
     text: str
     hard: bool                  # hard findings fail the check
     field: str | None = None
-    in_ticket_text: bool = False   # the key or value also appears in a returned ticket's text
+    in_ticket_text: bool = False   # the key or value also appears in a returned document's text
     note: str = ""
 
     def problem(self, name=None):
         if self.kind == "unknown_key":
             return f"cited {self.text}, which no tool returned"
+        if self.kind == "quoted_key":
+            return f"cited {self.text}, which appears only inside a returned document's text"
         if self.kind == "unknown_token":
             return f"used {self.text}, which stands for no excluded value"
         return f"named excluded {FIELD_NAMES[self.field][0]} {name or self.text}"
@@ -260,7 +300,7 @@ class AnswerCheck:
             return f"[ANSWER CHECK] passed with notes: {'; '.join(self.problems(hard=False))}"
         n = len(self.cited_keys)
         if not n:
-            return "[ANSWER CHECK] passed (cited no ticket keys)"
+            return "[ANSWER CHECK] passed (cited no documents)"
         return f"[ANSWER CHECK] passed (cited {n} key{'s' if n > 1 else ''}, all retrieved)"
 
     def to_dict(self):
@@ -269,16 +309,16 @@ class AnswerCheck:
 
 
 def check_answer(answer_text, result, retrieved, guardrail, prefixes, mapping=None):
-    """(a) Every cited key must be one a tool returned, and the answer must not name an excluded
-    value except to say it was excluded. Customers and unknown keys are hard findings; other
-    fields are soft, since a returned ticket's own text can name another region or component."""
+    """(a) Every cited key or PAGE- id must be one a tool returned, and the answer must not name
+    an excluded value except to say it was excluded. Customers and unknown keys are hard
+    findings. A key that only appears inside a returned document's text is soft (the answer
+    quotes it), and so are other fields, since a returned document can name another region."""
     mapping = mapping or {}
-    returned = {normalize_key(k) for k in retrieved}
     texts = [r["document"] for r in retrieved.values()]
-    key_rx = re.compile(rf"\b(?:{'|'.join(map(re.escape, prefixes))})-\d+")
+    key_rx = re.compile(rf"\b(?:{'|'.join(map(re.escape, prefixes))})-\d+|\bPAGE-[0-9a-f]{{8}}\b")
     cited = list(dict.fromkeys(key_rx.findall(answer_text)))
-    findings = [Finding("unknown_key", k, k, True, in_ticket_text=any(k in t for t in texts))
-                for k in cited if k not in returned]
+    findings = [Finding("quoted_key", k, k, False, in_ticket_text=True) if any(k in t for t in texts)
+                else Finding("unknown_key", k, k, True) for k in cited if k not in retrieved]
 
     def outside(spans):
         return lambda m: not any(s <= m.start < e for s, e in spans)
@@ -340,7 +380,7 @@ def answer(prompt, mode, collection, guardrail, model, prefixes):
     return record
 
 
-def load_ticket_collection():
+def load_collection():
     client = chromadb.PersistentClient(path=str(ROOT / "chroma_db"))
     collection = client.get_collection(name=COLLECTION_NAME)
     if not collection.count():
@@ -349,10 +389,14 @@ def load_ticket_collection():
 
 
 def check_consistency(collection, vocab):
-    """(e) Refuse to run when vocab.json and the collection disagree on customers, components or
-    regions. Returns the ticket key prefixes ("INT", "SUP") for the answer check."""
-    metadatas = collection.get(include=["metadatas"])["metadatas"]
-    stored = {"customer": {m["customer"] for m in metadatas},
+    """(e) Refuse to run when a source is missing, or vocab.json and the collection disagree on
+    customers, components or regions. Returns the Jira key prefixes ("INT", "SUP")."""
+    metadatas = collection.get(where={"chunk": 0}, include=["metadatas"])["metadatas"]
+    sources = {m["source"] for m in metadatas}
+    for name in ("jira", "confluence"):
+        if name not in sources:
+            raise RuntimeError(f"{COLLECTION_NAME} has no {name} documents. Rerun ingest.py.")
+    stored = {"customer": {c for m in metadatas for c in m["customers"]},
               "component": {c for m in metadatas for c in m["components"]},
               "region": {r for m in metadatas for r in m["regions"]}}
     expected = {"customer": set(vocab["customers"]), "component": set(vocab["components"]),
@@ -366,13 +410,13 @@ def check_consistency(collection, vocab):
     if diffs:
         raise RuntimeError(f"vocab.json does not match {COLLECTION_NAME} ({'; '.join(diffs)}). "
                            "Rerun ingest.py.")
-    return sorted({m.group(1) for k in (md["ticket_key"] for md in metadatas)
-                   if (m := re.match(r"([A-Z][A-Z0-9]*)-\d", k))})
+    return sorted({m.group(1) for md in metadatas if md["source"] == "jira"
+                   if (m := re.match(r"([A-Z][A-Z0-9]*)-\d", md["cite"]))})
 
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description="Ask questions about Jira tickets with the metadata guardrail."
+        description="Ask questions about Jira tickets and Confluence pages with the metadata guardrail."
     )
     parser.add_argument(
         "--mode",
@@ -392,7 +436,7 @@ def build_parser():
         default="rules",
         help="guardrail negation-scope engine (default: rules)",
     )
-    parser.add_argument("prompt", nargs="*", help="question to ask about Jira tickets")
+    parser.add_argument("prompt", nargs="*", help="question to ask about Jira tickets and Confluence pages")
     return parser
 
 
@@ -405,7 +449,7 @@ def main():
     result = guardrail.process(user_prompt)
     print(f"[GUARDRAIL] Engine: {guardrail.engine}")
 
-    collection = load_ticket_collection()
+    collection = load_collection()
     prefixes = check_consistency(collection, guardrail.vocab)
     model = LiteLLMModel(
         model_id=MODEL_ID,

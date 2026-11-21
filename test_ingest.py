@@ -74,6 +74,22 @@ class IngestTest(unittest.TestCase):
         self.assertEqual(str(caught.exception),
                          "PAGE-1a2b3c4d names 2 documents: dsid_1a2b3c4d0001, dsid_1a2b3c4d0002")
 
+    def test_a_uuid_shared_across_sources_keeps_both_documents(self):
+        # the dataset gives SUP-175001 and an incident-review page the same dataset_doc_uuid
+        vocab = build_vocab(TICKETS)
+        link = Guardrail(vocab, engine="rules").link_entities
+        shared = "dsid_feb1e9063ebb"
+        docs = [to_record(dict(TICKETS[0], dataset_doc_uuid=shared), vocab),
+                page_doc(page(shared, "Incident review", "BrightCart's gateway. " * 300), vocab, link)]
+        got = collection_from(docs).get(include=["metadatas"])
+        chunks = {}
+        for i, md in zip(got["ids"], got["metadatas"]):
+            self.assertEqual(i, f"{md['doc_id']}#{md['chunk']}")
+            chunks.setdefault((md["source"], md["doc_id"], md["cite"]), set()).add(md["chunk"])
+        n_page = next(md["chunks"] for md in got["metadatas"] if md["source"] == "confluence")
+        self.assertEqual(chunks, {("jira", shared, "SUP-1"): {0},
+                                  ("confluence", f"{shared}@confluence", "PAGE-feb1e906"): set(range(n_page))})
+
     def test_repeated_jira_keys_are_allowed(self):
         vocab = build_vocab(TICKETS)
         docs = [to_record(dict(t, key="SUP-7"), vocab) for t in TICKETS]
@@ -97,7 +113,7 @@ class CachedLinkerTest(unittest.TestCase):
             self.assertEqual(second(text), want)
             second.close()
             changed = CachedLinker(link, path, dict(vocab, regions=["eu-west"]))
-            self.assertEqual(changed.hits, 0)
+            self.assertEqual(changed.cached, 0)
             changed.close()
 
 

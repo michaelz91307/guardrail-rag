@@ -1,5 +1,6 @@
 """
-schema.py - Deterministic metadata schema for EnterpriseRAG-Bench Jira tickets.
+schema.py - Deterministic metadata schema for EnterpriseRAG-Bench documents (Jira tickets,
+Confluence pages), and the registry of sources that ingest.py and agent.py read.
 
 Sprint 2 revision of the Sprint 1 data schema:
   * Metadata is read from the native JSON fields of each ticket (customer_company,
@@ -19,8 +20,11 @@ import glob
 import json
 import os
 import re
+from dataclasses import dataclass
+from typing import Callable
 
 UNKNOWN = "unknown"
+COLLECTION_NAME = "enterprise_docs_v1"   # one record per chunk, every source
 
 # ----------------------------------------------------------------------------
 # Field normalizers
@@ -196,19 +200,47 @@ def build_vocab(tickets: list[dict]) -> dict:
     }
 
 
-def to_record(t: dict, vocab: dict) -> tuple[str, str, dict]:
-    """Ticket JSON -> (id, text_to_embed, metadata)."""
+@dataclass(frozen=True)
+class Doc:
+    """One source document before chunking. Every source maps to this shape; the shared metadata
+    keys are source, doc_id, cite, title, customers, components, regions, created_at, updated_at."""
+    doc_id: str
+    title: str
+    body: str
+    metadata: dict
+
+    @property
+    def text(self) -> str:
+        return f"{self.title}\n{self.body}"
+
+
+def normalize_key(key: str) -> str:
+    """A few stored keys carry a file name: "SUP-22645-dedicated-capacity-..." -> "SUP-22645"."""
+    match = re.match(r"[A-Z][A-Z0-9]*-\d+", key)
+    return match.group(0) if match else key
+
+
+def to_record(t: dict, vocab: dict, link=None) -> Doc:
+    """Jira ticket JSON -> Doc. The customer comes from customer_company, never from the text."""
     form_of = {s: c for c, spellings in vocab["component_forms"].items() for s in spellings}
     comps = {form_of.get(slug(c), canon_component(c)) for c in raw_components(t)}
     regions = canon_regions(t.get("affected_regions"), t.get("environment"))
+    customer = canon_customer(t.get("customer_company"))
+    key = t.get("key") or UNKNOWN
+    title = str(t.get("summary") or "untitled")
     md = {
-        "ticket_key": t.get("key", UNKNOWN),
+        "source": "jira",
+        "doc_id": t["dataset_doc_uuid"],
+        "cite": normalize_key(key),
+        "title": title,
+        "ticket_key": key,
         "project": slug(t.get("project")),
         "issue_type": slug(t.get("issue_type")),
         "status": slug(t.get("status")),
         "priority": canon_level(t.get("priority"), "p"),
         "severity": canon_level(t.get("severity"), "sev"),
-        "customer": canon_customer(t.get("customer_company")),
+        "customer": customer,
+        "customers": [customer],
         "customer_tier": slug(t.get("customer_tier")) if t.get("customer_tier") else UNKNOWN,
         "env_tier": canon_env(t.get("environment")),
         "environment": text_or_unknown(t.get("environment")),
@@ -219,8 +251,120 @@ def to_record(t: dict, vocab: dict) -> tuple[str, str, dict]:
         "sla_due_at": text_or_unknown(t.get("sla_due_at")),
         "components": sorted(comps - {UNKNOWN}) or [UNKNOWN],
         "regions": sorted(regions) or [UNKNOWN],
-        "source_type": "jira",
     }
     body = "\n".join(str(t.get(f)) for f in TEXT_FIELDS if t.get(f))
-    text = f"{t.get('summary', '')}\n{body}"[:4000]
-    return t["dataset_doc_uuid"], text, md
+    return Doc(t["dataset_doc_uuid"], title, body, md)
+
+
+# ----------------------------------------------------------------------------
+# Confluence
+# ----------------------------------------------------------------------------
+def load_pages(confluence_dir: str) -> list[dict]:
+    pages = []
+    for f in sorted(glob.glob(os.path.join(confluence_dir, "**", "*.json"), recursive=True)):
+        with open(f, encoding="utf-8") as fh:
+            pages.append(json.load(fh))
+    return pages
+
+
+# A customer mention inside an identifier ("--tenant acme-corp", "tenant-NimbleDocs") is a
+# placeholder or a config value, not a page about that customer.
+_IDENT_BEFORE = re.compile(r"(?:[-_=/]|--\s?)$")
+
+
+def page_customers(text: str, mentions) -> set[str]:
+    """Customers a page names in prose: the mention is capitalized and not part of an identifier
+    (rule R2 in verify-artifacts/2026-11-20-confluence/PLAN.md)."""
+    out = set()
+    for m in mentions:
+        after = text[m.end:m.end + 1]
+        if (m.field == "customer" and m.text[:1].isupper()
+                and not _IDENT_BEFORE.search(text[max(0, m.start - 3):m.start])
+                and not (after and after in "-_/")):
+            out.add(m.value)
+    return out
+
+
+def page_doc(d: dict, vocab: dict, link) -> Doc:
+    """Confluence page JSON -> Doc. Customers and regions come from the page text through the
+    guardrail's linker (`link`); components from labels that are known component spellings."""
+    title = str(d.get("title") or "untitled")
+    body = "\n".join(str(d[k]) for k in d.get("content_field_names", []) if d.get(k))
+    text = f"{title}\n{body}"
+    mentions = link(text)
+    form_of = {s: c for c, spellings in vocab["component_forms"].items() for s in spellings}
+    labels = [str(lbl) for lbl in d.get("labels") or [] if lbl]
+    comps = {form_of.get(slug(lbl)) or form_of.get(canon_component(lbl)) for lbl in labels} - {None}
+    doc_id = d["dataset_doc_uuid"]
+    md = {
+        "source": "confluence",
+        "doc_id": doc_id,
+        "cite": f"PAGE-{doc_id.split('_')[-1][:8]}",
+        "title": title,
+        "customers": sorted(page_customers(text, mentions)) or [UNKNOWN],
+        "components": sorted(comps) or [UNKNOWN],
+        "regions": sorted({m.value for m in mentions if m.field == "region"}) or [UNKNOWN],
+        "created_at": text_or_unknown(d.get("created_at")),
+        "updated_at": text_or_unknown(d.get("last_updated")),
+        "space": text_or_unknown(d.get("space")),
+        "author": text_or_unknown(d.get("author")),
+        "owner_team": text_or_unknown(d.get("owner_team")),
+        "page_status": slug(d.get("status")),
+        "labels": labels or [UNKNOWN],
+        "confidentiality": text_or_unknown(d.get("confidentiality")),
+    }
+    return Doc(doc_id, title, body, md)
+
+
+# ----------------------------------------------------------------------------
+# Source registry: adding a source (GitHub next) means one entry here
+# ----------------------------------------------------------------------------
+JIRA_HEADER = [("status", "status"), ("severity", "severity"), ("priority", "priority"),
+               ("customer", "customer"), ("assignee", "assignee"), ("reporter", "reporter"),
+               ("environment", "environment"), ("created", "created_at"),
+               ("updated", "updated_at"), ("sla due", "sla_due_at")]
+
+
+def _components(md) -> str:
+    return ", ".join(c for c in md.get("components", []) if c != UNKNOWN) or "none"
+
+
+def jira_header(md: dict) -> str:
+    fields = [f"{label}: {md.get(key, UNKNOWN)}" for label, key in JIRA_HEADER]
+    fields[0] = fields[0].replace("_", " ")   # "in_progress" -> "in progress"
+    return f"[{md['cite']} | {' | '.join(fields)} | components: {_components(md)}]"
+
+
+def page_header(md: dict) -> str:
+    return (f'[{md["cite"]} | Confluence page "{md["title"]}" | space: {md["space"]} | '
+            f'owner team: {md["owner_team"]} | status: {md["page_status"].replace("_", " ")} | '
+            f'author: {md["author"]} | updated: {md["updated_at"]} | components: {_components(md)}]')
+
+
+def jira_line(md: dict) -> str:
+    return " | ".join([md["cite"], md["status"].replace("_", " "), md["severity"], md["priority"],
+                       md["customer"], md["created_at"], md["title"][:80]])
+
+
+def page_line(md: dict) -> str:
+    return " | ".join([md["cite"], "confluence", md["space"], md["page_status"].replace("_", " "),
+                       md["updated_at"], md["title"][:80]])
+
+
+@dataclass(frozen=True)
+class Source:
+    name: str
+    load: Callable[[str], list]                 # source directory -> raw JSON records
+    to_doc: Callable[..., Doc]                  # (raw, vocab, link) -> Doc
+    header: Callable[[dict], str]               # metadata -> the line the model sees above a result
+    list_line: Callable[[dict], str]            # metadata -> one line of the list tool
+    noun: tuple[str, str]                       # ("Jira ticket", "Jira tickets")
+    generated_cite: bool                        # cites are made at ingest and must be unique
+
+
+SOURCES = {
+    "jira": Source("jira", load_tickets, to_record, jira_header, jira_line,
+                   ("Jira ticket", "Jira tickets"), False),
+    "confluence": Source("confluence", load_pages, page_doc, page_header, page_line,
+                         ("Confluence page", "Confluence pages"), True),
+}

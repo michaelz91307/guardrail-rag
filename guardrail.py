@@ -73,6 +73,10 @@ CONNECTORS = {
     "severity", "priority", "status", "team", "s", "'s", "either", "both", "even", "please",
 }
 TERMINATORS = {"but", "only", "just", ".", ";", "?", "!", ":", "while", "whereas", "then", "instead"}
+# Confluence page nouns. After another negated mention they name the records ("no BrightCart
+# runbooks"), even where the vocabulary also has them as components (runbooks, playbooks, docs).
+PAGE_NOUNS = {"page", "pages", "doc", "docs", "document", "documents", "runbook", "runbooks",
+              "playbook", "playbooks", "spec", "specs", "article", "articles"}
 # Words that may follow a mention negated by a weak cue: the phrase ends, or the mention names
 # the records ("no BrightCart issues"). Any other word means the mention modifies it ("kvcache
 # logs") or is itself modified ("resolved quickly"), so the negation is not about the mention.
@@ -81,7 +85,7 @@ FOLLOWERS = (CONNECTORS - {"the", "a", "an", "any", "anything", "all", "either",
     "bug", "bugs", "problem", "problems", "outage", "outages", "plan", "plans", "tier", "tiers",
     # Jira issue types: "no BrightCart tasks", "support requests", "major incidents"
     "task", "tasks", "question", "questions", "story", "stories", "epic", "epics", "subtask",
-    "subtasks", "major", "support", "access", "billing"}
+    "subtasks", "major", "support", "access", "billing"} | PAGE_NOUNS
 NON_PREFIX = re.compile(r"\bnon[\s\-]?$", re.I)
 # clean_query tidying after a negated span is cut out.
 RECORD_NOUNS = {"ticket", "tickets", "issue", "issues", "incident", "incidents", "bug", "bugs",
@@ -127,15 +131,27 @@ ENV_PATTERNS = [(r"\b(?:prod|production)\b", "prod"), (r"\b(?:staging|stage|pre-
 STATUS_PATTERNS = [(r"\bresolved\b", "resolved"), (r"\bclosed\b", "closed"),
                    (r"\bin[\s\-]progress\b", "in_progress"), (r"\btriage\b", "triage"),
                    (r"\bwaiting on customer\b", "waiting_on_customer")]
+# Source names. Record nouns ("tickets", "pages", "docs") name no source: "which tickets" is how
+# people ask about anything. Lowercase "pr" is often public relations, so only "PR"/"PRs" count.
+SOURCE_PATTERNS = [(r"\bjira\b", re.I, "jira"), (r"\bconfluence\b", re.I, "confluence"),
+                   (r"\bwiki\b", re.I, "confluence"), (r"\bgithub\b", re.I, "github"),
+                   (r"\bpull[\s\-]requests?\b", re.I, "github"), (r"\bPRs?\b", 0, "github")]
 TIER_PATTERNS = [(r"\bdedicated[\s\-](?:tier|customers?|plan)\b", "dedicated"),
                  (r"\benterprise[\s\-](?:tier|customers?|plan)\b", "enterprise"),
                  (r"\bself[\s\-]?serve\b", "self_serve")]
 
 # Fields whose positive mention becomes a hard INCLUDE filter. Components are deliberately
 # left out: words like "streaming" or "billing" usually describe the topic, not a filter.
-INCLUDE_FIELDS = {"customer", "severity", "priority", "status", "region", "customer_tier"}
-# Guardrail field -> list-valued metadata key, filtered with $contains / $not_contains.
-LIST_FIELDS = {"region": "regions", "component": "components"}
+INCLUDE_FIELDS = {"customer", "severity", "priority", "status", "region", "customer_tier", "source"}
+# Guardrail field -> list-valued metadata key, filtered with $contains / $not_contains. Every
+# source stores these three (a Jira ticket's customers list holds only its own customer).
+LIST_FIELDS = {"region": "regions", "component": "components", "customer": "customers"}
+# Clauses on these fields filter every source. Every other clause (includes on customer or
+# region, and anything on severity, priority, status, environment or tier) describes a Jira
+# field and leaves other sources alone.
+SHARED_EXCLUDE = set(LIST_FIELDS) | {"source"}
+SHARED_INCLUDE = {"source"}
+NOT_JIRA = {"source": {"$ne": "jira"}}
 # A single-word component that is a common English word ("billing", "logs") is excluded only
 # by one of these cues, or when the prompt calls it a component or service. "not", "no", "n't"
 # and "without" usually negate a verb or a different noun ("without kvcache logs").
@@ -224,11 +240,17 @@ class Guardrail:
             pats.append((re.compile(p, re.I), "status", v))
         for p, v in TIER_PATTERNS:
             pats.append((re.compile(p, re.I), "customer_tier", v))
-        return pats
+        for p, flags, v in SOURCE_PATTERNS:
+            pats.append((re.compile(p, flags), "source", v))
+        return [(rx, fld, val, _first_literal(rx)) for rx, fld, val in pats]
 
     def link_entities(self, text: str) -> list[Mention]:
-        found = []
-        for rx, fld, val in self._patterns:
+        # A pattern can only match where its first literal word occurs, so most of the ~7,000
+        # vocabulary patterns are skipped on a long page (2.2 s -> 0.5 s per page).
+        found, low = [], text.lower()
+        for rx, fld, val, lit in self._patterns:
+            if lit is not None and lit not in low:
+                continue
             for m in rx.finditer(text):
                 v = val.format(m.group(1)) if "{}" in val else val
                 found.append(Mention(m.start(), m.end(), fld, v, m.group(0)))
@@ -297,6 +319,8 @@ class Guardrail:
                     if not got and next_word(mentions[mi].end) in FOLLOWERS | {None}:
                         notes["common"].add(mi)
                     break
+                if mi is not None and got and mentions[mi].text.lower() in PAGE_NOUNS:
+                    break   # the page noun ends the phrase, like "tickets"
                 if mi is not None:
                     if need_verb and not got:
                         break
@@ -492,24 +516,28 @@ class Guardrail:
     # ---------------- 3. translation layer ----------------
     @staticmethod
     def to_where(exclude: dict, include: dict) -> dict | None:
-        # One clause per field, ANDed together. Several included values of one field are ORed.
-        clauses = []
+        """One clause per field, ANDed together; several included values of one field are ORed.
+        Clauses on Jira fields are grouped under {"$or": [not Jira, <clauses>]}, so they filter
+        tickets and leave pages alone."""
+        shared, jira = [], []
         for fld, vals in sorted(exclude.items()):
             if fld not in LIST_FIELDS and include.get(fld):
                 continue  # an $eq/$in on the same field already rules these values out
             if fld in LIST_FIELDS:
-                clauses.extend({LIST_FIELDS[fld]: {"$not_contains": v}} for v in vals)
+                clauses = [{LIST_FIELDS[fld]: {"$not_contains": v}} for v in vals]
             else:
-                clauses.append({fld: {"$ne": vals[0]}} if len(vals) == 1 else {fld: {"$nin": vals}})
+                clauses = [{fld: {"$ne": vals[0]}} if len(vals) == 1 else {fld: {"$nin": vals}}]
+            (shared if fld in SHARED_EXCLUDE else jira).extend(clauses)
         for fld, vals in sorted(include.items()):
             if fld in LIST_FIELDS:
                 ors = [{LIST_FIELDS[fld]: {"$contains": v}} for v in vals]
-                clauses.append(ors[0] if len(ors) == 1 else {"$or": ors})
+                clause = ors[0] if len(ors) == 1 else {"$or": ors}
             else:
-                clauses.append({fld: {"$eq": vals[0]}} if len(vals) == 1 else {fld: {"$in": vals}})
-        if not clauses:
-            return None
-        return clauses[0] if len(clauses) == 1 else {"$and": clauses}
+                clause = {fld: {"$eq": vals[0]}} if len(vals) == 1 else {fld: {"$in": vals}}
+            (shared if fld in SHARED_INCLUDE else jira).append(clause)
+        if jira:
+            shared.append({"$or": [NOT_JIRA, _all(jira)]})
+        return _all(shared) if shared else None
 
     @staticmethod
     def _tidy(s):
@@ -687,6 +715,50 @@ class Guardrail:
         root, n = words(component), len(words(component))
         return sorted(c for c in self.vocab["components"] if c != component
                       and any(words(c)[k:k + n] == root for k in range(len(words(c)) - n + 1)))
+
+
+def _all(clauses):
+    return clauses[0] if len(clauses) == 1 else {"$and": clauses}
+
+
+def _first_literal(rx) -> str | None:
+    """The lowercased literal text a pattern must start with after its leading \\b, or None when
+    the pattern has no such prefix or a top-level alternation (either side could match)."""
+    depth, escaped = 0, False
+    for ch in rx.pattern:
+        if escaped:
+            escaped = False
+        elif ch == "\\":
+            escaped = True
+        elif ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        elif ch == "|" and depth == 0:
+            return None
+    m = re.match(r"\\b((?:\\[^A-Za-z0-9]|[A-Za-z0-9])+)", rx.pattern)
+    if not m:
+        return None
+    chars = re.findall(r"\\.|.", m.group(1))
+    if rx.pattern[m.end():m.end() + 1] in ("?", "*", "{"):   # the last char is optional
+        chars = chars[:-1]
+    return "".join(c[-1] for c in chars).lower() or None
+
+
+def satisfies(metadata: dict, exclude: dict, include: dict) -> bool:
+    """Whether a stored record passes the guardrail's filters, with the same scoping as to_where:
+    exclusions on shared fields and source filters apply to every record, the rest to Jira only."""
+    def stored(fld):
+        return set(metadata.get(LIST_FIELDS[fld], ())) if fld in LIST_FIELDS else {metadata.get(fld)}
+
+    jira = metadata.get("source") == "jira"
+    for fld, vals in exclude.items():
+        if (fld in SHARED_EXCLUDE or jira) and stored(fld) & set(vals):
+            return False
+    for fld, vals in include.items():
+        if (fld in SHARED_INCLUDE or jira) and not stored(fld) & set(vals):
+            return False
+    return True
 
 
 if __name__ == "__main__":

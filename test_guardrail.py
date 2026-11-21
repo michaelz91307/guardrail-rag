@@ -305,6 +305,14 @@ class SourcesTest(unittest.TestCase):
                 self.assertEqual(self.g.process(f"Show failover notes, no BrightCart {noun}").exclude,
                                  {"customer": ["brightcart"]})
 
+    def test_a_page_noun_that_is_also_a_component(self):
+        # runbooks is a Jira component: after a negated customer it names the records; on its own
+        # it is still the component
+        self.assertEqual(self.g.process("Find failover steps excluding BrightCart runbooks").exclude,
+                         {"customer": ["brightcart"]})
+        self.assertEqual(self.g.process("Find failover steps, exclude runbooks").exclude,
+                         {"component": ["runbooks"]})
+
     def test_includes_and_jira_field_exclusions_are_scoped_to_jira(self):
         r = self.g.process("Show sev1 incidents in us-east, excluding BrightCart")
         self.assertEqual(r.where, {"$and": [

@@ -1,4 +1,5 @@
-"""Compare the live Jira agent across configs: plain, guardrail, full and full-blind.
+"""Compare the live agent (Jira tickets and Confluence pages) across configs: plain, guardrail,
+full and full-blind.
 
 Run a small sample with the rules engine (the agent's default):
     .\\ai-guardrail\\Scripts\\python.exe benchmark_agent.py
@@ -18,12 +19,12 @@ from dotenv import load_dotenv
 from smolagents import LiteLLMModel
 
 from agent import (GUARDRAIL_ENGINES, MODEL_ID, MODES, ROOT, answer, check_consistency,
-                   load_ticket_collection)
-from guardrail import LIST_FIELDS, Guardrail
+                   load_collection)
+from guardrail import Guardrail, satisfies
 
 
 class RecordingCollection:
-    """Forward ChromaDB calls while recording the tickets exposed to the agent."""
+    """Forward ChromaDB calls while recording the documents exposed to the agent."""
 
     def __init__(self, collection):
         self.collection = collection
@@ -43,23 +44,12 @@ class RecordingCollection:
         return response
 
     def get(self, *args, **kwargs):
-        # list_matching_tickets reads documents; counting reads ids only
+        # list_matching_documents reads metadatas under a filter; neighbour chunks (by id, same
+        # documents as a recorded query) and counts (ids only) are not recorded
         response = self.collection.get(*args, **kwargs)
-        if "documents" in kwargs.get("include", ()):
+        if "metadatas" in kwargs.get("include", ()) and "ids" not in kwargs:
             self.retrievals.append({"ids": response["ids"], "metadatas": response["metadatas"]})
         return response
-
-
-def _stored_values(metadata, field):
-    if field in LIST_FIELDS:
-        return set(metadata.get(LIST_FIELDS[field], []))
-    return {metadata.get(field)}
-
-
-def _matches_constraints(metadata, excludes, includes):
-    if any(_stored_values(metadata, f) & set(v) for f, v in excludes.items()):
-        return False
-    return all(_stored_values(metadata, f) & set(v) for f, v in includes.items())
 
 
 def measure_retrievals(retrievals, expected_exclude, expected_include):
@@ -72,7 +62,7 @@ def measure_retrievals(retrievals, expected_exclude, expected_include):
             retrieval["ids"], retrieval["metadatas"]
         ):
             ticket_ids.append(ticket_id)
-            if not _matches_constraints(metadata, expected_exclude, expected_include):
+            if not satisfies(metadata, expected_exclude, expected_include):
                 violating_ids.append(ticket_id)
 
     total = len(ticket_ids)
@@ -168,7 +158,7 @@ def _summarize(results, mode):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Benchmark live Jira-agent runs in each config (plain, guardrail, full, full-blind)."
+        description="Benchmark live agent runs in each config (plain, guardrail, full, full-blind)."
     )
     parser.add_argument(
         "--limit",
@@ -210,7 +200,7 @@ def main():
     if not cases:
         raise RuntimeError("No labeled prompts were found in test_queries.jsonl.")
 
-    collection = load_ticket_collection()
+    collection = load_collection()
     guardrail = Guardrail.from_vocab(ROOT / "vocab.json", engine=args.engine)
     prefixes = check_consistency(collection, guardrail.vocab)
     model = LiteLLMModel(model_id=MODEL_ID, api_key=api_key)

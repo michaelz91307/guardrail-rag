@@ -42,10 +42,10 @@ def vocab():
 
 def collection():
     import chromadb
-    c = chromadb.PersistentClient(path=str(REPO / "chroma_db")).get_collection("jira_tickets_v2")
+    c = chromadb.PersistentClient(path=str(REPO / "chroma_db")).get_collection("enterprise_docs_v1")
     n = c.count()
     assert n > 0, "collection is empty"
-    return f"jira_tickets_v2 has {n} records"
+    return f"enterprise_docs_v1 has {n} chunks"
 
 
 def api_key():
@@ -61,7 +61,7 @@ def guardrail():
     from guardrail import Guardrail
     r = Guardrail.from_vocab(REPO / "vocab.json", engine="rules").process(
         "Find Sev1 Jira tickets, but exclude the kvcache component.")
-    assert r.exclude == {"component": ["kv_cache"]} and r.include == {"severity": ["sev1"]}, r
+    assert r.exclude == {"component": ["kv_cache"]} and r.include == {"severity": ["sev1"], "source": ["jira"]}, r
     return "rules engine parses the default prompt as expected"
 
 

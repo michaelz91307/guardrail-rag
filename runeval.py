@@ -97,8 +97,8 @@ def main():
             continue
         r = g.process(t["q"])
         where = g.to_where(t["exclude"], {})          # isolate the translation layer
-        kept = [i for i, (_, _, md) in enumerate(recs) if match(md, where)]
-        leak_norm = sum(violates(recs[i][2], t["exclude"]) for i in kept)
+        kept = [i for i, rec in enumerate(recs) if match(rec.metadata, where)]
+        leak_norm = sum(violates(recs[i].metadata, t["exclude"]) for i in kept)
         # raw-string baseline: drop only exact surface forms typed in the prompt
         surface = {m.text.strip() for m in g.link_entities(t["q"]) if m.field == "customer"}
         leak_raw = sum(1 for i, s in enumerate(raw_cust)
@@ -114,7 +114,7 @@ def main():
     print("\n== C. Retrieval smoke test: TF-IDF top-10, exclusion queries ==")
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.metrics.pairwise import linear_kernel
-    texts = [f"{t.get('customer_company') or ''} {rec[1]}" for t, rec in zip(tickets, recs)]
+    texts = [f"{t.get('customer_company') or ''} {rec.text[:4000]}" for t, rec in zip(tickets, recs)]
     vec = TfidfVectorizer(stop_words="english", max_features=50000, sublinear_tf=True)
     X = vec.fit_transform(texts)
     base_v = guard_v = n_q = 0
@@ -125,10 +125,10 @@ def main():
         n_q += 1
         s = linear_kernel(vec.transform([t["q"]]), X).ravel()
         top = s.argsort()[::-1][:10]
-        base_v += sum(violates(recs[i][2], t["exclude"]) for i in top)
+        base_v += sum(violates(recs[i].metadata, t["exclude"]) for i in top)
         s2 = linear_kernel(vec.transform([r.clean_query]), X).ravel()
-        allowed = [i for i in s2.argsort()[::-1] if match(recs[i][2], r.where)][:10]
-        guard_v += sum(violates(recs[i][2], t["exclude"]) for i in allowed)
+        allowed = [i for i in s2.argsort()[::-1] if match(recs[i].metadata, r.where)][:10]
+        guard_v += sum(violates(recs[i].metadata, t["exclude"]) for i in allowed)
     print(f"queries={n_q}  baseline violating docs in top-10: {base_v}/{n_q * 10} ({base_v / (n_q * 10):.1%})")
     print(f"           guardrail violating docs in top-10: {guard_v}/{n_q * 10} ({guard_v / (n_q * 10):.1%})")
 

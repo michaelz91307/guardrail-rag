@@ -27,8 +27,7 @@ REPO = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(REPO))
 
 import agent  # noqa: E402
-from benchmark_agent import _matches_constraints  # noqa: E402
-from guardrail import Guardrail  # noqa: E402
+from guardrail import Guardrail, satisfies  # noqa: E402
 
 
 class Tee(io.TextIOBase):
@@ -65,11 +64,13 @@ class RecordingCollection:
         return resp
 
     def get(self, *args, **kwargs):
-        # list_matching_tickets reads documents and is recorded; counts and the startup
-        # consistency check read no documents and are not
+        # list_matching_documents reads metadatas under the filter and is recorded. Neighbour
+        # chunks (by id, of documents a recorded query returned), counts (ids only) and the
+        # startup consistency check (where={"chunk": 0}, no filter) are not.
         resp = self.collection.get(*args, **kwargs)
-        if "documents" in kwargs.get("include", ()):
-            self.calls.append({"tool": "list_matching_tickets", "where": kwargs.get("where"),
+        where = kwargs.get("where")
+        if "metadatas" in kwargs.get("include", ()) and "ids" not in kwargs and where != {"chunk": 0}:
+            self.calls.append({"tool": "list_matching_documents", "where": where,
                                "ids": resp["ids"], "metadatas": resp["metadatas"]})
         return resp
 
@@ -86,13 +87,13 @@ def main():
     a.out.mkdir(parents=True, exist_ok=True)
 
     recorder = {}
-    real_loader = agent.load_ticket_collection
+    real_loader = agent.load_collection
 
     def recording_loader():
         recorder["col"] = RecordingCollection(real_loader())
         return recorder["col"]
 
-    agent.load_ticket_collection = recording_loader
+    agent.load_collection = recording_loader
 
     buf = io.StringIO()
     status = "ok"
@@ -119,7 +120,7 @@ def main():
         c["guarded"] = c["where"] is not None
         c["violating_ids"] = [
             i for i, md in zip(c["ids"], c["metadatas"])
-            if not _matches_constraints(md, g.exclude, g.include)
+            if not satisfies(md, g.exclude, g.include)
         ]
     guarded_leaks = sum(len(c["violating_ids"]) for c in calls if c["guarded"])
     report = {

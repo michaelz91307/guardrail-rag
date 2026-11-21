@@ -45,8 +45,8 @@ def main():
     )
     parser.add_argument(
         "--collection",
-        default="jira_tickets_v2",
-        help="ChromaDB collection for --metadata (default: jira_tickets_v2)",
+        default="enterprise_docs_v1",
+        help="ChromaDB collection for --metadata (default: enterprise_docs_v1, one record per chunk)",
     )
     parser.add_argument(
         "--offset",
