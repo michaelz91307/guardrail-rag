@@ -194,12 +194,17 @@ class AnswerLayerGuardrailTest(unittest.TestCase):
         cls.g = Guardrail.from_vocab(ROOT / "vocab.json", engine="rules")
 
     def test_issue_type_nouns_keep_a_weak_cue_exclusion(self):
-        for prompt in ("Show sev1 tickets, not BrightCart tasks", "no BrightCart support requests",
-                       "show sev1 incidents, not BrightCart major incidents",
-                       "no BrightCart billing questions", "no BrightCart access requests",
-                       "show open work, not BrightCart stories or epics"):
+        brightcart = {"customer": ["brightcart"]}
+        cases = {"Show sev1 tickets, not BrightCart tasks": brightcart,
+                 "no BrightCart support requests": brightcart,
+                 "show sev1 incidents, not BrightCart major incidents": brightcart,
+                 "no BrightCart billing questions": brightcart,
+                 "show open work, not BrightCart stories or epics": brightcart,
+                 # "access requests" is itself a component name
+                 "no BrightCart access requests": dict(brightcart, component=["access_requests"])}
+        for prompt, exclude in cases.items():
             with self.subTest(prompt=prompt):
-                self.assertEqual(self.g.process(prompt).exclude, {"customer": ["brightcart"]})
+                self.assertEqual(self.g.process(prompt).exclude, exclude)
 
     def test_ampersand_in_a_customer_name(self):
         r = self.g.process("Show tickets excluding Ink & Byte Studios")
@@ -246,7 +251,7 @@ class AnswerLayerGuardrailTest(unittest.TestCase):
                 self.assertEqual(self.g.process(prompt).clean_query, clean)
 
     def test_strip_excluded_removes_excluded_mentions_from_a_model_query(self):
-        exclude = {"customer": ["brightcart"], "component": ["kvcache"]}
+        exclude = {"customer": ["brightcart"], "component": ["kv_cache"]}
         self.assertEqual(self.g.strip_excluded("BrightCart sev1 incidents", exclude), "sev1 incidents")
         self.assertEqual(self.g.strip_excluded("sev1 incidents not from BrightCart", exclude),
                          "sev1 incidents")
@@ -260,6 +265,8 @@ class AnswerLayerGuardrailTest(unittest.TestCase):
         self.assertEqual(self.g.topic_words("List all P0 incidents in us-east"), [])
         self.assertEqual(self.g.topic_words("how many GPU quota requests are pending?"),
                          ["gpu", "quota", "pending"])
+        # environment never becomes a filter, so it is a topic word
+        self.assertEqual(self.g.topic_words("how many prod incidents for BrightCart?"), ["prod"])
 
 
 if __name__ == "__main__":

@@ -64,6 +64,15 @@ class RecordingCollection:
         })
         return resp
 
+    def get(self, *args, **kwargs):
+        # list_matching_tickets reads documents and is recorded; counts and the startup
+        # consistency check read no documents and are not
+        resp = self.collection.get(*args, **kwargs)
+        if "documents" in kwargs.get("include", ()):
+            self.calls.append({"tool": "list_matching_tickets", "where": kwargs.get("where"),
+                               "ids": resp["ids"], "metadatas": resp["metadatas"]})
+        return resp
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -87,11 +96,12 @@ def main():
 
     buf = io.StringIO()
     status = "ok"
+    records = []
     sys.argv = ["agent.py", *agent_args]
     with contextlib.redirect_stdout(Tee(sys.stdout, buf)), \
             contextlib.redirect_stderr(Tee(sys.stderr, buf)):
         try:
-            agent.main()
+            records = agent.main()
         except SystemExit as e:
             status = f"SystemExit({e.code})"
         except Exception:
@@ -122,10 +132,15 @@ def main():
         "retrievals": calls,
         "guarded_retrieval_count": sum(c["guarded"] for c in calls),
         "guarded_leaks": guarded_leaks,
+        # one record per mode run: model prompt, token mapping, every attempt with its answer
+        # check, and the warnings shown
+        "answers": records,
+        "answer_check_failed_final": sum(not r["attempts"][-1]["check"]["passed"] for r in records),
     }
     (a.out / "retrievals.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"\n[verify] status={status} retrievals={len(calls)} "
-          f"guarded={report['guarded_retrieval_count']} guarded_leaks={guarded_leaks}")
+          f"guarded={report['guarded_retrieval_count']} guarded_leaks={guarded_leaks} "
+          f"answer_check_failed={report['answer_check_failed_final']}")
     print(f"[verify] evidence: {a.out.resolve()}")
     if status != "ok":
         sys.exit(2)

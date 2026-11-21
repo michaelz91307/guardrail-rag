@@ -78,8 +78,35 @@ TERMINATORS = {"but", "only", "just", ".", ";", "?", "!", ":", "while", "whereas
 # logs") or is itself modified ("resolved quickly"), so the negation is not about the mention.
 FOLLOWERS = (CONNECTORS - {"the", "a", "an", "any", "anything", "all", "either", "both", "even",
                            "those", "these"}) | TERMINATORS | {
-    "bug", "bugs", "problem", "problems", "outage", "outages", "plan", "plans", "tier", "tiers"}
+    "bug", "bugs", "problem", "problems", "outage", "outages", "plan", "plans", "tier", "tiers",
+    # Jira issue types: "no BrightCart tasks", "support requests", "major incidents"
+    "task", "tasks", "question", "questions", "story", "stories", "epic", "epics", "subtask",
+    "subtasks", "major", "support", "access", "billing"}
 NON_PREFIX = re.compile(r"\bnon[\s\-]?$", re.I)
+# clean_query tidying after a negated span is cut out.
+RECORD_NOUNS = {"ticket", "tickets", "issue", "issues", "incident", "incidents", "bug", "bugs",
+                "case", "cases", "request", "requests", "problem", "problems", "outage", "outages",
+                "task", "tasks", "account", "accounts", "tenant", "tenants", "customer", "customers",
+                "region", "regions", "component", "components", "service", "services",
+                "environment", "environments", "plan", "plans", "tier", "tiers", "one", "ones"}
+CONTENTLESS = ((CONNECTORS - RECORD_NOUNS) | INCLUSION_VERBS | set(TERMINATORS)
+               | {"i", "me", "you", "anything", "everything", "nothing", "results", "please", "here",
+                  "do", "does", "did", "when", "who", "which", "where", "then"})
+QUESTION_WORDS = {"how", "many", "much", "what", "there", "every", "total", "number", "jira"}
+# a record noun right after the cut belonged to the negated phrase: "not the self-serve plan"
+RECORD_NOUN = re.compile(rf"^\s*(?:{'|'.join(sorted(RECORD_NOUNS))})\b"
+                         r"(?=\s*(?:$|[,.;:?!]|(?:and|or|then|please)\b))", re.I)
+# words left dangling before the cut: "customers who are", "the customer was", "Tickets in".
+# A bare "who" stays: "Who besides X had ..." -> "Who had ...".
+LEFT_DANGLE = re.compile(
+    r"(?:^|\s)(?:(?:who|that|which|where)(?:\s+the\s+(?:customer|tenant|account)s?)?"
+    r"\s+(?:are|is|were|was)|are|is|were|was|in|from|of|for|on|to|with|by|at|and|or|"
+    r"please|do|does|did|i)$", re.I)
+# leading words with nothing before them: "and give me", "; what", "when you list", "from this"
+LEAD_DANGLE = re.compile(r"^(?:\s*(?:[,.;:]|and\b|or\b|then\b|here\b|please\b|when\s+you\b|"
+                         r"from\b|in\b|of\b|for\b))+", re.I)
+# after a trimmed left side: "Customers that are [cut] and had" -> "Customers had"
+RIGHT_DANGLE = re.compile(r"^\s*(?:and|or|then)\b", re.I)
 # "no customers other than X", "nothing but sev0", "ignore everything except X": X is the only
 # value wanted, so it becomes an include.
 ONLY_PHRASE = re.compile(
@@ -141,6 +168,7 @@ class GuardrailResult:
     # exclusions the prompt hinted at but the guardrail did not apply, each
     # {"kind": weak_cue | unmatched | related | not_just, "field", "value", "text", "message"}
     not_applied: list = field(default_factory=list)
+    spans: list = field(default_factory=list)      # negated (start, end) character spans
 
 
 # ----------------------------------------------------------------------------
@@ -177,7 +205,7 @@ class Guardrail:
                     continue
                 # tolerate optional spaces inside camel-case names: "Bright Cart" ~ "BrightCart"
                 parts = re.findall(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])", core) or [core]
-                body = r"[\s.\-]?".join(re.escape(p) for p in parts)
+                body = r"(?:\s*&\s*|[\s.\-])?".join(re.escape(p) for p in parts)   # "Ink & Byte"
                 pats.append((re.compile(rf"\b{body}(?:[\s,]+(?:inc|llc|ltd|corp)\.?)?(?:'s)?\b", re.I),
                              "customer", key))
         for r in vocab["regions"]:
@@ -488,6 +516,7 @@ class Guardrail:
         s = re.sub(r"\s{2,}", " ", s)
         s = re.sub(r"\s+([,.?;])", r"\1", s)
         s = re.sub(r"\b(or|and|but)\s*([,.?;]|$)", r"\2", s)
+        s = re.sub(r"[,;]+\s*([.?!])", r"\1", s)               # "throttled, ?" -> "throttled?"
         return s.strip(" ,;")
 
     def process(self, query: str, engine: str | None = None) -> GuardrailResult:
@@ -591,17 +620,65 @@ class Guardrail:
                     "message": f"Excluded {c} only. Related components still included: "
                                f"{', '.join(related[:5])}{more}. Say 'exclude {related[0]}' to add one."})
 
-        clean = query
-        for s, e in sorted(spans, reverse=True):   # drop negated span before embedding
-            clean = clean[:s] + clean[e:]
+        spans = self._merge(spans)
+        return GuardrailResult(query, self._cut(query, spans), exclude, include,
+                               self.to_where(exclude, include), engine, trace, not_applied, spans)
+
+    @staticmethod
+    def _merge(spans):
+        merged = []
+        for start, end in sorted(spans):
+            if merged and start <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+            else:
+                merged.append((start, end))
+        return merged
+
+    def _cut(self, query, spans):
+        """Remove the negated spans before embedding, with the words each cut leaves dangling:
+        "customers who aren't X" -> "customers", "not the X plan" -> "", "; show Y" -> "show Y"."""
+        clean = query[:spans[0][0]] if spans else query
+        for k, (start, end) in enumerate(spans):
+            right = query[end:spans[k + 1][0] if k + 1 < len(spans) else len(query)]
+            if NON_PREFIX.match(query, start, start + 4):       # "non-X customers": noun is the head
+                clean += right
+                continue
+            left = clean.rstrip()
+            while (m := LEFT_DANGLE.search(left)):
+                left = left[:m.start()].rstrip()
+            trimmed = left != clean.rstrip()
+            right = RECORD_NOUN.sub("", right, count=1)
+            right = re.sub(r"^\s*but\b", "", right, flags=re.I)
+            if re.match(r"\s*[.;]", right) and not self._content(left, nouns=False):
+                left = ""                                       # "Tickets in Triage are ignored."
+            if not left.strip() or trimmed:
+                right = RIGHT_DANGLE.sub("", right) if left.strip() else LEAD_DANGLE.sub("", right)
+            clean = f"{left} {right}" if left else right
         clean = self._tidy(clean)
-        if not clean:  # whole prompt was the negated span: drop only the excluded mentions
-            clean = query
-            for i in sorted(neg_idx, key=lambda i: -mentions[i].start):
-                clean = clean[:mentions[i].start] + clean[mentions[i].end:]
-            clean = self._tidy(clean)
-        return GuardrailResult(query, clean or query, exclude, include,
-                               self.to_where(exclude, include), engine, trace, not_applied)
+        return clean if self._content(clean) else "tickets"
+
+    @staticmethod
+    def _content(text, nouns=True):
+        """Words that say what to search for. Record nouns count unless nouns=False."""
+        empty = CONTENTLESS if nouns else CONTENTLESS | RECORD_NOUNS
+        return [w for w in re.findall(r"[a-z0-9][a-z0-9'\-]*", text.lower()) if w not in empty]
+
+    def strip_excluded(self, text: str, exclude: dict) -> str:
+        """A model-written search query without excluded values: negated spans and plain mentions."""
+        clean = self.process(text).clean_query
+        drop = [m for m in self.link_entities(clean) if m.value in exclude.get(m.field, ())]
+        for m in reversed(drop):
+            clean = clean[:m.start] + clean[m.end:]
+        clean = self._tidy(clean) if drop else clean
+        return clean if self._content(clean) else "tickets"
+
+    def topic_words(self, text: str) -> list[str]:
+        """Words of a query that no metadata filter checks. Components and environments are
+        topic words, since they never become an include filter."""
+        for m in reversed(self.link_entities(text)):
+            if m.field in INCLUDE_FIELDS:
+                text = text[:m.start] + " " + text[m.end:]
+        return [w for w in self._content(text) if w not in RECORD_NOUNS | QUESTION_WORDS]
 
     def related_components(self, component: str) -> list[str]:
         """Longer component names containing this one as whole words: webhooks -> webhook_delivery."""

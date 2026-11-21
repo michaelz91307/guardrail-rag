@@ -1,9 +1,9 @@
-"""Compare the live Jira agent with and without guardrail filtering.
+"""Compare the live Jira agent across configs: plain, guardrail, full and full-blind.
 
 Run a small sample with the rules engine (the agent's default):
     .\\ai-guardrail\\Scripts\\python.exe benchmark_agent.py
 
-Run every labeled prompt (this makes two agent runs per prompt):
+Run every labeled prompt (one agent run per prompt per mode; full modes may retry once):
     .\\ai-guardrail\\Scripts\\python.exe benchmark_agent.py --limit 0
 
 The report is saved separately as benchmark_results_3.json by default.
@@ -14,11 +14,11 @@ import os
 import time
 from pathlib import Path
 
-import chromadb
 from dotenv import load_dotenv
 from smolagents import LiteLLMModel
 
-from agent import COLLECTION_NAME, GUARDRAIL_ENGINES, MODEL_ID, ROOT, build_agent
+from agent import (GUARDRAIL_ENGINES, MODEL_ID, MODES, ROOT, answer, check_consistency,
+                   load_ticket_collection)
 from guardrail import LIST_FIELDS, Guardrail
 
 
@@ -40,6 +40,13 @@ class RecordingCollection:
                 "metadatas": response["metadatas"][0],
             }
         )
+        return response
+
+    def get(self, *args, **kwargs):
+        # list_matching_tickets reads documents; counting reads ids only
+        response = self.collection.get(*args, **kwargs)
+        if "documents" in kwargs.get("include", ()):
+            self.retrievals.append({"ids": response["ids"], "metadatas": response["metadatas"]})
         return response
 
 
@@ -83,65 +90,45 @@ def _sorted_constraints(constraints):
     return {field: sorted(values) for field, values in constraints.items()}
 
 
-def _run_mode(collection, prompt, model, where, retrieval_query=None):
+def _run_mode(collection, prompt, mode, guardrail, model, prefixes):
     recording_collection = RecordingCollection(collection)
-    agent = build_agent(recording_collection, where, model, retrieval_query)
     start = time.perf_counter()
-    run_result = agent.run(prompt, return_full_result=True)
-    elapsed_seconds = time.perf_counter() - start
+    record = answer(prompt, mode, recording_collection, guardrail, model, prefixes)
     return {
-        "answer": str(run_result.output),
-        "elapsed_seconds": elapsed_seconds,
-        "token_usage": (
-            run_result.token_usage.dict() if run_result.token_usage is not None else None
-        ),
+        "answer": record["final_answer"],
+        "elapsed_seconds": time.perf_counter() - start,
+        "model_prompt": record["model_prompt"],
+        "attempts": record["attempts"],
+        "warnings": record["warnings"],
         "retrievals": recording_collection.retrievals,
     }
 
 
-def _load_cases(path, limit):
-    with path.open(encoding="utf-8") as test_file:
-        cases = [json.loads(line) for line in test_file if line.strip()]
-    return cases if limit == 0 else cases[:limit]
-
-
-def run_benchmark(cases, collection, guardrail, model):
+def run_benchmark(cases, collection, guardrail, model, modes=MODES, prefixes=("INT", "SUP")):
     results = []
     for case in cases:
         expected_exclude = _sorted_constraints(case["exclude"])
         expected_include = _sorted_constraints(case["include"])
         guardrail_result = guardrail.process(case["q"])
-
-        baseline = _run_mode(collection, case["q"], model, where=None)
-        guarded = _run_mode(
-            collection,
-            case["q"],
-            model,
-            where=guardrail_result.where,
-            retrieval_query=guardrail_result.clean_query,
-        )
-
-        for mode_result in (baseline, guarded):
+        item = {
+            "id": case["id"],
+            "prompt": case["q"],
+            "guardrail_extraction_exact": (
+                _sorted_constraints(guardrail_result.exclude) == expected_exclude
+                and _sorted_constraints(guardrail_result.include) == expected_include
+            ),
+            "guardrail_exclude": guardrail_result.exclude,
+            "guardrail_include": guardrail_result.include,
+        }
+        for mode in modes:
+            mode_result = _run_mode(collection, case["q"], mode, guardrail, model, prefixes)
             mode_result["retrieval_metrics"] = measure_retrievals(
                 mode_result.pop("retrievals"),
                 expected_exclude,
                 expected_include,
             )
-
-        results.append(
-            {
-                "id": case["id"],
-                "prompt": case["q"],
-                "guardrail_extraction_exact": (
-                    _sorted_constraints(guardrail_result.exclude) == expected_exclude
-                    and _sorted_constraints(guardrail_result.include) == expected_include
-                ),
-                "guardrail_exclude": guardrail_result.exclude,
-                "guardrail_include": guardrail_result.include,
-                "without_guardrail": baseline,
-                "with_guardrail": guarded,
-            }
-        )
+            item[mode] = mode_result
+        results.append(item)
     return results
 
 
@@ -149,11 +136,8 @@ def _summarize(results, mode):
     metrics = [item[mode]["retrieval_metrics"] for item in results]
     retrieved_count = sum(item["retrieved_count"] for item in metrics)
     violating_count = sum(item["constraint_violation_count"] for item in metrics)
-    available_tokens = [
-        item[mode]["token_usage"]
-        for item in results
-        if item[mode]["token_usage"] is not None
-    ]
+    first_checks = [item[mode]["attempts"][0]["check"] for item in results]
+    final_checks = [item[mode]["attempts"][-1]["check"] for item in results]
     return {
         "queries": len(results),
         "retrieved_tickets": retrieved_count,
@@ -173,20 +157,18 @@ def _summarize(results, mode):
             sum(item[mode]["elapsed_seconds"] for item in results) / len(results)
             if results else None
         ),
-        "total_input_tokens": (
-            sum(usage["input_tokens"] for usage in available_tokens)
-            if available_tokens else None
+        "answer_check_failed_first_attempt": sum(not c["passed"] for c in first_checks),
+        "answer_check_failed_final": sum(not c["passed"] for c in final_checks),
+        "answer_check_soft_findings": sum(
+            not f["hard"] for c in final_checks for f in c["findings"]
         ),
-        "total_output_tokens": (
-            sum(usage["output_tokens"] for usage in available_tokens)
-            if available_tokens else None
-        ),
+        "retries": sum(len(item[mode]["attempts"]) - 1 for item in results),
     }
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Benchmark live Jira-agent runs with and without guardrail filtering."
+        description="Benchmark live Jira-agent runs in each config (plain, guardrail, full, full-blind)."
     )
     parser.add_argument(
         "--limit",
@@ -206,6 +188,13 @@ def main():
         default="rules",
         help="guardrail negation-scope engine (default: rules, matching agent.py)",
     )
+    parser.add_argument(
+        "--modes",
+        nargs="+",
+        choices=MODES,
+        default=list(MODES),
+        help="configs to run for each prompt (default: all four)",
+    )
     args = parser.parse_args()
     if args.limit < 0:
         parser.error("--limit must be zero or a positive integer")
@@ -221,25 +210,21 @@ def main():
     if not cases:
         raise RuntimeError("No labeled prompts were found in test_queries.jsonl.")
 
-    client = chromadb.PersistentClient(path=str(ROOT / "chroma_db"))
-    collection = client.get_collection(name=COLLECTION_NAME)
-    if not collection.count():
-        raise RuntimeError(f"The {COLLECTION_NAME} ChromaDB collection is empty.")
-
+    collection = load_ticket_collection()
     guardrail = Guardrail.from_vocab(ROOT / "vocab.json", engine=args.engine)
+    prefixes = check_consistency(collection, guardrail.vocab)
     model = LiteLLMModel(model_id=MODEL_ID, api_key=api_key)
     print(
-        f"Running {len(cases)} labeled prompts in both modes "
-        f"({len(cases) * 2} live agent runs; each run may make multiple model calls); "
+        f"Running {len(cases)} labeled prompts in modes {', '.join(args.modes)} "
+        f"({len(cases) * len(args.modes)} live agent runs; each run may make multiple model calls); "
         f"model: {MODEL_ID}; guardrail engine: {guardrail.engine}"
     )
-    results = run_benchmark(cases, collection, guardrail, model)
+    results = run_benchmark(cases, collection, guardrail, model, args.modes, prefixes)
     report = {
         "model": MODEL_ID,
         "guardrail_engine": guardrail.engine,
         "prompt_count": len(results),
-        "without_guardrail": _summarize(results, "without_guardrail"),
-        "with_guardrail": _summarize(results, "with_guardrail"),
+        "summary": {mode: _summarize(results, mode) for mode in args.modes},
         "guardrail_extraction_exact_count": sum(
             item["guardrail_extraction_exact"] for item in results
         ),
