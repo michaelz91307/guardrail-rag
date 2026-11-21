@@ -491,7 +491,7 @@ New open issues:
 Evidence: verify-artifacts/2026-11-20-confluence/ (REPORT.md; PLAN.md holds the approved plan).
 Rerun all checks: sh verify-artifacts/2026-11-20-confluence/run_checks.sh <label>
 Live evaluation: sh verify-artifacts/2026-11-20-confluence/live/run_live.sh
-Commits: 4c5f79b failing tests; then the implementation, then the docs.
+Commits: 4c5f79b failing tests; 166c403 implementation; 1a691b4 docs.
 What changed and why:
 - One collection, enterprise_docs_v1: 6,119 tickets and 5,189 pages as 94,894 chunks of at most
   240 tokens (chunking.py). Ids "<doc_id>#<n>"; every chunk carries its document's metadata
