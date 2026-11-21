@@ -1,7 +1,8 @@
+import random
 import re
 import unittest
 import uuid
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import chromadb
 from smolagents.models import (
@@ -28,7 +29,7 @@ from agent import (
 )
 from benchmark_agent import measure_retrievals
 from chunking import count_tokens, doc_chunks
-from guardrail import Guardrail, GuardrailResult
+from guardrail import Guardrail, GuardrailResult, satisfies
 from ingest import build_collection
 from schema import Doc, build_vocab, page_doc, to_record
 from test_support import DeterministicEmbeddingFunction, KeywordEmbeddingFunction, page, ticket
@@ -62,6 +63,7 @@ class ScriptedModel:
         name, arguments = {
             "retrieve": lambda: ("search_documents", {"search_query": args[0]}),
             "list": lambda: ("list_matching_documents", {}),
+            "read": lambda: ("read_document", {"cite": args[0], **({"from_part": args[1]} if len(args) > 1 else {})}),
             "answer": lambda: ("final_answer", {"answer": args[0]}),
         }[kind]()
         return ChatMessage(role=MessageRole.ASSISTANT, tool_calls=[ChatMessageToolCall(
@@ -266,6 +268,35 @@ class AnswerCheckTest(unittest.TestCase):
         self.assertEqual(c.line(), "[ANSWER CHECK] passed with notes: cited INT-4820, which appears only "
                                    "inside a returned document's text")
 
+    def test_a_key_that_is_only_a_prefix_of_a_quoted_key_is_hard(self):
+        # Step 5 review: the quoted-key rule matched substrings
+        retrieved = {"SUP-1": {"metadata": TICKET_MD,
+                               "document": "Same root cause as SUP-175001 and INT-48201; see PAGE-1a2b3c4dff."}}
+        for text, key in [("SUP-1 and SUP-17500 share a root cause.", "SUP-17500"),
+                          ("SUP-1 repeats INT-4820.", "INT-4820"),
+                          ("See PAGE-1a2b3c4d.", "PAGE-1a2b3c4d")]:
+            with self.subTest(text=text):
+                c = self.check(text, retrieved)
+                self.assertFalse(c.passed)
+                self.assertEqual(self.found(c), [("unknown_key", key, True)])
+        self.assertEqual(self.found(self.check("SUP-1 repeats SUP-175001.", retrieved)),
+                         [("quoted_key", "SUP-175001", False)])
+
+    def test_page_cites_in_other_shapes_are_checked(self):
+        # Step 5 review: only PAGE-<8 lowercase hex> was checked
+        retrieved = dict(self.retrieved, **{"PAGE-1a2b3c4d": {"metadata": {"source": "confluence"},
+                                                              "document": "Restart the gateway."}})
+        for text, key in [("See PAGE-feb1e90 for the steps.", "PAGE-feb1e90"),
+                          ("See PAGE-DEADBEEF for the steps.", "PAGE-deadbeef"),
+                          ("See PAGE-feb1e9063ebb for the steps.", "PAGE-feb1e9063ebb"),
+                          ("See page-deadbeef for the steps.", "PAGE-deadbeef")]:
+            with self.subTest(text=text):
+                c = self.check(text, retrieved)
+                self.assertFalse(c.passed)
+                self.assertEqual(self.found(c), [("unknown_key", key, True)])
+        self.assertTrue(self.check("See PAGE-1A2B3C4D and SUP-1.", retrieved).passed)
+        self.assertTrue(self.check("The page-level cache and SUP-1.", retrieved).passed)
+
     def test_names_quoted_from_ticket_text_are_marked(self):
         retrieved = {"SUP-1": {"metadata": TICKET_MD, "document": "Acme saw the bug BrightCart reported."}}
         (finding,) = self.check("SUP-1: Acme saw the bug BrightCart reported.", retrieved).findings
@@ -458,6 +489,170 @@ class DocumentSearchTest(unittest.TestCase):
                          "checked on Jira tickets only.")
 
 
+def long_page(n_sentences):
+    doc_id = "dsid_77aa88bb0009"
+    return Doc(doc_id, "Long rollout page", long_text(n_sentences), {
+        "source": "confluence", "doc_id": doc_id, "cite": "PAGE-77aa88bb", "title": "Long rollout page",
+        "customers": ["unknown"], "components": ["unknown"], "regions": ["unknown"], "space": "SRE",
+        "author": "A", "owner_team": "sre", "page_status": "published", "updated_at": "2025-01-01",
+        "labels": ["unknown"], "confidentiality": "internal", "created_at": "2025-01-01"})
+
+
+def bodies_of(doc):
+    return [text.split("\n", 1)[1] for _, text, _ in doc_chunks(doc)]
+
+
+class ReadDocumentTest(unittest.TestCase):
+    """Step 5 (d): read_document(cite) returns a whole document, in chunk order, under the same
+    filter and per-call token budget as search; from_part continues a long document."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.vocab, cls.docs = fixture_docs()
+        cls.long = long_page(200)
+        cls.collection = fixture_collection(cls.docs + [cls.long])
+
+    def test_a_short_document_comes_back_whole_in_order(self):
+        doc = next(d for d in self.docs if d.title == "Node drain procedure")
+        search = DocumentSearch(self.collection)
+        out = search.read("PAGE-5e6f7a8b")
+        self.assertTrue(out.startswith('[PAGE-5e6f7a8b | Confluence page "Node drain procedure"'))
+        self.assertIn("\n".join(bodies_of(doc)), out)
+        self.assertNotIn("(parts", out)
+        self.assertEqual(search.returned["PAGE-5e6f7a8b"]["document"], "\n".join(bodies_of(doc)))
+
+    def test_a_long_document_is_paged_at_the_budget_without_gaps(self):
+        bodies = bodies_of(self.long)
+        search = DocumentSearch(self.collection)
+        seen, part, outs = [], 1, []
+        while part <= len(bodies):
+            out = search.read("PAGE-77aa88bb", from_part=part)
+            outs.append(out)
+            self.assertLessEqual(count_tokens(out), SEARCH_TOKEN_BUDGET)
+            shown = [b for b in bodies if b in out]
+            self.assertEqual(shown, bodies[part - 1:part - 1 + len(shown)])
+            seen += shown
+            part += len(shown)
+        self.assertGreater(len(outs), 1)
+        self.assertEqual(seen, bodies)
+        k = len([b for b in bodies if b in outs[0]])
+        self.assertIn(f"(parts 1-{k} of {len(bodies)}; call read_document with from_part={k + 1} "
+                      "for the rest)", outs[0])
+        self.assertIn(f"of {len(bodies)})", outs[-1])
+        self.assertNotIn("for the rest", outs[-1])
+
+    def test_an_excluded_document_reads_like_a_missing_one(self):
+        where = fixture_guardrail().process("gateway timeouts, excluding BrightCart").where
+        search = DocumentSearch(self.collection, where)
+        self.assertEqual(search.read("SUP-2"), "No document SUP-2 matches the filters.")
+        self.assertEqual(search.read("PAGE-1a2b3c4d"), "No document PAGE-1a2b3c4d matches the filters.")
+        self.assertEqual(search.read("SUP-404"), "No document SUP-404 matches the filters.")
+        self.assertEqual(search.returned, {})
+        self.assertIn("Gateway timeouts", search.read("SUP-1"))
+
+    def test_a_part_past_the_end_says_how_many_parts_there_are(self):
+        n = len(bodies_of(self.long))
+        self.assertEqual(DocumentSearch(self.collection).read("PAGE-77aa88bb", from_part=n + 1),
+                         f"PAGE-77aa88bb has {n} parts; from_part must be 1 to {n}.")
+
+    def test_search_excerpts_point_to_read_document(self):
+        out = DocumentSearch(self.collection).retrieve("zebra crossing alert")
+        self.assertRegex(out, r"\(excerpt: parts \d+-\d+ of \d+\) Call read_document for the rest\.\n")
+
+
+class SearchCoverageTest(unittest.TestCase):
+    """Step 5 review: paths in DocumentSearch that no test reached."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.collection = fixture_collection()
+        cls.long = fixture_collection([long_page(200)] + [
+            Doc(f"dsid_{i:04d}abcd", f"Long page {i}", long_text(200), dict(long_page(1).metadata,
+                doc_id=f"dsid_{i:04d}abcd", cite=f"PAGE-{i:04d}abcd", title=f"Long page {i}"))
+            for i in range(4)])
+
+    def blocks(self, budget):
+        with patch("agent.SEARCH_TOKEN_BUDGET", budget):
+            out = DocumentSearch(self.long).retrieve("drain node replica rollout")
+        self.assertLessEqual(count_tokens(out), budget)
+        return out.split("\n\n---\n\n")
+
+    def test_neighbours_are_dropped_from_the_lowest_ranked_documents_first(self):
+        full = self.blocks(SEARCH_TOKEN_BUDGET)
+        self.assertTrue(all("(excerpt: parts " in b for b in full))
+        tight = self.blocks(count_tokens("\n\n---\n\n".join(full)) - 50)
+        self.assertEqual(["(excerpt: parts " in b for b in tight], [True, True, False])
+        self.assertRegex(tight[2], r"\(excerpt: part \d+ of \d+\) Call read_document")
+        self.assertEqual(["(excerpt: parts " in b for b in self.blocks(1200)], [False, False, False])
+
+    def test_a_whole_document_has_no_excerpt_note(self):
+        out = DocumentSearch(self.collection).retrieve("gateway timeouts Acme")
+        block = next(b for b in out.split("\n\n---\n\n") if b.startswith("[SUP-1 |"))
+        self.assertNotIn("(excerpt", block)
+
+    def test_list_all_is_exact_when_only_jira_documents_match(self):
+        r = fixture_guardrail().process("How many sev1 Jira tickets are there?")
+        self.assertEqual(jira_only_filters(r), ["severity sev1"])
+        first = DocumentSearch(self.collection, r.where, jira_only=jira_only_filters(r)).list_all().split("\n")[0]
+        self.assertEqual(first, "2 documents match the filters: 2 Jira tickets. "
+                                "This count is exact: the filters cover the whole question.")
+
+    def test_list_all_names_several_jira_only_filters(self):
+        r = fixture_guardrail().process("How many sev1 incidents in us-east?")
+        first = DocumentSearch(self.collection, r.where, jira_only=jira_only_filters(r)).list_all().split("\n")[0]
+        self.assertTrue(first.endswith("severity sev1 and region us-east are checked on Jira tickets only."))
+
+    def test_list_all_is_sorted_by_creation_date(self):
+        search = DocumentSearch(self.collection)
+        search.list_all()
+        dates = [(r["metadata"]["created_at"], cite) for cite, r in search.returned.items()]
+        self.assertEqual(dates, sorted(dates))
+        self.assertNotEqual([c for _, c in dates], sorted(c for _, c in dates))
+
+    def test_list_all_keeps_the_text_a_search_returned(self):
+        # Step 5 review: list_all overwrote the returned text with the title, so a key quoted in
+        # that text turned from a soft into a hard finding
+        search = DocumentSearch(self.collection)
+        self.assertIn("INT-4820", search.retrieve("cache evictions"))
+        search.list_all()
+        c = check_answer("INT-3 repeats INT-4820.", REAL.process("cache evictions"), search.returned,
+                         REAL, PREFIXES)
+        self.assertEqual([(f.kind, f.value, f.hard) for f in c.findings], [("quoted_key", "INT-4820", False)])
+
+
+class ScopingAgreementTest(unittest.TestCase):
+    """Step 5 review: test_chromadb checks to_where against satisfies on real data, so the two
+    must agree. Here ChromaDB evaluates to_where on an in-memory collection and satisfies runs
+    in Python, over random exclude/include pairs that share no value (process() never makes
+    one that does)."""
+
+    def test_to_where_and_satisfies_keep_the_same_documents(self):
+        _, docs = fixture_docs()
+        collection = fixture_collection()
+        mds = collection.get(where={"chunk": 0}, include=["metadatas"])["metadatas"]
+        values = {"customer": ["acmeanalytics", "brightcartinc", "brightcart", "unknown"],
+                  "region": ["us-east", "eu-west", "unknown"], "component": ["api_gateway", "kv_cache", "kvcache"],
+                  "severity": ["sev1", "sev2"], "source": ["jira", "confluence", "github"]}
+        rng = random.Random(5)
+        for _ in range(300):
+            exclude, include = {}, {}
+            for fld, vals in values.items():
+                picked = rng.sample(vals, rng.randint(0, 2))
+                cut = rng.randint(0, len(picked))
+                if picked[:cut]:
+                    exclude[fld] = picked[:cut]
+                if picked[cut:]:
+                    include[fld] = picked[cut:]
+            where = Guardrail.to_where(exclude, include)
+            got = {m["doc_id"] for m in collection.get(where=_with_first(where), include=["metadatas"])["metadatas"]}
+            want = {m["doc_id"] for m in mds if satisfies(m, exclude, include)}
+            self.assertEqual(got, want, (exclude, include))
+
+
+def _with_first(where):
+    return {"chunk": 0} if where is None else {"$and": [where, {"chunk": 0}]}
+
+
 class SystemPromptTest(unittest.TestCase):
     """(b) full names the include filters, counts the exclusions, never names excluded values."""
 
@@ -471,7 +666,7 @@ class SystemPromptTest(unittest.TestCase):
         for part in ("severity sev1", "region us-east",
                      "1 customer and 1 component were excluded at the user's request",
                      "No matching documents found", "list_matching_documents", "exact or an upper bound",
-                     "(Jira tickets only)", "PAGE-"):
+                     "(Jira tickets only)", "PAGE-", "read_document"):
             self.assertIn(part, prompt)
         self.assertNotIn("brightcart", prompt.lower())
         self.assertNotIn("webhooks", prompt.lower())
@@ -565,6 +760,35 @@ class AnswerFlowTest(unittest.TestCase):
         self.assertIn("5 documents match the filters: 2 Jira tickets, 3 Confluence pages.", model.seen(1))
         self.assertIn("severity sev1 is checked on Jira tickets only", model.seen(1))
         self.assertTrue(record["attempts"][0]["check"]["passed"])
+
+
+class ReadDocumentFlowTest(unittest.TestCase):
+    """Step 5 (d): every mode offers read_document; what it returns counts for the answer check,
+    and the filter holds."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.base = fixture_collection()
+
+    def run_mode(self, mode, prompt, *steps):
+        model = ScriptedModel(*steps)
+        return answer(prompt, mode, Recorder(self.base), REAL, model, PREFIXES), model
+
+    def test_every_mode_can_read_a_document_and_cite_it(self):
+        for mode in ("plain", "guardrail", "full", "full-blind"):
+            with self.subTest(mode=mode):
+                record, model = self.run_mode(mode, "What fixed the Acme gateway timeouts?",
+                                              ("read", "SUP-1"), ("answer", "SUP-1 says so."))
+                self.assertIn("Gateway timeouts for Acme in us-east.", model.seen(1))
+                self.assertTrue(record["attempts"][0]["check"]["passed"])
+                self.assertEqual(record["attempts"][0]["reads"], [["SUP-1", 1]])
+
+    def test_the_filter_holds_for_read_document(self):
+        record, model = self.run_mode("guardrail", "Show gateway errors, excluding BrightCart",
+                                      ("read", "SUP-2"), ("answer", "SUP-2."))
+        self.assertIn("No document SUP-2 matches the filters.", model.seen(1))
+        self.assertNotIn("BrightCart checkout gateway errors", model.seen(1))
+        self.assertFalse(record["attempts"][0]["check"]["passed"])
 
 
 class ConsistencyTest(unittest.TestCase):

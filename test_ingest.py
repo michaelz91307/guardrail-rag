@@ -1,3 +1,4 @@
+import dataclasses
 import json
 import tempfile
 import unittest
@@ -7,7 +8,7 @@ from pathlib import Path
 import chromadb
 
 from guardrail import Guardrail
-from ingest import CachedLinker, build_collection, read_docs
+from ingest import CachedLinker, build_collection, read_docs, unique_doc_ids
 from schema import build_vocab, page_doc, to_record
 from test_support import KeywordEmbeddingFunction, page, ticket
 
@@ -89,6 +90,15 @@ class IngestTest(unittest.TestCase):
         n_page = next(md["chunks"] for md in got["metadatas"] if md["source"] == "confluence")
         self.assertEqual(chunks, {("jira", shared, "SUP-1"): {0},
                                   ("confluence", f"{shared}@confluence", "PAGE-feb1e906"): set(range(n_page))})
+
+    def test_a_renamed_id_that_is_also_taken_stops_the_build(self):
+        # Step 5 review: the second collision check had no test
+        vocab = build_vocab(TICKETS)
+        shared = "dsid_feb1e9063ebb"
+        tkt = to_record(dict(TICKETS[0], dataset_doc_uuid=shared), vocab)
+        taken = dataclasses.replace(tkt, doc_id=f"{shared}@jira", metadata=dict(tkt.metadata, cite="SUP-9"))
+        with self.assertRaisesRegex(ValueError, "names 2 documents"):
+            unique_doc_ids([taken, tkt, tkt], log=lambda *a: None)
 
     def test_repeated_jira_keys_are_allowed(self):
         vocab = build_vocab(TICKETS)

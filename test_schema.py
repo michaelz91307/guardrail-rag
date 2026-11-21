@@ -133,6 +133,13 @@ class ConfluenceDocTest(unittest.TestCase):
                       "then check tenant-NimbleDocs.").metadata
         self.assertEqual(md["customers"], ["brightcart"])
 
+    def test_lowercase_and_identifier_mentions_are_not_tagged(self):
+        # Step 5 review: rule R2's capital-letter and identifier-after checks had no test
+        for content in ("the brightcart rollout hit eu-west.", "Scale the NimbleDocs-prod cluster.",
+                        "Paths like BrightCart/config hold it."):
+            with self.subTest(content=content):
+                self.assertEqual(self.doc(content).metadata["customers"], ["unknown"])
+
     def test_a_customer_in_the_title_counts(self):
         md = self.doc("No customer here.", title="NimbleDocs migration runbook").metadata
         self.assertEqual(md["customers"], ["nimbledocs"])

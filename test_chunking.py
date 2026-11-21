@@ -1,3 +1,5 @@
+import random
+import string
 import unittest
 
 from chunking import MAX_TOKENS, chunk_text, count_tokens, doc_chunks
@@ -41,6 +43,23 @@ class ChunkTextTest(unittest.TestCase):
         text = ticket_text(900)
         joined = " ".join(c.split("\n", 1)[1] for c in chunk_text("T", text))
         self.assertEqual(joined.split(), text.split())
+
+    def test_words_longer_than_the_budget_still_fit(self):
+        # Step 5 review: a half of a split word was not checked again, so a blob or a long URL
+        # gave chunks of up to 1,225 tokens
+        rng = random.Random(0)
+        for body in ("".join(rng.choice(string.ascii_letters + string.digits + "+/") for _ in range(4000)),
+                     "See https://example.com/" + "/".join("seg%d" % i for i in range(300)),
+                     "!" * 600, "中文" * 400):
+            with self.subTest(body=body[:20]):
+                chunks = chunk_text("Title", body)
+                self.assertLessEqual(max(count_tokens(c) for c in chunks), MAX_TOKENS)
+                self.assertEqual("".join(c.split("\n", 1)[1].replace(" ", "") for c in chunks),
+                                 body.replace(" ", ""))
+
+    def test_paragraph_breaks_are_kept_inside_a_chunk(self):
+        self.assertEqual(chunk_text("T", "First paragraph.\n\nSecond paragraph."),
+                         ["T\nFirst paragraph.\nSecond paragraph."])
 
     def test_short_text_is_one_chunk(self):
         self.assertEqual(chunk_text("T", "short body"), ["T\nshort body"])

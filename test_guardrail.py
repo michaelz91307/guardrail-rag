@@ -1,8 +1,9 @@
 import json
+import re
 import unittest
 from pathlib import Path
 
-from guardrail import Guardrail, satisfies
+from guardrail import Guardrail, _first_literal, satisfies
 
 ROOT = Path(__file__).resolve().parent
 
@@ -284,14 +285,42 @@ class SourcesTest(unittest.TestCase):
     def test_source_names_become_filters(self):
         cases = {"Show only Jira tickets about checkout timeouts": ({}, {"source": ["jira"]}),
                  "Find failover runbooks, excluding Confluence": ({"source": ["confluence"]}, {}),
-                 "Which pull requests touched retries?": ({}, {"source": ["github"]}),
-                 "List PRs about retries": ({}, {"source": ["github"]}),
-                 "What does the wiki say about failover?": ({}, {"source": ["confluence"]}),
-                 "Anything on GitHub about retries, but not from Jira": ({"source": ["jira"]},
-                                                                         {"source": ["github"]})}
+                 "What does the wiki say about failover?": ({}, {"source": ["confluence"]})}
         for prompt, want in cases.items():
             with self.subTest(prompt=prompt):
                 self.assertEqual(self.filters(prompt), want)
+
+    def test_a_source_that_is_not_loaded_is_not_an_include(self):
+        # Step 5 review: GitHub is not in schema.SOURCES yet, so "only GitHub" would return
+        # nothing. Until it is loaded, a GitHub mention filters nothing and says so; an exclusion
+        # of it stays (it removes nothing).
+        notice = ("unclear_include", "source", "github",
+                  "Not filtering source github. No GitHub documents are loaded yet.")
+        for prompt, exclude in [("Which pull requests touched retries?", {}),
+                                ("List PRs about retries", {}),
+                                ("Which PR fixed the gateway timeouts?", {}),
+                                ("Anything on GitHub about retries, but not from Jira", {"source": ["jira"]})]:
+            with self.subTest(prompt=prompt):
+                r = self.g.process(prompt)
+                self.assertEqual((r.exclude, r.include), (exclude, {}))
+                self.assertEqual([(n["kind"], n["field"], n["value"], n["message"]) for n in r.not_applied],
+                                 [notice])
+        self.assertEqual(self.filters("Show retries, not from GitHub"), ({"source": ["github"]}, {}))
+
+    def test_a_page_noun_after_a_list_connector_is_still_listed(self):
+        # Step 5 review: the page-noun stop applies only right after a mention ("BrightCart
+        # runbooks"), not to the next item of a list
+        for prompt, want in [
+                ("Find failover steps, excluding the kvcache and runbooks components", ["kv_cache", "runbooks"]),
+                ("Find failover steps, excluding the webhooks, runbooks and kvcache components",
+                 ["kv_cache", "runbooks", "webhooks"]),
+                ("Show incidents, excluding kvcache, runbooks", ["kv_cache", "runbooks"]),
+                ("Show incidents, excluding the kvcache component and the runbooks component",
+                 ["kv_cache", "runbooks"])]:
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.g.process(prompt).exclude, {"component": want})
+        self.assertEqual(self.g.process("Find failover steps, excluding BrightCart and runbooks").exclude,
+                         {"customer": ["brightcart"], "component": ["runbooks"]})
 
     def test_record_and_page_nouns_name_no_source(self):
         for prompt in ("Show tickets about failover", "Which pages cover failover?",
@@ -349,10 +378,80 @@ class PrefilterTest(unittest.TestCase):
         texts = [json.loads(line)["q"] for line in open(ROOT / "test_queries.jsonl", encoding="utf-8")]
         texts += ["BrightCart's rollout on us-east-1 hit the kv-cache; P0 sev-1 in prod and staging. "
                   "Acme Corp, Ink & Byte Studios and self-serve tenants saw PRs on GitHub, per the wiki.",
-                  "SEVERITY 2, Priority-3, in-progress triage for dedicated tier customers"]
+                  "SEVERITY 2, Priority-3, in-progress triage for dedicated tier customers",
+                  # Step 5 review: re.I folds "ſ" (long s) and "K" (Kelvin sign) to s and k
+                  "ſev1 ſtreaming outage at Brightſart, Kvcache"]
         for text in texts:
             with self.subTest(text=text[:60]):
                 self.assertEqual(g.link_entities(text), full_scan(g, text))
+
+    def test_first_literal(self):
+        # Step 5 review: these branches had no test
+        self.assertIsNone(_first_literal(re.compile(r"\bkv|cache\b")))
+        self.assertEqual(_first_literal(re.compile(r"\bkv(?:a|b)\b")), "kv")
+        self.assertEqual(_first_literal(re.compile(r"\bsev(?:erity)?[\s\-]?([0-4])s?\b")), "sev")
+        self.assertEqual(_first_literal(re.compile(r"\bkv\-cache\b")), "kv-cache")
+
+
+class StatusWordTest(unittest.TestCase):
+    """Step 5 (c): a status word is a ticket status only where it describes tickets. A status
+    verb with an object ("resolved it", "closed the ticket") and "triage" naming a process
+    ("the triage checklist") filter nothing and leave a notice."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.g = Guardrail.from_vocab(ROOT / "vocab.json", engine="rules")
+
+    def status(self, prompt):
+        r = self.g.process(prompt)
+        notices = [(n["kind"], n["field"], n["value"], n["message"]) for n in r.not_applied
+                   if n["field"] == "status"]
+        return r.include.get("status"), r.exclude.get("status"), notices
+
+    def test_a_status_verb_with_an_object_is_not_a_filter(self):
+        resolved = ("unclear_include", "status", "resolved",
+                    "Not filtering status resolved. Say 'only resolved tickets' if you meant that.")
+        closed = ("unclear_include", "status", "closed",
+                  "Not filtering status closed. Say 'only closed tickets' if you meant that.")
+        for prompt, notice in [
+                ("What was the root cause, and what Support-guided action resolved it?", resolved),
+                ("Which server-side fix resolved the outage for BrightCart?", resolved),
+                ("Who closed the ticket about kvcache evictions?", closed),
+                ("Which change closed them?", closed)]:
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.status(prompt), (None, None, [notice]))
+
+    def test_a_negated_status_verb_with_an_object_excludes_nothing(self):
+        include, exclude, notices = self.status("Show sev1 tickets where support hasn't resolved it")
+        self.assertEqual((include, exclude), (None, None))
+        self.assertEqual([n[2] for n in notices], ["resolved"])
+
+    def test_triage_naming_a_process_is_not_a_filter(self):
+        notice = ("unclear_include", "status", "triage",
+                  "Not filtering status triage. Say 'only tickets in triage' if you meant that.")
+        for prompt in ("What steps were listed in the triage checklist?",
+                       "What is the clause in the procurement legal triage SOP for vendor contracts?",
+                       "How did they split model scoring and support triage?",
+                       "Who owns on call triage for GPU nodes?"):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.status(prompt), (None, None, [notice]))
+
+    def test_status_words_that_describe_tickets_still_filter(self):
+        for prompt, include, exclude in [
+                ("Show resolved api-gateway issues", ["resolved"], None),
+                ("Summarize resolved Sev2 tickets for BrightHealth", ["resolved"], None),
+                ("Show closed tickets for BrightCart", ["closed"], None),
+                ("Show tickets that were resolved last week", ["resolved"], None),
+                ("List BrightCart triage tickets", ["triage"], None),
+                ("Which kvcache incidents are still in triage?", ["triage"], None),
+                ("Show tickets awaiting triage", ["triage"], None),
+                ("Exclude resolved and closed tickets, then list the KMS ones", None, ["closed", "resolved"]),
+                ("Tickets in Triage should be ignored. Which in-progress incidents mention KMS?",
+                 ["in_progress"], ["triage"]),
+                ("Show only resolved tickets", ["resolved"], None),
+                ("Show only tickets in triage", ["triage"], None)]:
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.status(prompt), (include, exclude, []))
 
 
 def full_scan(g, text):
