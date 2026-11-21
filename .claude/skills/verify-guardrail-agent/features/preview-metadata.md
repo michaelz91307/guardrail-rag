@@ -5,7 +5,7 @@
 ## Sub-features
 
 - `preview-raw` shows raw ticket fields from `EnterpriseRAG-Bench/generated_data/sources/jira`.
-- `preview-metadata` shows stored ChromaDB records from `jira_tickets_v2`.
+- `preview-metadata` shows stored ChromaDB records (chunks) from `enterprise_docs_v1`.
 - `preview-paging` pages through records with `--offset` and `--limit`, and truncates descriptions with `--description-chars`.
 
 ## How to get to it (user POV)

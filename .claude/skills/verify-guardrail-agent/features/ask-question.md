@@ -8,9 +8,9 @@ A user asks a natural-language question about Jira tickets. The agent prints the
 - `ask-exclude` keeps tickets with an excluded customer, component, region or severity out of retrieval.
 - `ask-include` restricts retrieval to included severity, priority, region or customer values.
 - `ask-clean-query` embeds the cleaned query (negated span removed) instead of the raw prompt. Later model queries have excluded names stripped.
-- `ask-answer` prints `Final Answer:` grounded in the retrieved tickets, citing ticket keys from the result headers.
+- `ask-answer` prints `Final Answer:` grounded in the retrieved tickets and pages, citing ticket keys and `PAGE-` ids from the result headers.
 - `ask-check` prints `[ANSWER CHECK] passed ...` or `failed: ...`. A key no tool returned, or an excluded customer named outside a negation, fails it. In the default `full` mode a failure prints `[ANSWER CHECK] WARNING: ... Retrying once.` and the agent answers again.
-- `ask-count` answers "how many / list all" with `list_matching_tickets`. Its first line says whether the count is exact or an upper bound.
+- `ask-count` answers "how many / list all" with `list_matching_documents`. Its first line gives the count per source and says whether it is exact or an upper bound.
 - `ask-mode` picks the config with `--mode plain|guardrail|full|full-blind` (default `full`).
 - `ask-engine` selects the parser with `--engine rules|spacy` (default `rules`).
 

@@ -11,17 +11,24 @@ their text is very similar to the query.
 
 The current Sprint 2 data flow
 ------------------------------
-1. ingest.py reads Jira JSON files from the benchmark data folder.
-2. schema.py normalizes ticket fields and creates metadata with to_record().
-3. ingest.py writes the records into a persistent ChromaDB collection named
-   "jira_tickets_v2" under the "./chroma_db" folder.
+1. ingest.py reads Jira and Confluence JSON files from the benchmark data folder.
+2. schema.py normalizes fields and creates one document per ticket (to_record())
+   or page (page_doc()); chunking.py splits each into chunks of at most 240
+   tokens and copies the document's metadata to every chunk.
+3. ingest.py writes the chunks into a persistent ChromaDB collection named
+   "enterprise_docs_v1" under the "./chroma_db" folder (ids "<uuid>#<n>").
+   Until 2026-11-21 the collection was "jira_tickets_v2", one record per
+   ticket; it is still on disk but no longer used. The field list below
+   describes the Jira metadata; see OVERVIEW.md for the shared and page fields.
 4. guardrail.py parses a user's request into:
    - a cleaned text query, used for semantic search;
    - include and exclude constraints, translated to ChromaDB's "where" format.
 5. ChromaDB searches the stored vectors while enforcing the "where" filter.
 
 The repository's existing persistent database was inspected while writing this
-guide. It contains a "jira_tickets_v2" collection with 6,119 records.
+guide. It contained a "jira_tickets_v2" collection with 6,119 records (one per
+ticket). Since 2026-11-21 agent.py reads "enterprise_docs_v1": 6,119 tickets and
+5,189 Confluence pages, as chunks.
 
 What is stored in each ticket's metadata
 ---------------------------------------
@@ -155,11 +162,11 @@ To run all 60 labeled prompts against the persistent Jira collection, opt in:
 This real-data test is read-only. It verifies parser labels, executes ChromaDB
 queries with generated filters, and checks returned metadata. It reports prompts
 with no matching records separately. It requires an already-ingested
-"jira_tickets_v2" collection; unlike the synthetic tests, it uses the stored
-Jira documents and the collection's configured embedding function.
+"enterprise_docs_v1" collection; unlike the synthetic tests, it uses the stored
+chunks and the collection's configured embedding function.
 
 Important project note
 ----------------------
-ingest.py creates "jira_tickets_v2" with the schema described above, and
+ingest.py creates "enterprise_docs_v1" (chunks of tickets and pages), and
 agent.py and benchmark_agent.py query that collection. The Sprint 1
 "enterprise_tickets" collection and its Gemini-based ingest script are retired.

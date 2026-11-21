@@ -1,5 +1,31 @@
 # Change Log
 
+## 2026-11-21: Confluence as a second source
+
+Notes: `SESSION_NOTES.txt` section 16. Report: `verify-artifacts/2026-11-20-confluence/REPORT.md`.
+
+- One collection, `enterprise_docs_v1`: 6,119 Jira tickets and 5,189 Confluence pages as 94,894
+  chunks of at most 240 tokens (`chunking.py`). `jira_tickets_v2` is kept on disk, unused.
+- `schema.py`: a `Doc` per ticket or page and a `SOURCES` registry, so GitHub is one more entry.
+  Pages cite as `PAGE-<8 hex>` and carry the customers their prose names (capitalized, outside
+  identifiers).
+- `guardrail.py`: customer, component, region and source exclusions filter every source; includes
+  and Jira-only fields leave pages alone. "Only Jira", "excluding Confluence", "not from the wiki"
+  and "pull requests" filter by source. The linker prefilter makes a prompt take 0.7 ms.
+- `agent.py`: `search_documents` returns each of the top 3 documents as its best chunk with its
+  neighbours, under 2,500 tokens. `list_matching_documents` counts per source. PAGE- cites are
+  checked; a key quoted from a returned document is a soft finding. The first search is not
+  seeded when nothing was cut.
+- `ingest.py`: builds every source, caches page linking, stops on a PAGE- id collision, and renames
+  a doc_id the dataset reuses across sources (SUP-175001 and PAGE-feb1e906).
+
+Verification:
+- Every Step 3 check unchanged: runeval 115/115, probe 0/24 and 0/6, missed controls 0/70,
+  benchmark false exclusions 0/96, fragments 0/73. 117 unit tests pass.
+- Confluence: 0 leaks for 72 page customers and 4 source phrasings, 0 false exclusions on 163
+  questions, expected pages pass 146/146. Search output max 2,313 tokens.
+- Live development run: 4 runs, 0 leaks, answer check passed on all 4.
+
 ## 2026-11-20: Answer layer
 
 Notes: `SESSION_NOTES.txt` section 15. Report: `verify-artifacts/2026-11-20-answer-layer/REPORT.md`.

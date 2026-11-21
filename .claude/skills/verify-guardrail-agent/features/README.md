@@ -5,7 +5,7 @@ This directory is the maintained source for verifying the user-facing behavior o
 ## Baseline preconditions
 
 - Work from the repo root with `.\ai-guardrail\Scripts\python.exe`.
-- `scripts/doctor.py` exits 0. That covers the venv, imports, vocab, `jira_tickets_v2` with records, `GEMINI_API_KEY`, and the rules parse.
+- `scripts/doctor.py` exits 0. That covers the venv, imports, vocab, `enterprise_docs_v1` with records, `GEMINI_API_KEY`, and the rules parse.
 - `./chroma_db` and `vocab.json` are the committed project data. Read them and never mutate them.
 - Each run writes to a fresh `verify-artifacts/<run-id>/`.
 

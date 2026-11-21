@@ -486,3 +486,62 @@ New open issues:
   planned in REPORT.md, not built.
 - The junk ticket keys are still stored with file names. Fix them at the next ingest.
 - Section 11, item 1 (answer check) is done.
+
+16. CONFLUENCE AS A SECOND SOURCE, CHUNKED, ONE COLLECTION (2026-11-21)
+Evidence: verify-artifacts/2026-11-20-confluence/ (REPORT.md; PLAN.md holds the approved plan).
+Rerun all checks: sh verify-artifacts/2026-11-20-confluence/run_checks.sh <label>
+Live evaluation: sh verify-artifacts/2026-11-20-confluence/live/run_live.sh
+Commits: 4c5f79b failing tests; then the implementation, then the docs.
+What changed and why:
+- One collection, enterprise_docs_v1: 6,119 tickets and 5,189 pages as 94,894 chunks of at most
+  240 tokens (chunking.py). Ids "<doc_id>#<n>"; every chunk carries its document's metadata
+  plus chunk and chunks. jira_tickets_v2 stays on disk, unused. Backup chroma_db_backup_2026-11-21.
+- The chunk counter first padded every text to 256 tokens (2.9 M chunks). chunking.py keeps its
+  own tokenizer copy with padding and truncation off and refuses to import if a count is wrong.
+- Jira is chunked for consistency with pages. Retrieval tied with whole tickets (29/39 vs 29/39).
+- Pages: cite PAGE-<8 hex> (0 collisions); customers by R2, capitalized and not inside an
+  identifier (103 pages, 129 tags, 72 customers); regions from any mention; components from
+  labels.
+- Exclusions on customer, component, region and source filter every source. Includes and
+  Jira-only fields sit under {"$or": [{"source": {"$ne": "jira"}}, ...]}, so pages are never
+  removed by them. A ticket counts as a customer's only through its own field; a page through its
+  prose.
+- Source mentions: Jira; Confluence and wiki; GitHub, pull requests, PRs. A page noun that is also
+  a component (runbooks) ends a negated phrase ("no BrightCart runbooks" excludes only BrightCart).
+- Search: best chunk per document plus chunks n-1 and n+1, top 3 documents, neighbours dropped
+  from the lowest-ranked first above 2,500 tokens. list_matching_documents counts per source.
+- Answer check: PAGE- cites are checked; a key found only inside a returned text is a soft finding
+  (s2). The first search is not seeded when clean_query equals the prompt (qst_0095).
+- Linker prefilter moved into guardrail.py: 4.6-4.8 ms to 0.7 ms per prompt, same output.
+- Found after the rebuild: SUP-175001 and PAGE-feb1e906 share a dataset uuid, so ChromaDB dropped 4
+  page chunks. ingest.unique_doc_ids renames the later doc_id to "<uuid>@<source>" (test first).
+  rebuild/sync_collection.py repaired the stored collection: 7 deleted, 11 added, then an empty
+  diff over all 94,894 chunks.
+Rebuild: 83 min against an 80 min estimate. Linking 25 min (estimate 41), embedding and writes
+  57 min at 28 chunks/s (estimate about 35 at the in-memory 47/s).
+Before / after (before = Step 3 on jira_tickets_v2, after = enterprise_docs_v1):
+  check                                   before                   after
+  runeval 115 rows exclude / include      115/115, 115/115         115/115, 115/115
+  runeval leaks / TF-IDF top-10           0 / 0 of 700             0 / 0 of 700
+  strictness probe (rules)                0/24 false, 0/6 missed   same
+  missed controls, all 70 that exclude    0/70                     0/70
+  db_impact wanted removed (rules)        0, 0                     0, 0
+  bench false exclusions; header          0/96; 16/16              0/96; 16/16
+  clean_query fragments                   0/73                     0/73
+  unit tests                              74 OK (2 skipped)        117 OK (2 skipped)
+  retrieval clean_query +excl top-10 A/B  30/39, 31/43             30/39, 33/43
+  guardrail time per prompt               4.6-4.8 ms (rerun)       0.7 ms
+Confluence checks: 0 leaks for 72 page customers and 4 source phrasings; expected docs pass
+  146/146 Confluence, 81/81 Jira, 13/14 Jira+Confluence; 0 false exclusions on 163 questions;
+  search output median 1,821 tokens, max 2,313, 0 over 2,500.
+Live evaluation, DEVELOPMENT RESULTS: 4 runs in --mode full, 0 leaks, answer check passed on all.
+  qst_0011 and qst_0341 showed their gold docs. "Exclude Acme Analytics" kept out SUP-4821 and
+  PAGE-df530631, which rank 1st and 5th without the filter. "Excluding Confluence" retrieved only
+  Jira. qst_0341 took 13 searches hunting a ticket's missing chunks.
+New open issues:
+- "what action resolved it" includes status = resolved and blocks qst_0402's gold ticket
+  (predates this step).
+- No tool reads a whole document; the model searches for missing parts instead.
+- R2 leaves 92 kept pages that mention an excluded customer in lowercase or in an identifier.
+- GitHub: one SOURCES entry with its cite form and customer rule.
+- Section 11 items 10 (chunking) and 11 (Confluence) are done.
