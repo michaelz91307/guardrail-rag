@@ -32,7 +32,7 @@ FULL_MODES = {"full", "full-blind"}
 LIST_CAP = 50
 CHUNK_POOL = 60             # chunks fetched per search before deduplicating by document
 DOCS_PER_SEARCH = 3
-SEARCH_TOKEN_BUDGET = 2500  # one search_documents output, in embedder tokens
+SEARCH_TOKEN_BUDGET = 2500  # one search_documents or read_document output, in embedder tokens
 TOKEN = re.compile(r"\[EXCLUDED_[A-Z]+_\d+\]")
 FIELD_NAMES = {"customer": ("customer", "customers"), "component": ("component", "components"),
                "region": ("region", "regions"), "severity": ("severity level", "severity levels"),
@@ -65,6 +65,19 @@ def jira_only_filters(result):
     return [_filter_text(f, v) for f, v in result.include.items() if f not in SHARED_INCLUDE]
 
 
+def _body(chunk):
+    """A stored chunk is its document's title line, then the body."""
+    return chunk.split("\n", 1)[1] if "\n" in chunk else ""
+
+
+def _parts(lo, hi):
+    return f"part {lo}" if lo == hi else f"parts {lo}-{hi}"
+
+
+def _cite_form(key):
+    return "PAGE-" + key[5:].lower() if key[:5].upper() == "PAGE-" else key
+
+
 def _with_first_chunk(where):
     """Every chunk carries its document's metadata, so chunk 0 stands for the document."""
     if where is None:
@@ -87,7 +100,8 @@ class DocumentSearch:
         self.jira_only = list(jira_only)
         self.returned = {}      # cite -> {"metadata", "document"}
         self.queries = []       # every text sent to ChromaDB
-        self.sizes = []         # tokens of every search_documents output
+        self.reads = []         # every read_document call, as [cite, from_part]
+        self.sizes = []         # tokens of every search_documents and read_document output
         self._total = None
 
     def total(self):
@@ -135,15 +149,43 @@ class DocumentSearch:
     def _block(md, text_of, neighbours):
         n, total = md["chunk"], md["chunks"]
         lo, hi = (max(0, n - 1), min(total - 1, n + 1)) if neighbours else (n, n)
-        parts = [text_of[f"{md['doc_id']}#{k}"] for k in range(lo, hi + 1)]
-        merged = "\n".join(p.split("\n", 1)[1] if "\n" in p else "" for p in parts)
+        merged = "\n".join(_body(text_of[f"{md['doc_id']}#{k}"]) for k in range(lo, hi + 1))
         if (lo, hi) == (0, total - 1):
             note = ""
-        elif lo == hi:
-            note = f"(excerpt: part {lo + 1} of {total})\n"
         else:
-            note = f"(excerpt: parts {lo + 1}-{hi + 1} of {total})\n"
+            note = f"(excerpt: {_parts(lo + 1, hi + 1)} of {total}) Call read_document for the rest.\n"
         return f"{SOURCES[md['source']].header(md)}\n{md['title']}\n{note}{merged}", merged
+
+    def read(self, cite, from_part=1):
+        """One whole document by its cite, under the same filter as search: whole chunks from
+        from_part on, as many as fit the token budget. An excluded cite reads like a missing one."""
+        self.reads.append([cite, from_part])
+        where = {"cite": cite} if self.where is None else {"$and": [self.where, {"cite": cite}]}
+        got = self.collection.get(where=where, include=["documents", "metadatas"])
+        if not got["ids"]:
+            return f"No document {cite} matches the filters."
+        parts = sorted(zip(got["metadatas"], got["documents"]), key=lambda p: p[0]["chunk"])
+        md, total = parts[0][0], len(parts)
+        if not 1 <= from_part <= total:
+            return f"{cite} has {total} parts; from_part must be 1 to {total}."
+        head = f"{SOURCES[md['source']].header(md)}\n{md['title']}\n"
+        bodies = [_body(text) for _, text in parts]
+        # Grow the window one chunk at a time; keep the last one that fits (at least one chunk).
+        for hi in range(from_part, total + 1):
+            if (from_part, hi) == (1, total):
+                note = ""
+            elif hi == total:
+                note = f"({_parts(from_part, hi)} of {total})\n"
+            else:
+                note = f"({_parts(from_part, hi)} of {total}; call read_document with from_part={hi + 1} for the rest)\n"
+            out = head + note + "\n".join(bodies[from_part - 1:hi])
+            if hi > from_part and count_tokens(out) > SEARCH_TOKEN_BUDGET:
+                break
+            shown, text = out, "\n".join(bodies[from_part - 1:hi])
+        earlier = self.returned.get(cite)
+        self.returned[cite] = {"metadata": md, "document": f"{earlier['document']}\n{text}" if earlier else text}
+        self.sizes.append(count_tokens(shown))
+        return shown
 
     def list_all(self):
         mds = self.collection.get(where=_with_first_chunk(self.where), include=["metadatas"])["metadatas"]
@@ -160,7 +202,8 @@ class DocumentSearch:
                 else "This count is exact: the filters cover the whole question.")
         lines = [f"{len(mds)} documents match the filters{': ' + counts if counts else ''}. {note}"]
         for md in mds[:LIST_CAP]:
-            self.returned[md["cite"]] = {"metadata": md, "document": md["title"]}
+            # keep the text a search or read already returned: the answer check reads it
+            self.returned.setdefault(md["cite"], {"metadata": md, "document": md["title"]})
             lines.append(SOURCES[md["source"]].list_line(md))
         if len(mds) > LIST_CAP:
             lines.append(f"... and {len(mds) - LIST_CAP} more.")
@@ -185,8 +228,20 @@ def build_tools(search, mode):
         """
         return search.retrieve(search_query)
 
+    @tool
+    def read_document(cite: str, from_part: int = 1) -> str:
+        """Read one whole Jira ticket or Confluence page by its cite, in order, under the same
+        filters as search_documents. A long document comes in parts: the output says which parts
+        it holds and which from_part to ask for next.
+
+        Args:
+            cite: A ticket key such as SUP-1234, or a PAGE- id, from a search_documents result.
+            from_part: The first part to return, starting at 1.
+        """
+        return search.read(cite, from_part)
+
     if mode not in FULL_MODES:
-        return [search_documents]
+        return [search_documents, read_document]
 
     @tool
     def list_matching_documents() -> str:
@@ -196,7 +251,7 @@ def build_tools(search, mode):
         """
         return search.list_all()
 
-    return [search_documents, list_matching_documents]
+    return [search_documents, read_document, list_matching_documents]
 
 
 def new_search(collection, result, mode, guardrail):
@@ -230,6 +285,8 @@ def system_prompt(mode, result):
         "If the tools return nothing relevant to the question, answer exactly: No matching documents found.",
         'For "how many" or "list all" questions, call list_matching_documents. Its first line says '
         "whether the count is exact or an upper bound; say the same in your answer.",
+        "When a search result is an excerpt and you need the rest of that document, call "
+        "read_document with its cite instead of searching for the missing parts.",
     ]
     if mode == "full-blind":
         rules.append("Values the user excluded appear in the question as tokens such as "
@@ -315,9 +372,11 @@ def check_answer(answer_text, result, retrieved, guardrail, prefixes, mapping=No
     quotes it), and so are other fields, since a returned document can name another region."""
     mapping = mapping or {}
     texts = [r["document"] for r in retrieved.values()]
-    key_rx = re.compile(rf"\b(?:{'|'.join(map(re.escape, prefixes))})-\d+|\bPAGE-[0-9a-f]{{8}}\b")
-    cited = list(dict.fromkeys(key_rx.findall(answer_text)))
-    findings = [Finding("quoted_key", k, k, False, in_ticket_text=True) if any(k in t for t in texts)
+    # Every PAGE-<hex> cite is checked, in any case or length; stored cites are PAGE-<8 lowercase hex>.
+    key_rx = re.compile(rf"\b(?:{'|'.join(map(re.escape, prefixes))})-\d+\b|\b(?i:page)-[0-9a-fA-F]+\b")
+    cited = list(dict.fromkeys(_cite_form(k) for k in key_rx.findall(answer_text)))
+    findings = [Finding("quoted_key", k, k, False, in_ticket_text=True)
+                if any(re.search(rf"(?<![\w-]){re.escape(k)}(?![\w-])", t) for t in texts)
                 else Finding("unknown_key", k, k, True) for k in cited if k not in retrieved]
 
     def outside(spans):
@@ -364,6 +423,7 @@ def answer(prompt, mode, collection, guardrail, model, prefixes):
         check = check_answer(raw, result, search.returned, guardrail, prefixes, mapping)
         record["attempts"].append({"task": task, "answer_raw": raw, "answer": unmask(raw, mapping),
                                    "check": check.to_dict(), "queries": search.queries,
+                                   "reads": search.reads,
                                    "retrieved_keys": list(search.returned)})
         if check.passed or mode not in FULL_MODES:
             break

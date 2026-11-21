@@ -35,11 +35,15 @@ _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 def _words(text: str, budget: int) -> list[tuple[str, int, str]]:
     out = []
     for w in text.split():
-        while count_tokens(w) > budget:  # a single "word" longer than the budget (a URL, a hash)
-            out.append((w[:len(w) // 2], count_tokens(w[:len(w) // 2]), " "))
-            w = w[len(w) // 2:]
-        out.append((w, count_tokens(w), " "))
+        out += [(p, count_tokens(p), " ") for p in _halves(w, budget)]
     return out
+
+
+def _halves(w: str, budget: int) -> list[str]:
+    """A "word" longer than the budget (a URL, a blob), halved until every part fits."""
+    if len(w) == 1 or count_tokens(w) <= budget:
+        return [w]
+    return _halves(w[:len(w) // 2], budget) + _halves(w[len(w) // 2:], budget)
 
 
 def _pieces(text: str, budget: int) -> list[tuple[str, int, str]]:

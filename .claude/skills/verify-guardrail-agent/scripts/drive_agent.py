@@ -64,13 +64,16 @@ class RecordingCollection:
         return resp
 
     def get(self, *args, **kwargs):
-        # list_matching_documents reads metadatas under the filter and is recorded. Neighbour
-        # chunks (by id, of documents a recorded query returned), counts (ids only) and the
-        # startup consistency check (where={"chunk": 0}, no filter) are not.
+        # list_matching_documents and read_document (which also reads documents) read metadatas
+        # under the filter and are recorded. Neighbour chunks (by id, of documents a recorded
+        # query returned), counts (ids only) and the startup consistency check
+        # (where={"chunk": 0}, no filter) are not.
         resp = self.collection.get(*args, **kwargs)
         where = kwargs.get("where")
-        if "metadatas" in kwargs.get("include", ()) and "ids" not in kwargs and where != {"chunk": 0}:
-            self.calls.append({"tool": "list_matching_documents", "where": where,
+        include = kwargs.get("include", ())
+        if "metadatas" in include and "ids" not in kwargs and where != {"chunk": 0}:
+            tool = "read_document" if "documents" in include else "list_matching_documents"
+            self.calls.append({"tool": tool, "where": where,
                                "ids": resp["ids"], "metadatas": resp["metadatas"]})
         return resp
 

@@ -27,6 +27,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from schema import SOURCES
+
 # ----------------------------------------------------------------------------
 # Lexicons
 # ----------------------------------------------------------------------------
@@ -131,11 +133,22 @@ ENV_PATTERNS = [(r"\b(?:prod|production)\b", "prod"), (r"\b(?:staging|stage|pre-
 STATUS_PATTERNS = [(r"\bresolved\b", "resolved"), (r"\bclosed\b", "closed"),
                    (r"\bin[\s\-]progress\b", "in_progress"), (r"\btriage\b", "triage"),
                    (r"\bwaiting on customer\b", "waiting_on_customer")]
+# A status word that is not a ticket status filters nothing. "resolved it", "closed the ticket":
+# a verb with an object. "the triage checklist", "support triage": triage names the process; it is
+# a status only after in/to/awaiting/needs/status or before a record noun ("triage tickets").
+STATUS_OBJECT = re.compile(r"\s+(?:it|them|this|that|these|those|the|a|an|my|our|their|his|her|its|"
+                           r"your)\b", re.I)
+TRIAGE_STATE_BEFORE = re.compile(r"\b(?:in|into|to|awaiting|needs?|needing|status:?)\s+$", re.I)
+RECORD_AFTER = re.compile(r"\s+(?:tickets?|issues?|incidents?|requests?|tasks?|items?|bugs?|cases?)\b",
+                          re.I)
+STATUS_HINT = {"resolved": "only resolved tickets", "closed": "only closed tickets",
+               "triage": "only tickets in triage"}
 # Source names. Record nouns ("tickets", "pages", "docs") name no source: "which tickets" is how
 # people ask about anything. Lowercase "pr" is often public relations, so only "PR"/"PRs" count.
 SOURCE_PATTERNS = [(r"\bjira\b", re.I, "jira"), (r"\bconfluence\b", re.I, "confluence"),
                    (r"\bwiki\b", re.I, "confluence"), (r"\bgithub\b", re.I, "github"),
                    (r"\bpull[\s\-]requests?\b", re.I, "github"), (r"\bPRs?\b", 0, "github")]
+SOURCE_NAMES = {"jira": "Jira", "confluence": "Confluence", "github": "GitHub"}
 TIER_PATTERNS = [(r"\bdedicated[\s\-](?:tier|customers?|plan)\b", "dedicated"),
                  (r"\benterprise[\s\-](?:tier|customers?|plan)\b", "enterprise"),
                  (r"\bself[\s\-]?serve\b", "self_serve")]
@@ -181,8 +194,9 @@ class GuardrailResult:
     where: dict | None = None
     engine: str = "rules"
     trace: list = field(default_factory=list)
-    # exclusions the prompt hinted at but the guardrail did not apply, each
-    # {"kind": weak_cue | unmatched | related | not_just, "field", "value", "text", "message"}
+    # filters the prompt hinted at but the guardrail did not apply, each
+    # {"kind": weak_cue | unmatched | related | not_just | unclear_include, "field", "value", "text",
+    #  "message"}
     not_applied: list = field(default_factory=list)
     spans: list = field(default_factory=list)      # negated (start, end) character spans
 
@@ -247,7 +261,8 @@ class Guardrail:
     def link_entities(self, text: str) -> list[Mention]:
         # A pattern can only match where its first literal word occurs, so most of the ~7,000
         # vocabulary patterns are skipped on a long page (2.2 s -> 0.5 s per page).
-        found, low = [], text.lower()
+        # casefold, not lower: re.I matches "ſ" as s and the Kelvin sign as k, and so does casefold
+        found, low = [], text.casefold()
         for rx, fld, val, lit in self._patterns:
             if lit is not None and lit not in low:
                 continue
@@ -319,8 +334,9 @@ class Guardrail:
                     if not got and next_word(mentions[mi].end) in FOLLOWERS | {None}:
                         notes["common"].add(mi)
                     break
-                if mi is not None and got and mentions[mi].text.lower() in PAGE_NOUNS:
-                    break   # the page noun ends the phrase, like "tickets"
+                if (mi is not None and got and mentions[mi].text.lower() in PAGE_NOUNS
+                        and not text[last_end:s].strip()):
+                    break   # right after a mention the page noun ends the phrase, like "tickets"
                 if mi is not None:
                     if need_verb and not got:
                         break
@@ -612,6 +628,21 @@ class Guardrail:
 
         exclude, include = {}, {}
         unclear = (notes["blocked"] | widened) - neg_idx   # neither a filter nor an exclusion
+        noticed = {(n["field"], n["value"]) for n in not_applied}
+        for i, m in enumerate(mentions):
+            if m.field == "status" and not self._is_status(query, m):
+                unclear.add(i)
+                trace.append(f"'{m.text}' is not a ticket status here")
+                if ("status", m.value) not in noticed:
+                    noticed.add(("status", m.value))
+                    notice("unclear_include", m,
+                           f"Not filtering status {m.value}. Say '{STATUS_HINT[m.value]}' if you meant that.")
+            elif m.field == "source" and m.value not in SOURCES and i not in neg_idx:
+                unclear.add(i)                             # "only GitHub" would return nothing
+                if ("source", m.value) not in noticed:
+                    noticed.add(("source", m.value))
+                    notice("unclear_include", m, f"Not filtering source {m.value}. No "
+                                                 f"{SOURCE_NAMES[m.value]} documents are loaded yet.")
         for i, m in enumerate(mentions):
             if i not in unclear:
                 (exclude if i in neg_idx else include).setdefault(m.field, set()).add(m.value)
@@ -651,6 +682,15 @@ class Guardrail:
         spans = self._merge(spans)
         return GuardrailResult(query, self._cut(query, spans), exclude, include,
                                self.to_where(exclude, include), engine, trace, not_applied, spans)
+
+    @staticmethod
+    def _is_status(query, m):
+        """Whether a status mention describes tickets (see STATUS_OBJECT and TRIAGE_STATE_BEFORE)."""
+        if m.value in ("resolved", "closed"):
+            return not STATUS_OBJECT.match(query, m.end)
+        if m.value == "triage":
+            return bool(TRIAGE_STATE_BEFORE.search(query[:m.start]) or RECORD_AFTER.match(query, m.end))
+        return True
 
     @staticmethod
     def _merge(spans):
