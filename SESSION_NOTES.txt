@@ -552,7 +552,7 @@ Rerun all checks: sh verify-artifacts/2026-11-21-review-fixes/run_checks.sh <lab
 Live evaluation: sh verify-artifacts/2026-11-21-review-fixes/live/run_live.sh
 Mutation check: python verify-artifacts/2026-11-21-review-fixes/mutate.py .
 Commits: 59cb00e failing tests; a3bb134 implementation; d9f2869 failing test (shared Jira keys);
-  f9346a6 its fix; then the docs commit.
+  f9346a6 its fix; 61fb831 docs.
 What changed and why:
 - Review: 3 reviewers (Sonnet, Opus, session model; pstack interrogate) of efd9bfc..9af1b47.
   Every finding was rerun on 9af1b47 before it was accepted. 7 bugs, all fixed test first:
