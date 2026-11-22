@@ -129,15 +129,21 @@ def canon_component(c) -> str:
     return COMPONENT_ALIASES.get(s, s)
 
 
-def raw_components(t: dict) -> list:
-    """The components field as a list. One ticket (SUP-1852) stores it as a JSON string."""
-    value = t.get("components") or []
+def as_list(value) -> list:
+    """A list field as a list. The dataset sometimes stores one as a string: a JSON array
+    (SUP-1852's components), "a, b, c", or a YAML block "  - a\\n  - b" (4 pages' labels)."""
     if isinstance(value, str):
         try:
             value = json.loads(value)
         except ValueError:
-            value = value.split(",")
-    return value if isinstance(value, list) else [value]
+            value = [s.strip().removeprefix("- ").strip() for s in re.split(r"[,\n]", value)]
+    if value is None:
+        return []
+    return [v for v in (value if isinstance(value, list) else [value]) if v not in (None, "")]
+
+
+def raw_components(t: dict) -> list:
+    return as_list(t.get("components"))
 
 
 def _plural_key(name: str) -> tuple:
@@ -164,8 +170,10 @@ def load_tickets(jira_dir: str) -> list[dict]:
     return list(latest.values())
 
 
-def build_vocab(tickets: list[dict]) -> dict:
-    """Controlled vocabularies used both for metadata and by the guardrail."""
+def build_vocab(tickets: list[dict], labels=()) -> dict:
+    """Controlled vocabularies used both for metadata and by the guardrail. Components come from
+    the tickets; a page label that differs from one only in punctuation ("on-call" for oncall)
+    becomes one of its spellings, when exactly one component has the label's letters."""
     spellings = collections.Counter(slug(c) for t in tickets for c in raw_components(t))
     counts = collections.Counter()
     for s, n in spellings.items():
@@ -181,6 +189,17 @@ def build_vocab(tickets: list[dict]) -> dict:
     for s in spellings:
         forms[final[COMPONENT_ALIASES.get(s, s)]].add(s)
     forms.pop(UNKNOWN, None)
+    letters = collections.defaultdict(set)
+    for c, spelled in forms.items():
+        for f in spelled | {c}:
+            letters[f.replace("_", "")].add(c)
+    known = {f for spelled in forms.values() for f in spelled}
+    for label in labels:
+        s = slug(label)
+        owners = letters.get(s.replace("_", ""), set())
+        if s not in known and canon_component(label) not in known and len(owners) == 1:
+            forms[next(iter(owners))].add(s)
+            known.add(s)
 
     cust_display = collections.defaultdict(collections.Counter)
     for t in tickets:
@@ -293,7 +312,7 @@ def page_doc(d: dict, vocab: dict, link) -> Doc:
     text = f"{title}\n{body}"
     mentions = link(text)
     form_of = {s: c for c, spellings in vocab["component_forms"].items() for s in spellings}
-    labels = [str(lbl) for lbl in d.get("labels") or [] if lbl]
+    labels = [str(lbl) for lbl in as_list(d.get("labels"))]
     comps = {form_of.get(slug(lbl)) or form_of.get(canon_component(lbl)) for lbl in labels} - {None}
     doc_id = d["dataset_doc_uuid"]
     md = {

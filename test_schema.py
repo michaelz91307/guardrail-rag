@@ -183,8 +183,11 @@ class LabelTest(unittest.TestCase):
     component; 7 pages dropped a label that differs from a component only in punctuation
     (on-call for oncall). Query parsing missed the same spellings ("excluding on-call")."""
 
+    # healthchecks is spelled both ways, as in vocab.json; the rule matches letters exactly
     TICKETS = [ticket("a", "BrightCart Inc.", "us-east", "Sev1",
-                      ["oncall", "healthchecks", "devtools", "ci_cd", "kvcache", "billing", "it_ops", "itops"])]
+                      ["oncall", "healthcheck", "devtools", "ci_cd", "kvcache", "billing", "it_ops", "itops"]),
+               ticket("b", "BrightCart Inc.", "us-east", "Sev1", "healthchecks"),
+               ticket("c", "BrightCart Inc.", "us-east", "Sev1", "healthchecks")]
     LABELS = ["on-call", "health-check", "health-checks", "dev-tools", "cicd", "i-tops", "qbr", "kvcache"]
 
     @classmethod

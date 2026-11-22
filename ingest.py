@@ -21,7 +21,7 @@ import chromadb
 
 from chunking import doc_chunks
 from guardrail import Guardrail, Mention
-from schema import COLLECTION_NAME, SOURCES, build_vocab
+from schema import COLLECTION_NAME, SOURCES, as_list, build_vocab
 
 
 class CachedLinker:
@@ -57,7 +57,7 @@ def read_docs(sources_dir, link_cache=None, log=print):
     """Every source directory under sources_dir that schema.SOURCES knows -> (vocab, docs)."""
     root = Path(sources_dir)
     raw = {name: src.load(str(root / name)) for name, src in SOURCES.items() if (root / name).is_dir()}
-    vocab = build_vocab(raw["jira"])
+    vocab = build_vocab(raw["jira"], [lbl for p in raw.get("confluence", []) for lbl in as_list(p.get("labels"))])
     link = Guardrail(vocab, engine="rules").link_entities
     if link_cache:
         link = CachedLinker(link, link_cache, vocab)
