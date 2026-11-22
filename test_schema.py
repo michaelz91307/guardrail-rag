@@ -178,6 +178,64 @@ class ConfluenceDocTest(unittest.TestCase):
                           "updated_at": "unknown", "labels": ["unknown"]})
 
 
+class LabelTest(unittest.TestCase):
+    """Step 6, FINDINGS.md defects A and B: 4 pages store labels as a string and lost every
+    component; 7 pages dropped a label that differs from a component only in punctuation
+    (on-call for oncall). Query parsing missed the same spellings ("excluding on-call")."""
+
+    TICKETS = [ticket("a", "BrightCart Inc.", "us-east", "Sev1",
+                      ["oncall", "healthchecks", "devtools", "ci_cd", "kvcache", "billing", "it_ops", "itops"])]
+    LABELS = ["on-call", "health-check", "health-checks", "dev-tools", "cicd", "i-tops", "qbr", "kvcache"]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.vocab = build_vocab(cls.TICKETS, cls.LABELS)
+
+    def page_md(self, labels):
+        raw = page("dsid_4c0d5d098d224e74", "Runbook", "Body.")
+        raw["labels"] = labels
+        return page_doc(raw, self.vocab, Guardrail(self.vocab, engine="rules").link_entities).metadata
+
+    def test_labels_stored_as_a_string_are_split(self):
+        for raw in ("kvcache, billing, qbr", "kvcache,billing,qbr", '["kvcache", "billing", "qbr"]',
+                    "  - kvcache\n  - billing\n  - qbr"):
+            with self.subTest(raw=raw):
+                md = self.page_md(raw)
+                self.assertEqual(md["labels"], ["kvcache", "billing", "qbr"])
+                self.assertEqual(md["components"], ["billing", "kv_cache"])
+
+    def test_vocab_learns_label_spellings_that_differ_only_in_punctuation(self):
+        forms = self.vocab["component_forms"]
+        self.assertIn("on_call", forms["oncall"])
+        self.assertTrue({"health_check", "health_checks"} <= set(forms["healthchecks"]))
+        self.assertIn("dev_tools", forms["devtools"])
+        self.assertIn("cicd", forms["ci_cd"])
+        # i-tops has the letters of both it_ops and itops, so it joins neither; qbr names no component
+        self.assertFalse({"i_tops", "qbr"} & {f for fs in forms.values() for f in fs})
+        self.assertEqual(self.vocab["components"], build_vocab(self.TICKETS)["components"])
+
+    def test_no_labels_leaves_the_vocab_as_it_was(self):
+        self.assertEqual(build_vocab(self.TICKETS, []), build_vocab(self.TICKETS))
+
+    def test_page_components_from_punctuation_variants(self):
+        self.assertEqual(self.page_md(["on-call", "health-check", "dev-tools", "cicd"])["components"],
+                         ["ci_cd", "devtools", "healthchecks", "oncall"])
+
+    def test_a_jira_components_string_still_parses(self):
+        # SUP-1852 stores its components as a JSON string
+        t = ticket("b", "BrightCart Inc.", "us-east", "Sev1", "billing", components='["kvcache", "billing"]')
+        self.assertEqual(to_record(t, self.vocab).metadata["components"], ["billing", "kv_cache"])
+
+    def test_the_guardrail_reads_the_same_spellings(self):
+        g = Guardrail(self.vocab, engine="rules")
+        for prompt in ("Show runbooks excluding on-call", "Show runbooks excluding on call",
+                       "Show runbooks excluding oncall"):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(g.process(prompt).exclude, {"component": ["oncall"]})
+        r = g.process("Who was on call during the outage?")
+        self.assertEqual((r.exclude, r.include), ({}, {}))
+
+
 class SourceRegistryTest(unittest.TestCase):
     def test_each_source_has_a_loader_mapping_and_header(self):
         self.assertEqual(list(SOURCES), ["jira", "confluence"])

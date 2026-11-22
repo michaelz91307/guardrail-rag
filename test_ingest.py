@@ -42,6 +42,15 @@ class IngestTest(unittest.TestCase):
         self.assertEqual([d.metadata["source"] for d in docs], ["jira", "jira", "confluence", "confluence"])
         self.assertEqual(docs[2].metadata["customers"], ["brightcart"])
 
+    def test_read_docs_learns_component_spellings_from_page_labels(self):
+        # Step 6: a page labelled "on-call" belongs to the oncall component tickets name
+        with tempfile.TemporaryDirectory() as root:
+            write_sources(root, [ticket("uuid-3", "BrightCart Inc.", "us-east", "Sev1", "oncall", key="SUP-3")],
+                          [page("dsid_1a2b3c4d0003", "Paging runbook", "Text.", labels=["on-call"])])
+            vocab, docs = read_docs(root, link_cache=None, log=lambda *a: None)
+        self.assertIn("on_call", vocab["component_forms"]["oncall"])
+        self.assertEqual(docs[1].metadata["components"], ["oncall"])
+
     def test_collection_holds_every_chunk_with_its_position(self):
         vocab = build_vocab(TICKETS)
         link = Guardrail(vocab, engine="rules").link_entities
