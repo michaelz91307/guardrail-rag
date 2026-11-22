@@ -2688,7 +2688,8 @@
    "ci_agent"
   ],
   "ci_cd": [
-   "ci_cd"
+   "ci_cd",
+   "cicd"
   ],
   "ci_deploy": [
    "ci_deploy"
@@ -3367,6 +3368,7 @@
    "devices"
   ],
   "devtools": [
+   "dev_tools",
    "devtools"
   ],
   "dhcp": [
@@ -4178,6 +4180,8 @@
    "healthchecker"
   ],
   "healthchecks": [
+   "health_check",
+   "health_checks",
    "healthcheck",
    "healthchecks"
   ],
@@ -5471,6 +5475,7 @@
    "onboarding_service"
   ],
   "oncall": [
+   "on_call",
    "oncall"
   ],
   "oncall_notifications": [
