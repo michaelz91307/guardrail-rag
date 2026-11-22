@@ -233,7 +233,7 @@ def to_record(t: dict, vocab: dict, link=None) -> Doc:
         "doc_id": t["dataset_doc_uuid"],
         "cite": normalize_key(key),
         "title": title,
-        "ticket_key": key,
+        "ticket_key": normalize_key(key),
         "project": slug(t.get("project")),
         "issue_type": slug(t.get("issue_type")),
         "status": slug(t.get("status")),
@@ -359,12 +359,11 @@ class Source:
     header: Callable[[dict], str]               # metadata -> the line the model sees above a result
     list_line: Callable[[dict], str]            # metadata -> one line of the list tool
     noun: tuple[str, str]                       # ("Jira ticket", "Jira tickets")
-    generated_cite: bool                        # cites are made at ingest and must be unique
 
 
 SOURCES = {
     "jira": Source("jira", load_tickets, to_record, jira_header, jira_line,
-                   ("Jira ticket", "Jira tickets"), False),
+                   ("Jira ticket", "Jira tickets")),
     "confluence": Source("confluence", load_pages, page_doc, page_header, page_line,
-                         ("Confluence page", "Confluence pages"), True),
+                         ("Confluence page", "Confluence pages")),
 }

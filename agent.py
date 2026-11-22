@@ -75,7 +75,11 @@ def _parts(lo, hi):
 
 
 def _cite_form(key):
-    return "PAGE-" + key[5:].lower() if key[:5].upper() == "PAGE-" else key
+    """A cite as stored: PAGE- ids and the hex after a shared Jira key's '#' are lowercase."""
+    if key[:5].upper() == "PAGE-":
+        return "PAGE-" + key[5:].lower()
+    head, sep, tail = key.partition("#")
+    return head + sep + tail.lower()
 
 
 def _with_first_chunk(where):
@@ -146,9 +150,8 @@ class DocumentSearch:
         return out
 
     def _remember(self, md, text):
-        """Record what a tool showed under md's cite. The first document returned under a cite
-        stays its metadata (a Jira key can name several tickets); every text shown is kept, since
-        the answer check reads it."""
+        """Record what a tool showed under md's cite. Every text shown is kept, since the answer
+        check reads it."""
         earlier = self.returned.get(md["cite"])
         if earlier is None:
             self.returned[md["cite"]] = {"metadata": md, "document": text}
@@ -166,28 +169,42 @@ class DocumentSearch:
             note = f"(excerpt: {_parts(lo + 1, hi + 1)} of {total}) Call read_document for the rest.\n"
         return f"{SOURCES[md['source']].header(md)}\n{md['title']}\n{note}{merged}", merged
 
+    def _scoped(self, cond):
+        return cond if self.where is None else {"$and": [self.where, cond]}
+
     def read(self, cite, from_part=1):
         """One whole document by its cite, under the same filter as search: whole chunks from
-        from_part on, as many as fit the token budget. An excluded cite reads like a missing one."""
+        from_part on, as many as fit the token budget. An excluded cite reads like a missing one.
+        A bare Jira key that several tickets share (their cites are <key>#<hex>) reads the one
+        ticket under the filter, or lists them."""
         self.reads.append([cite, from_part])
-        where = {"cite": cite} if self.where is None else {"$and": [self.where, {"cite": cite}]}
-        got = self.collection.get(where=where, include=["documents", "metadatas"])
-        if not got["ids"]:
+        cite = _cite_form(cite)
+        out = self._read_one(cite, from_part)
+        if out is not None:
+            return out
+        mds = self.collection.get(where=_with_first_chunk(self._scoped({"ticket_key": cite})),
+                                  include=["metadatas"])["metadatas"]
+        if not mds:
             return f"No document {cite} matches the filters."
-        # The dataset reuses Jira keys, so a cite can name several documents: read the one a tool
-        # already returned under it, else the first by doc_id.
-        doc_ids = sorted({m["doc_id"] for m in got["metadatas"]})
-        seen = self.returned.get(cite, {}).get("metadata", {}).get("doc_id")
-        doc_id = seen if seen in doc_ids else doc_ids[0]
-        parts = sorted(((m, t) for m, t in zip(got["metadatas"], got["documents"]) if m["doc_id"] == doc_id),
-                       key=lambda p: p[0]["chunk"])
+        if len(mds) == 1:
+            return self._read_one(mds[0]["cite"], from_part, f"(This is {mds[0]['cite']}.)\n")
+        lines = [f"{cite} names {len(mds)} tickets that match the filters. Read one by its full cite:"]
+        for md in sorted(mds, key=lambda m: m["cite"]):
+            self._remember(md, md["title"])
+            lines.append(SOURCES[md["source"]].list_line(md))
+        out = "\n".join(lines)
+        self.sizes.append(count_tokens(out))
+        return out
+
+    def _read_one(self, cite, from_part, note=""):
+        got = self.collection.get(where=self._scoped({"cite": cite}), include=["documents", "metadatas"])
+        if not got["ids"]:
+            return None
+        parts = sorted(zip(got["metadatas"], got["documents"]), key=lambda p: p[0]["chunk"])
         md, total = parts[0][0], len(parts)
         if not 1 <= from_part <= total:
             return f"{cite} has {total} parts; from_part must be 1 to {total}."
-        shared = "" if len(doc_ids) == 1 else (
-            f"({cite} names {len(doc_ids)} documents that match the filters; this is "
-            f"{'the one a search returned' if doc_id == seen else 'one of them'}.)\n")
-        head = f"{SOURCES[md['source']].header(md)}\n{md['title']}\n{shared}"
+        head = f"{SOURCES[md['source']].header(md)}\n{md['title']}\n{note}"
         bodies = [_body(text) for _, text in parts]
         # Grow the window one chunk at a time; keep the last one that fits (at least one chunk).
         for hi in range(from_part, total + 1):
@@ -252,7 +269,8 @@ def build_tools(search, mode):
         it holds and which from_part to ask for next.
 
         Args:
-            cite: A ticket key such as SUP-1234, or a PAGE- id, from a search_documents result.
+            cite: The id in a result's header: a ticket key such as SUP-1234 (SUP-1234#3f2a
+                when several tickets share the key), or a PAGE- id.
             from_part: The first part to return, starting at 1.
         """
         return search.read(cite, from_part)
@@ -296,7 +314,8 @@ def system_prompt(mode, result):
     excluded = (f"{_and(counts)} {'was' if total == 1 else 'were'} excluded at the user's request "
                 "(not named here)." if counts else "Nothing was excluded.")
     rules = [
-        "Cite Jira tickets by their key and Confluence pages by their PAGE- id, and only ones a "
+        "Cite each document by the id in its header: a Jira key such as SUP-1234, written in full "
+        "as SUP-1234#3f2a when several tickets share the key, or a PAGE- id. Cite only documents a "
         "tool returned in this conversation.",
         "Do not name anything the user asked to exclude, except to say that it was excluded.",
         "If the tools return nothing relevant to the question, answer exactly: No matching documents found.",
@@ -337,7 +356,7 @@ def unmask(text, mapping):
 
 @dataclass
 class Finding:
-    kind: str                   # unknown_key | quoted_key | excluded_mention | unknown_token
+    kind: str                   # unknown_key | quoted_key | bare_key | excluded_mention | unknown_token
     value: str
     text: str
     hard: bool                  # hard findings fail the check
@@ -350,6 +369,8 @@ class Finding:
             return f"cited {self.text}, which no tool returned"
         if self.kind == "quoted_key":
             return f"cited {self.text}, which appears only inside a returned document's text"
+        if self.kind == "bare_key":
+            return f"cited {self.text}, which several tickets share; cite one in full: {self.note}"
         if self.kind == "unknown_token":
             return f"used {self.text}, which stands for no excluded value"
         return f"named excluded {FIELD_NAMES[self.field][0]} {name or self.text}"
@@ -363,6 +384,15 @@ class AnswerCheck:
     @property
     def passed(self):
         return not any(f.hard for f in self.findings)
+
+    @property
+    def retry(self):
+        """Full modes retry once on a hard finding, or on a bare key that several returned
+        tickets share."""
+        return bool(self.to_fix())
+
+    def to_fix(self):
+        return [f for f in self.findings if f.hard or f.kind == "bare_key"]
 
     def problems(self, hard=True):
         return [f.problem() for f in self.findings if f.hard == hard]
@@ -386,15 +416,23 @@ def check_answer(answer_text, result, retrieved, guardrail, prefixes, mapping=No
     """(a) Every cited key or PAGE- id must be one a tool returned, and the answer must not name
     an excluded value except to say it was excluded. Customers and unknown keys are hard
     findings. A key that only appears inside a returned document's text is soft (the answer
-    quotes it), and so are other fields, since a returned document can name another region."""
+    quotes it), and so are other fields, since a returned document can name another region.
+    A bare key that returned tickets share as <key>#<hex> is soft, and full modes retry once."""
     mapping = mapping or {}
     texts = [r["document"] for r in retrieved.values()]
     # Every PAGE-<hex> cite is checked, in any case or length; stored cites are PAGE-<8 lowercase hex>.
-    key_rx = re.compile(rf"\b(?:{'|'.join(map(re.escape, prefixes))})-\d+\b|\b(?i:page)-[0-9a-fA-F]+\b")
+    key_rx = re.compile(rf"\b(?:{'|'.join(map(re.escape, prefixes))})-\d+(?:#[0-9a-fA-F]+)?\b"
+                        r"|\b(?i:page)-[0-9a-fA-F]+\b")
     cited = list(dict.fromkeys(_cite_form(k) for k in key_rx.findall(answer_text)))
-    findings = [Finding("quoted_key", k, k, False, in_ticket_text=True)
-                if any(re.search(rf"(?<![\w-]){re.escape(k)}(?![\w-])", t) for t in texts)
-                else Finding("unknown_key", k, k, True) for k in cited if k not in retrieved]
+    findings = []
+    for k in (k for k in cited if k not in retrieved):
+        shared = sorted(c for c in retrieved if c.startswith(f"{k}#"))
+        if shared:
+            findings.append(Finding("bare_key", k, k, False, note=", ".join(shared)))
+        elif any(re.search(rf"(?<![\w-]){re.escape(k)}(?![\w-])", t) for t in texts):
+            findings.append(Finding("quoted_key", k, k, False, in_ticket_text=True))
+        else:
+            findings.append(Finding("unknown_key", k, k, True))
 
     def outside(spans):
         return lambda m: not any(s <= m.start < e for s, e in spans)
@@ -442,17 +480,17 @@ def answer(prompt, mode, collection, guardrail, model, prefixes):
                                    "check": check.to_dict(), "queries": search.queries,
                                    "reads": search.reads,
                                    "retrieved_keys": list(search.returned)})
-        if check.passed or mode not in FULL_MODES:
+        if not check.retry or mode not in FULL_MODES:
             break
-        problems = "; ".join(check.problems())
         if attempt == 0:
+            problems = "; ".join(f.problem() for f in check.to_fix())
             record["warnings"].append(f"[ANSWER CHECK] WARNING: {problems}. Retrying once.")
-            for_model = "; ".join(f.problem(token_for.get((f.field, f.value)))
-                                  for f in check.findings if f.hard)
+            for_model = "; ".join(f.problem(token_for.get((f.field, f.value))) for f in check.to_fix())
             task = (f"{model_prompt}\n\nA previous answer was rejected: {for_model}. Answer again "
                     "using only tickets the tools return, and do not name excluded values.")
-        else:
-            record["warnings"].append(f"[ANSWER CHECK] WARNING: this answer still fails the check: {problems}")
+        elif not check.passed:
+            record["warnings"].append("[ANSWER CHECK] WARNING: this answer still fails the check: "
+                                      f"{'; '.join(check.problems())}")
     record["final_answer"] = record["attempts"][-1]["answer"]
     return record
 

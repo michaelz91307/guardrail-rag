@@ -75,15 +75,43 @@ def read_docs(sources_dir, link_cache=None, log=print):
 
 
 def check_cites(docs):
-    """Cites made at ingest (PAGE-<8 hex>) must name one document each. Jira keys are the
-    tickets' own and may repeat."""
+    """Every cite, in every source, must name one document."""
     owners = collections.defaultdict(list)
     for d in docs:
-        if SOURCES[d.metadata["source"]].generated_cite:
-            owners[d.metadata["cite"]].append(d.doc_id)
+        owners[d.metadata["cite"]].append(d.doc_id)
     for cite, ids in owners.items():
         if len(ids) > 1:
             raise ValueError(f"{cite} names {len(ids)} documents: {', '.join(ids)}")
+
+
+def unique_cites(docs):
+    """The dataset reuses Jira keys (575 keys name 1,530 tickets). A ticket whose key another
+    ticket has is cited as "<key>#<hex>": the prefix of its uuid's hex that is long enough, 4 or
+    more, for every ticket under the key to differ."""
+    groups = collections.defaultdict(list)
+    for i, d in enumerate(docs):
+        if d.metadata["source"] == "jira":
+            groups[d.metadata["cite"]].append(i)
+    out = list(docs)
+    for key, idx in groups.items():
+        if len(idx) < 2:
+            continue
+        hexes = [docs[i].doc_id.split("@")[0].split("_")[-1].lower() for i in idx]
+        n = 4
+        while len({h[:n] for h in hexes}) < len(hexes):
+            if n > max(map(len, hexes)):
+                raise ValueError(f"{key}: two tickets have the same uuid")
+            n += 1
+        for i, h in zip(idx, hexes):
+            out[i] = dataclasses.replace(docs[i], metadata=dict(docs[i].metadata, cite=f"{key}#{h[:n]}"))
+    return out
+
+
+def prepare_docs(docs, log=print):
+    """The documents as stored: unique doc_ids, then unique cites, checked."""
+    docs = unique_cites(unique_doc_ids(docs, log))
+    check_cites(docs)
+    return docs
 
 
 def unique_doc_ids(docs, log=print):
@@ -105,8 +133,7 @@ def unique_doc_ids(docs, log=print):
 
 def build_collection(client, name, docs, embedding_function=None, batch=500, log=print):
     """Replace collection `name` with the chunks of docs. Returns the collection."""
-    check_cites(docs)
-    docs = unique_doc_ids(docs, log)
+    docs = prepare_docs(docs, log)
     rows = [row for d in docs for row in doc_chunks(d)]
     log(f"{len(docs)} documents -> {len(rows)} chunks")
     if name in [c.name for c in client.list_collections()]:
