@@ -1,5 +1,34 @@
 # Change Log
 
+## 2026-11-21: Unique cites for reused Jira keys, and two label defects
+
+Notes: `SESSION_NOTES.txt` section 18. Report: `verify-artifacts/2026-11-21-unique-cites/REPORT.md`.
+
+- The dataset reuses Jira keys: 575 keys name 1,530 tickets. Each such ticket is now cited
+  `<key>#<4 hex of its uuid>`, such as `SUP-4821#5bc5`, so every cite names one document. Other
+  tickets keep their key.
+- `ingest.py`: `unique_cites`, and `check_cites` for every source. `ticket_key` holds the
+  normalized key.
+- `agent.py`:
+  - `read_document` reads a full cite as one document.
+  - A bare shared key reads the one ticket under the filter, or lists those that do. Excluded
+    tickets are never listed.
+  - The answer check accepts the suffix. A bare shared key is a soft finding, and full modes
+    retry once asking for the full cite.
+- `schema.py`:
+  - Labels stored as a string are parsed (4 pages had lost every component).
+  - A label that differs from a component only in punctuation (on-call, health-check, dev-tools,
+    cicd) becomes one of its spellings (7 pages). The guardrail now excludes "on-call" too.
+- The collection was updated in place, metadata only (7,417 chunks; embeddings byte-identical).
+  `vocab.json` gains 5 spellings.
+
+Verification:
+- No regression in `run_checks.sh`. Cites naming 2+ documents: 575 before, 0 after. Label and
+  component mismatches: 0. 170 unit tests pass, and 41 mutants are caught.
+- Live development run: 3 runs, 0 leaks, answer check passed, every Jira cite full. Under
+  "Exclude Acme Analytics", the Acme ticket SUP-4821#8bd4 never appeared, and the bare key
+  listed only the 10 allowed tickets.
+
 ## 2026-11-21: Independent review, status words, read_document
 
 Notes: `SESSION_NOTES.txt` section 17. Report: `verify-artifacts/2026-11-21-review-fixes/REPORT.md`.

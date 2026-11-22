@@ -609,3 +609,64 @@ New open issues:
 - Reused Jira keys: the model can't tell the tickets under one key apart by cite.
 - read_document on qst_0341 showed 8 documents (29 before) and missed the gold page. One run.
 - CachedLinker (--link-cache) is untested.
+
+18. UNIQUE CITES FOR REUSED JIRA KEYS, AND TWO LABEL DEFECTS (2026-11-21)
+Evidence: verify-artifacts/2026-11-21-unique-cites/ (REPORT.md; PLAN.md holds the approved plan;
+  verify-artifacts/2026-11-21-key-diagnosis/FINDINGS.md the diagnosis).
+Rerun all checks: sh verify-artifacts/2026-11-21-unique-cites/run_checks.sh <label>
+Live evaluation: sh verify-artifacts/2026-11-21-unique-cites/live/run_live.sh
+Mutation check: python -I verify-artifacts/2026-11-21-unique-cites/mutate.py .
+Commits: 01dc95f failing tests (cites); 7852785 cites; 6119a8e failing tests (labels);
+  5ada87c labels; 2268ddc vocab.json.
+What changed and why:
+- The dataset reuses Jira keys: 575 keys name 1,530 of the 6,119 tickets (FINDINGS.md: real in
+  the raw files, not made by ingest). One cite named up to 14 tickets.
+  - ingest.unique_cites cites each such ticket <key>#<shortest uuid-hex prefix, 4+> (4 for
+    every key today), e.g. SUP-4821#5bc5. Other tickets keep their key.
+  - check_cites: every cite in every source names one document.
+  - ticket_key holds the normalized key (SUP-501234's raw key held its file name).
+- read_document: a full cite reads one document. A bare shared key reads the one ticket under
+  the filter, or lists those that do, without text. Excluded tickets are neither listed nor
+  counted.
+- Answer check: cites with #<hex> in any case. A full cite no tool returned is hard (covers an
+  excluded ticket). A bare key that returned tickets share is soft (bare_key), and full modes
+  retry once asking for the full cite.
+- Labels: schema.as_list reads JSON-array, comma and YAML strings (4 pages had lost every
+  component). build_vocab learns a page label's spelling when exactly one component has its
+  letters: cicd, dev_tools, health_check(s), on_call. That fixes 7 pages, and also
+  "excluding on-call", which used to exclude nothing.
+- No rebuild. The chunk text holds no cite.
+  - sync_metadata.py updated 7,417 chunks, metadata only (cite 7,264, ticket_key 20, labels
+    44, components 138). Embeddings byte-identical 7,417/7,417; diff vs a fresh build 0.
+  - Backup: chroma_db_backup_2026-11-21-unique-cites.
+  - The dry run relinked every document (35 min): the link cache is keyed on vocab.
+- D4: "exclude SUP-4821" already gives an "unmatched" notice; my plan said it was silent. A test
+  pins the notice; no notice code was added.
+Before / after (before = d93cd84, after = 2268ddc; full table in REPORT.md):
+  every Step 5 check                        unchanged
+  cites naming 2+ documents                 575 (1,530 docs) -> 0
+  audit label / component mismatches        4 / 11 -> 0 / 0
+  unit tests                                145 OK -> 170 OK (2 skipped)
+  mutants caught                            27/27 -> 41/41
+  linker on 684 non-held-out prompts        0 filters changed by the new spellings
+Live evaluation, DEVELOPMENT RESULTS: 3 runs in --mode full, 0 leaks, answer check passed on
+  the first attempt, every Jira cite full.
+  - qst_0341 showed SUP-18421#1980 and PAGE-49fa5cfd (Step 5: only the ticket).
+  - Under "Exclude Acme Analytics", SUP-4821#8bd4 (rank 1 unfiltered) never appeared.
+    shared_key_check.py on the real store: read_document("SUP-4821") lists the 10 allowed
+    tickets, the Acme cite reads as missing and fails the check; 0/5 wrong.
+Test data:
+- The 31 "heldout" rows in test_queries.jsonl were written by the team before this project used
+  Claude. They have been part of run_checks.sh (runeval 115/115) in every step, so they count as
+  a development set, not a held-out test.
+- The real held-out prompts will be written separately by the user, kept outside the project,
+  and run only in the final evaluation.
+New open issues:
+- Future work: a real ticket-key exclusion filter. "Exclude SUP-4821" filters nothing; in a list
+  only the first key gets the notice.
+- ChromaDB's approximate search is not fully repeatable: the backup store gave qst_0413 a
+  different third document in 1 of 3 processes. 4 separate runs of 154 searches agreed; 143/154
+  match exact search.
+- A ticket's cite changes if a later ticket arrives with its key (ingest recomputes it).
+- "on call" with a space now matches oncall (approved, D6).
+- it_ops and itops are separate components that differ only by "_" (predates this step).
