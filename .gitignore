@@ -7,3 +7,4 @@ chroma_db_*/
 EnterpriseRAG-Bench/
 *.pyc
 .ingest_cache/
+checks/out/
